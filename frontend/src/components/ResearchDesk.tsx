@@ -175,12 +175,12 @@ function csvCell(value: unknown): string {
         ? JSON.stringify(value)
         : String(value);
   // Prevent spreadsheet formula execution for untrusted text cells.
-  const safe = typeof value === 'string' && /^[\\t\\r ]*[=+@-]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replace(/"/g, '""')}"`;
+  const safe = typeof value === 'string' && /^[\t\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
+  return '"' + safe.replace(/"/g, '""') + '"';
 }
 
 function serializeCsv(headers: string[], rows: unknown[][]): string {
-  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n');
+  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
 
 export const ResearchDesk: React.FC<ResearchDeskProps> = ({
@@ -203,24 +203,34 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
   const handleDownloadDistrictCsv = () => {
     if (!districtMatrix) return;
     const cols = Object.keys(districtMatrix.districts[0] || {});
-    const lines = [
-      cols.join(','),
-      ...districtMatrix.districts.map((r) =>
-        cols.map((k) => JSON.stringify((r as any)[k] ?? '')).join(',')
-      ),
-    ];
-    downloadText('maharashtra_district_matrix_2024.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+    const rows = districtMatrix.districts.map((row) => cols.map((key) => (row as Record<string, unknown>)[key]));
+    downloadText(
+      'maharashtra_district_matrix_2024.csv',
+      '\uFEFF' + serializeCsv(cols, rows),
+      'text/csv;charset=utf-8;'
+    );
   };
 
   const handleDownloadStrongholdsCsv = () => {
     if (!strongholds) return;
-    const lines = [
-      'ac_no,ac_name,district,region,2009,2014,2019,2024,flips,unique_parties',
-      ...strongholds.seats.map((r) =>
-        [r.ac_no, `"${r.ac_name}"`, `"${r.district || ''}"`, `"${r.region || ''}"`, r.p2009, r.p2014, r.p2019, r.p2024, r.flips, r.unique_parties].join(',')
-      ),
-    ];
-    downloadText('maharashtra_strongholds_2009_2024.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+    const headers = ['ac_no', 'ac_name', 'district', 'region', '2009', '2014', '2019', '2024', 'flips', 'unique_parties'];
+    const rows = strongholds.seats.map((row) => [
+      row.ac_no,
+      row.ac_name,
+      row.district,
+      row.region,
+      row.p2009,
+      row.p2014,
+      row.p2019,
+      row.p2024,
+      row.flips,
+      row.unique_parties,
+    ]);
+    downloadText(
+      'maharashtra_strongholds_2009_2024.csv',
+      '\uFEFF' + serializeCsv(headers, rows),
+      'text/csv;charset=utf-8;'
+    );
   };
 
   return (
