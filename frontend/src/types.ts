@@ -128,6 +128,8 @@ export interface SeatResult {
   election_month?: number | null;
   election_type: string;
   ac_key: string;
+  contest_status?: string | null;
+  contest_status_source_url?: string | null;
   ac_no: number;
   ac_name: string;
   district: string | null;
