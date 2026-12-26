@@ -101,10 +101,10 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
   return (
     <aside
       aria-label={`Details for ${seat.ac_name}`}
-      className="fixed right-0 top-14 bottom-0 z-[1100] flex w-full sm:w-[432px] flex-col border-l border-[#D6D3CB] bg-[#FAF9F6] shadow-2xl"
+      className="fixed right-0 top-14 bottom-0 z-[1100] flex w-full sm:w-[460px] flex-col border-l border-[#D6D3CB] bg-[#FAF9F6] shadow-2xl"
     >
       {/* Header */}
-      <div className="border-b border-[#D6D3CB] bg-[#F4F1E9] px-4 py-3">
+      <div className="border-b border-[#D6D3CB] bg-[#F4F1E9] px-4 pt-3 pb-0">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -141,7 +141,8 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
               })()}
               <span className="text-[11px] text-[#52504A]">{seat.election_year}</span>
             </div>
-            <h2 className="mt-1 text-[17px] font-bold text-[#171916] leading-tight">{seat.ac_name}</h2>
+            <div className="mt-2 text-[9px] font-bold uppercase tracking-[0.18em] text-[#A84632]">Constituency profile</div>
+            <h2 className="mt-0.5 font-serif text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#171916]">{seat.ac_name}</h2>
             <p className="text-[12px] text-[#52504A]">
               {seat.district || 'District Not available'} · {seat.region || 'Region Not available'}
             </p>
@@ -199,7 +200,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
         )}
 
         {/* Sub-tabs */}
-        <div className="mt-3 flex gap-1 border-b border-[#D6D3CB] -mb-[13px]">
+        <div role="tablist" aria-label="Constituency research sections" className="mt-3 flex gap-1 overflow-x-auto border-b border-[#D6D3CB] -mb-px">
           {[
             ['history', 'History'],
             ['profile', 'MLA / Min'],
@@ -208,8 +209,10 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
           ].map(([id, label]) => (
             <button
               key={id}
+              role="tab"
+              aria-selected={subTab === id}
               onClick={() => setSubTab(id as typeof subTab)}
-              className={`border-b-2 px-2.5 pb-2 text-[12px] font-medium transition-colors ${
+              className={`whitespace-nowrap border-b-2 px-3 pb-2.5 text-[12px] font-semibold transition-colors ${
                 subTab === id
                   ? 'border-[#171916] text-[#171916]'
                   : 'border-transparent text-[#52504A] hover:text-[#171916]'
@@ -222,35 +225,46 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div role="tabpanel" className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {subTab === 'history' && (
           <>
             {/* Winner Card */}
-            <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#52504A]">Winner ({seat.election_year})</span>
-                <span
-                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-white"
-                  style={{ backgroundColor: pColor }}
-                >
-                  <span>{partyGlyph(seat.winner_party, partyMap)}</span>
-                  {seat.winner_party}
-                </span>
-              </div>
-              <div className="mt-1 text-[15px] font-bold text-[#171916]">{seat.winner_name}</div>
-              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#52504A] tabular">
-                <span>Votes: <strong className="text-[#171916]">{fmtNum(seat.winner_votes)}</strong></span>
-                <span>Share: <strong className="text-[#171916]">{fmtPct(seat.winner_vote_pct)}</strong></span>
-              </div>
-              {seat.runnerup_name && (
-                <div className="mt-2 pt-2 border-t border-[#D6D3CB] flex items-center justify-between text-[12px]">
-                  <span className="text-[#52504A]">
-                    Runner-up: <strong className="text-[#171916]">{seat.runnerup_name}</strong> ({seat.runnerup_party})
+            <section className="overflow-hidden rounded-lg border border-[#D6D3CB] bg-white">
+              <div className="h-1" style={{ backgroundColor: pColor }} />
+              <div className="p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#77736B]">Election result · {seat.election_year}</span>
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[10px] font-bold text-white"
+                    style={{ backgroundColor: pColor }}
+                  >
+                    <span>{partyGlyph(seat.winner_party, partyMap)}</span>
+                    {seat.winner_party}
                   </span>
-                  <span className="tabular text-[#52504A]">{fmtNum(seat.runnerup_votes)}</span>
                 </div>
-              )}
-            </div>
+                <div className="mt-2 font-serif text-[21px] font-semibold leading-tight tracking-[-0.02em] text-[#171916]">{seat.winner_name}</div>
+                <div className="mt-2.5 grid grid-cols-2 gap-3 border-t border-[#E8E5DE] pt-2.5">
+                  <div>
+                    <div className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B]">Votes secured</div>
+                    <div className="mt-0.5 text-[17px] font-semibold tabular text-[#171916]">{fmtNum(seat.winner_votes)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B]">Vote share</div>
+                    <div className="mt-0.5 text-[17px] font-semibold tabular text-[#171916]">{fmtPct(seat.winner_vote_pct)}</div>
+                  </div>
+                </div>
+                {seat.runnerup_name && (
+                  <div className="mt-3 flex items-start justify-between gap-3 border-t border-dashed border-[#D6D3CB] pt-2.5 text-[11px]">
+                    <div className="min-w-0">
+                      <div className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B]">Runner-up</div>
+                      <div className="mt-0.5 truncate font-semibold text-[#171916]">{seat.runnerup_name}</div>
+                      <div className="text-[#77736B]">{seat.runnerup_party}</div>
+                    </div>
+                    <div className="shrink-0 pt-3 text-right font-semibold tabular text-[#52504A]">{fmtNum(seat.runnerup_votes)} votes</div>
+                  </div>
+                )}
+              </div>
+            </section>
 
             {/* Key Stats Grid */}
             <div className="grid grid-cols-2 gap-2.5">
@@ -631,9 +645,9 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
 };
 
 const Stat: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
-  <div className="rounded-lg border border-[#D6D3CB] p-2.5">
-    <div className="text-[10px] font-medium uppercase tracking-wide text-[#52504A]">{label}</div>
-    <div className="mt-0.5 text-[13px] font-semibold text-[#171916] tabular">{value}</div>
-    {hint && <div className="mt-0.5 text-[10px] text-slate-400">{hint}</div>}
+  <div className="min-w-0 rounded-md border border-[#E1DED6] bg-white px-3 py-2.5">
+    <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#77736B]">{label}</div>
+    <div className="mt-1 break-words text-[14px] font-semibold leading-snug text-[#171916] tabular">{value}</div>
+    {hint && <div className="mt-1 text-[10px] leading-snug text-[#89857D]">{hint}</div>}
   </div>
 );

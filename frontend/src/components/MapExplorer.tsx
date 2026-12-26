@@ -751,7 +751,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       )}
 
       {/* Top-Left: Compact Layers, Story Views, Tools & Legend (collapsible on mobile!) */}
-      <div className="absolute left-3 top-[68px] md:top-3 z-[700] flex max-h-[calc(100vh-210px)] md:max-h-[calc(100vh-158px)] w-[216px] flex-col gap-1.5 overflow-y-auto pr-0.5">
+      <div className="absolute left-3 top-[68px] md:top-3 z-[700] flex max-h-[calc(100vh-210px)] md:max-h-[calc(100vh-158px)] w-[232px] md:w-[248px] flex-col gap-2 overflow-y-auto pr-0.5">
         {!layersOpen ? (
           <button
             onClick={() => setLayersOpen(true)}
@@ -761,14 +761,21 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           </button>
         ) : (
         <>
-        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5  backdrop-blur-sm">
-          <div className="mb-1 flex items-center justify-between gap-1 px-1">
+        <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/96 p-2 shadow-sm backdrop-blur-md">
+          <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#D6D3CB] px-1 pb-2">
+            <div>
+              <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8B3A2B]">
+                <Layers className="h-3 w-3" /> Map controls
+              </div>
+              <div className="mt-0.5 text-[10px] text-[#52504A]">Choose a research lens</div>
+            </div>
             <button
               onClick={() => setLayersOpen(false)}
-              className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wider text-[#52504A] md:pointer-events-none"
+              className="rounded px-1.5 py-1 text-[10px] font-medium text-[#52504A] hover:bg-[#EFECE4] md:hidden"
               title="Collapse layers panel"
+              aria-label="Collapse map controls"
             >
-              <Layers className="h-3 w-3" /> Layers
+              Hide
             </button>
             <div className="flex items-center gap-0.5">
               <button
@@ -805,28 +812,35 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           <div className="flex flex-col gap-0.5">
             {(
               [
-                ['party', 'Party & Vote Share'],
-                ['swing', 'Swing & Close Seats'],
-                ['strongholds', 'Strongholds (2009–24)'],
-                ['cabinet', 'CM, Ministers & Hubs'],
-                ['kingmakers', 'Regional Kingmakers'],
-                ['context', 'Census & Sugar Belt'],
-              ] as [MapLayerId, string][]
-            ).map(([id, label]) => (
+                ['party', 'Party & Vote Share', 'Winning party and vote-share strength'],
+                ['swing', 'Swing & Close Seats', 'Shifts, margins and competitive seats'],
+                ['strongholds', 'Strongholds (2009–24)', 'Fortresses and seat flips across 2009–2024'],
+                ['cabinet', 'CM, Ministers & Hubs', 'Ministerial home-seat concentration'],
+                ['kingmakers', 'Regional Kingmakers', 'Coalition strength by macro-region'],
+                ['context', 'Census & Sugar Belt', 'District-level social and economic context'],
+              ] as [MapLayerId, string, string][]
+            ).map(([id, label, description]) => (
               <button
                 key={id}
                 onClick={() => onLayerChange(id)}
-                className={`rounded px-2 py-1 text-left text-[11.5px] font-medium transition-colors ${
-                  layer === id ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#171916] hover:bg-[#EFECE4]'
+                aria-pressed={layer === id}
+                title={description}
+                className={`rounded-md border-l-[3px] px-2.5 py-1.5 text-left transition-colors ${
+                  layer === id
+                    ? 'border-[#A84632] bg-[#EAE5DA] text-[#171916]'
+                    : 'border-transparent text-[#171916] hover:bg-[#EFECE4]'
                 }`}
               >
-                {label}
+                <span className="block text-[11px] font-semibold leading-tight">{label}</span>
+                <span className={`mt-0.5 block text-[9px] leading-tight ${
+                  layer === id ? 'text-[#52504A]' : 'text-[#77736B]'
+                }`}>{description}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5  backdrop-blur-sm">
+        <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/96 p-2 shadow-sm backdrop-blur-md">
           <div className="mb-1 px-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">
             Quick Story Views
           </div>
