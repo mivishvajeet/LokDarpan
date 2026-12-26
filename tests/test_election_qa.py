@@ -26,11 +26,9 @@ def test_negative_candidate_votes_are_reported_without_coercion():
     assert report["negative_candidate_vote_count"] == 2
     assert all(row["votes"] < 0 for row in report["negative_candidate_votes"])
     assert all(row["votes"] == -1 for row in report["negative_candidate_votes"])
-    assert report["winner_below_runner_up_count"] == 2
-    assert all(
-        row["winner_votes"] < row["runnerup_votes"]
-        for row in report["winner_below_runner_up"]
-    )
+    # The checked-in export has no rows with both values present and winner < runner-up.
+    assert report["winner_below_runner_up_count"] == 0
+    assert report["winner_below_runner_up"] == []
     assert "does not assign them a missing-value meaning" in report["policy"]
 
 
