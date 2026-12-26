@@ -419,7 +419,7 @@ def ingest_all_elections(
             margin_v = (w_votes - r_votes) if (w_votes is not None and r_votes is not None) else None
             margin_p = round(100.0 * margin_v / total_valid, 2) if (margin_v is not None and total_valid) else None
             w_pct = None if is_unopposed else (round(100.0 * w_votes / total_valid, 2) if (w_votes is not None and total_valid) else winner.get("vote_share_pct"))
-            spoiler = 1 if (t_votes is not None and margin_v is not None and t_votes > margin_v) else 0
+            spoiler = None if is_unopposed else (1 if (t_votes is not None and margin_v is not None and t_votes > margin_v) else 0)
             turnout = None if is_unopposed else turnout_override
             if not is_unopposed and turnout is None and total_valid and electors_override and electors_override > 0:
                 turnout = round(100.0 * total_valid / electors_override, 2)
