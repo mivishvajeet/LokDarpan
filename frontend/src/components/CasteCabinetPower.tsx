@@ -53,6 +53,8 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   const [selectedReservedYear, setSelectedReservedYear] = useState<number | string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [selectedCasteGroup, setSelectedCasteGroup] = useState<string | null>(null);
+  const [selectedSugarDistrict, setSelectedSugarDistrict] = useState<string | null>(null);
+  const [selectedSugarYear, setSelectedSugarYear] = useState<number | string | null>(null);
 
   const censusRows = bundle.demographics.filter((d) => d.data_type_flag === 'Official Census 2011');
   const commRows = bundle.demographics.filter((d) => d.data_type_flag.startsWith('Commission Estimate'));
@@ -410,15 +412,46 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 data={sugarBundle.by_district.slice(0, 14)}
                 layout="vertical"
                 margin={{ top: 0, right: 20, left: 30, bottom: 0 }}
+                onClick={(event) => {
+                  const district = event?.activePayload?.[0]?.payload?.district;
+                  if (typeof district === 'string') {
+                    setSelectedSugarDistrict((current) => current === district ? null : district);
+                  }
+                }}
+                style={{ cursor: 'pointer' }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis type="category" dataKey="district" width={120} tick={{ fontSize: 11, fill: '#171916' }} />
                 <Tooltip content={<InteractiveChartTooltip precision={2} />} />
-                <Bar isAnimationActive={false} dataKey="factories" name="Registered Mills" fill="#B45309" radius={[0, 3, 3, 0]} />
+                <Bar isAnimationActive={false} dataKey="factories" name="Registered Mills" fill="#B45309" radius={[0, 3, 3, 0]}>
+                  {sugarBundle.by_district.slice(0, 14).map((row) => (
+                    <Cell key={row.district} fill={selectedSugarDistrict === row.district ? '#171916' : '#B45309'} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE4] pt-2 text-[10px]">
+            <span className="text-[#68645C]">{selectedSugarDistrict ? `Selected district: ${selectedSugarDistrict}` : 'Select a district bar to inspect its registered mill count.'}</span>
+            {selectedSugarDistrict && (
+              <button type="button" onClick={() => setSelectedSugarDistrict(null)} className="font-semibold text-[#A94332] underline underline-offset-2">Clear selection</button>
+            )}
+          </div>
+          {selectedSugarDistrict && (() => {
+            const row = sugarBundle.by_district.find((item) => item.district === selectedSugarDistrict);
+            if (!row) return null;
+            const total = sugarBundle.by_district.reduce((sum, item) => sum + Number(item.factories || 0), 0);
+            return (
+              <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2.5" aria-live="polite">
+                <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#68645C]">District mill profile</div>
+                <div className="mt-1 flex flex-wrap items-baseline justify-between gap-3">
+                  <strong className="text-[14px] text-[#171916]">{row.district}</strong>
+                  <span className="text-[12px] tabular"><strong className="text-[18px]">{row.factories}</strong> registered mills · {total > 0 ? ((Number(row.factories) / total) * 100).toFixed(1) : '0.0'}% of listed districts</span>
+                </div>
+              </div>
+            );
+          })()}
           {sugarBundle.time_series_years?.length > 0 && (() => {
             const prof = sugarBundle.time_series_metrics.find((m) => m.metric.includes('Profit-making'));
             const loss = sugarBundle.time_series_metrics.find((m) => m.metric.includes('Loss-making'));
@@ -441,7 +474,17 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Profit vs Loss-Making Cooperative Mills (2011–2016)</div>
                   <div className="h-[190px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={plData} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                      <BarChart
+                        data={plData}
+                        margin={{ top: 5, right: 10, left: -16, bottom: 5 }}
+                        onClick={(event) => {
+                          const year = event?.activePayload?.[0]?.payload?.year;
+                          if (typeof year === 'number' || typeof year === 'string') {
+                            setSelectedSugarYear((current) => current === year ? null : year);
+                          }
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                         <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                         <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
@@ -457,7 +500,17 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Sugarcane FRP vs Actual Price Paid (₹/MT)</div>
                   <div className="h-[190px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={priceData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                      <BarChart
+                        data={priceData}
+                        margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+                        onClick={(event) => {
+                          const year = event?.activePayload?.[0]?.payload?.year;
+                          if (typeof year === 'number' || typeof year === 'string') {
+                            setSelectedSugarYear((current) => current === year ? null : year);
+                          }
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                         <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                         <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
@@ -469,6 +522,51 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     </ResponsiveContainer>
                   </div>
                 </div>
+              </div>
+              <div className="border-t border-[#EFECE4] pt-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] text-[#68645C]">Select a year in either chart to inspect both measures together.</span>
+                  {selectedSugarYear !== null && (
+                    <button type="button" onClick={() => setSelectedSugarYear(null)} className="text-[10px] font-semibold text-[#A94332] underline underline-offset-2">Clear year</button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {sugarBundle.time_series_years.map((year) => (
+                    <button
+                      key={year}
+                      type="button"
+                      aria-pressed={selectedSugarYear === year}
+                      onClick={() => setSelectedSugarYear((current) => current === year ? null : year)}
+                      className={`rounded border px-2 py-1 text-[10px] transition-colors ${selectedSugarYear === year ? 'border-[#171916] bg-[#171916] text-white' : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#A94332]'}`}
+                    >
+                      {year}
+                    </button>
+                  ))}
+                </div>
+                {selectedSugarYear !== null && (() => {
+                  const profitRow = plData.find((row) => row.year === selectedSugarYear);
+                  const priceRow = priceData.find((row) => row.year === selectedSugarYear);
+                  if (!profitRow || !priceRow) return null;
+                  return (
+                    <div className="grid gap-3 rounded-md border border-[#D6D3CB] bg-[#FAF9F6] p-3 sm:grid-cols-2" aria-live="polite">
+                      <div>
+                        <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#68645C]">Cooperative mill status · {selectedSugarYear}</div>
+                        <div className="mt-1 grid grid-cols-2 gap-2 text-[11px] tabular">
+                          <div><span className="block text-[9px] text-[#68645C]">Profit-making</span><strong className="text-[17px] text-teal-800">{profitRow.Profit}</strong></div>
+                          <div><span className="block text-[9px] text-[#68645C]">Loss-making</span><strong className="text-[17px] text-orange-800">{profitRow.Loss}</strong></div>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#68645C]">Cane price · ₹/MT · {selectedSugarYear}</div>
+                        <div className="mt-1 grid grid-cols-2 gap-2 text-[11px] tabular">
+                          <div><span className="block text-[9px] text-[#68645C]">FRP</span><strong className="text-[17px]">{priceRow.FRP}</strong></div>
+                          <div><span className="block text-[9px] text-[#68645C]">Actual paid</span><strong className="text-[17px] text-amber-800">{priceRow.Paid}</strong></div>
+                        </div>
+                        <p className="mt-1 text-[10px] text-[#68645C]">{priceRow.Paid >= priceRow.FRP ? 'Actual paid price met or exceeded FRP.' : 'Actual paid price was below FRP.'}</p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}
