@@ -1,5 +1,5 @@
 export type TabId = 'map' | 'parties' | 'caste' | 'trees' | 'research';
-export type MapLayerId = 'party' | 'swing' | 'cabinet' | 'kingmakers' | 'context';
+export type MapLayerId = 'party' | 'swing' | 'cabinet' | 'kingmakers' | 'strongholds' | 'context';
 
 export interface SourceItem {
   source_id: string;

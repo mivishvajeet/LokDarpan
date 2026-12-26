@@ -113,23 +113,23 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
 
     const sim = d3
       .forceSimulation(simNodes)
-      .force('link', d3.forceLink(simLinks).id((d: any) => d.id).distance(treeFilter === 'ALL' ? 68 : 105))
-      .force('charge', d3.forceManyBody().strength(treeFilter === 'ALL' ? -240 : -360))
-      .force('x', d3.forceX(width / 2).strength(0.08))
-      .force('y', d3.forceY(height / 2).strength(0.11))
-      .force('collision', d3.forceCollide(treeFilter === 'ALL' ? 24 : 36));
+      .force('link', d3.forceLink(simLinks).id((d: any) => d.id).distance(treeFilter === 'ALL' ? 88 : 118))
+      .force('charge', d3.forceManyBody().strength(treeFilter === 'ALL' ? -380 : -480))
+      .force('x', d3.forceX(width / 2).strength(0.06))
+      .force('y', d3.forceY(height / 2).strength(0.09))
+      .force('collision', d3.forceCollide(treeFilter === 'ALL' ? 36 : 46).iterations(3));
 
     const fitToBox = () => {
       if (simNodes.length === 0) return;
       const xs = simNodes.map((n) => n.x ?? width / 2);
       const ys = simNodes.map((n) => n.y ?? height / 2);
-      const minX = Math.min(...xs) - 55;
-      const maxX = Math.max(...xs) + 110;
-      const minY = Math.min(...ys) - 36;
-      const maxY = Math.max(...ys) + 36;
+      const minX = Math.min(...xs) - 95;
+      const maxX = Math.max(...xs) + 125;
+      const minY = Math.min(...ys) - 42;
+      const maxY = Math.max(...ys) + 42;
       const bw = Math.max(100, maxX - minX);
       const bh = Math.max(100, maxY - minY);
-      const scale = Math.min(1.15, Math.min(width / bw, height / bh) * 0.94);
+      const scale = Math.min(1.15, Math.min(width / bw, height / bh) * 0.95);
       const tx = width / 2 - ((minX + maxX) / 2) * scale;
       const ty = height / 2 - ((minY + maxY) / 2) * scale;
       svg.call(zoom.transform as any, d3.zoomIdentity.translate(tx, ty).scale(scale));
@@ -204,21 +204,73 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
       .attr('stroke', (d) => (d.id === selectedNode?.id ? '#171916' : '#FFFFFF'))
       .attr('stroke-width', (d) => (d.id === selectedNode?.id ? 3 : 1.8));
 
-    node
+    const labels = node
       .append('text')
       .text((d) => d.name)
-      .attr('x', 12)
-      .attr('y', 3.5)
       .attr('font-size', treeFilter === 'ALL' ? 9.5 : 10.5)
       .attr('font-weight', (d) => (d.id === selectedNode?.id ? 700 : 500))
       .attr('fill', '#171916')
       .attr('stroke', '#FAF9F6')
-      .attr('stroke-width', 3)
+      .attr('stroke-width', 3.5)
       .attr('paint-order', 'stroke');
 
     // Run ticks synchronously up front so first paint is already laid out & fitted cleanly!
     sim.stop();
-    for (let i = 0; i < 220; i++) sim.tick();
+    for (let i = 0; i < 280; i++) sim.tick();
+
+    // Smart label placement: push labels away from nearby nodes + resolve vertical label collisions
+    const placeLabels = () => {
+      const placed: { x1: number; y1: number; x2: number; y2: number }[] = [];
+      const order = [...simNodes].sort((a, b) => (a.y ?? 0) - (b.y ?? 0));
+      const labelPos = new Map<string, { dx: number; dy: number; anchor: string }>();
+
+      order.forEach((n) => {
+        const nx = n.x ?? width / 2;
+        const ny = n.y ?? height / 2;
+        const estW = Math.max(48, n.name.length * (treeFilter === 'ALL' ? 5.1 : 5.8));
+        const r = n.id === selectedNode?.id ? 14 : Math.max(8, Math.min(13, 7 + n.degree));
+
+        // Candidate positions: right, left, top, bottom
+        const cands = [
+          { dx: r + 4, dy: 3.5, anchor: 'start', x1: nx + r + 4, x2: nx + r + 4 + estW, y1: ny - 6, y2: ny + 6 },
+          { dx: -(r + 4), dy: 3.5, anchor: 'end', x1: nx - r - 4 - estW, x2: nx - r - 4, y1: ny - 6, y2: ny + 6 },
+          { dx: 0, dy: -(r + 5), anchor: 'middle', x1: nx - estW / 2, x2: nx + estW / 2, y1: ny - r - 15, y2: ny - r - 3 },
+          { dx: 0, dy: r + 12, anchor: 'middle', x1: nx - estW / 2, x2: nx + estW / 2, y1: ny + r + 2, y2: ny + r + 14 },
+        ];
+
+        const score = (c: (typeof cands)[0]) => {
+          let hits = 0;
+          for (const p of placed) {
+            if (c.x1 < p.x2 + 2 && c.x2 > p.x1 - 2 && c.y1 < p.y2 + 2 && c.y2 > p.y1 - 2) hits += 10;
+          }
+          for (const m of simNodes) {
+            if (m.id === n.id) continue;
+            const mx = m.x ?? 0;
+            const my = m.y ?? 0;
+            if (mx > c.x1 - 10 && mx < c.x2 + 10 && my > c.y1 - 10 && my < c.y2 + 10) hits += 6;
+          }
+          return hits;
+        };
+
+        let best = cands[0];
+        let bestS = score(best);
+        for (let i = 1; i < cands.length; i++) {
+          const s = score(cands[i]);
+          if (s < bestS) {
+            best = cands[i];
+            bestS = s;
+          }
+        }
+        placed.push({ x1: best.x1, y1: best.y1, x2: best.x2, y2: best.y2 });
+        labelPos.set(n.id, { dx: best.dx, dy: best.dy, anchor: best.anchor });
+      });
+
+      labels
+        .attr('x', (d: any) => labelPos.get(d.id)?.dx ?? 12)
+        .attr('y', (d: any) => labelPos.get(d.id)?.dy ?? 3.5)
+        .attr('text-anchor', (d: any) => labelPos.get(d.id)?.anchor ?? 'start');
+    };
+
     const renderPositions = () => {
       link
         .attr('x1', (d: any) => d.source.x)
@@ -228,6 +280,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
       node.attr('transform', (d: any) => `translate(${d.x},${d.y})`);
     };
     renderPositions();
+    placeLabels();
     fitToBox();
 
     sim.on('tick', renderPositions);

@@ -30,6 +30,7 @@ import type {
   MapLayerId,
   PartyInfo,
   SeatResult,
+  StrongholdSeatRow,
 } from '../types';
 import { partyColor, swingColor } from './constants';
 
@@ -231,6 +232,13 @@ export function createBaseStyle(theme: MapThemeId): StyleSpecification {
   };
 }
 
+export const STRONGHOLD_PALETTE: Record<number, { color: string; label: string }> = {
+  0: { color: '#2F5D4B', label: '0 flips · Fortress' },
+  1: { color: '#84A999', label: '1 flip · Leaning' },
+  2: { color: '#C7A963', label: '2 flips · Competitive' },
+  3: { color: '#A94332', label: '3 flips · Volatile' },
+};
+
 export interface AcStyleArgs {
   layer: MapLayerId;
   seatsByKey: Map<string, SeatResult>;
@@ -239,6 +247,8 @@ export interface AcStyleArgs {
   closeThresh: 3 | 5;
   hubMap: Map<string, { count: number; ministers: string[] }>;
   cmHomeRegion: string;
+  strongholdMap?: Map<string, StrongholdSeatRow>;
+  isPost2008?: boolean;
   partyMap: Map<string, PartyInfo>;
   theme: MapThemeTokens;
 }
@@ -248,7 +258,19 @@ export interface AcStyleArgs {
  * while preserving original feature IDs for MapLibre GPU feature-state hover/selection.
  */
 export function buildStyledAcGeoJson(rawGeoJson: any, args: AcStyleArgs): any {
-  const { layer, seatsByKey, filterParty, hasSwing, closeThresh, hubMap, cmHomeRegion, partyMap, theme } = args;
+  const {
+    layer,
+    seatsByKey,
+    filterParty,
+    hasSwing,
+    closeThresh,
+    hubMap,
+    cmHomeRegion,
+    strongholdMap,
+    isPost2008,
+    partyMap,
+    theme,
+  } = args;
   return {
     type: 'FeatureCollection',
     features: (rawGeoJson?.features || []).map((feat: any) => {
@@ -261,6 +283,17 @@ export function buildStyledAcGeoJson(rawGeoJson: any, args: AcStyleArgs): any {
       if (filterParty && seat && seat.winner_party !== filterParty) {
         fill = theme.dimFill;
         opacity = 0.38;
+      } else if (layer === 'strongholds') {
+        const sh = isPost2008 ? strongholdMap?.get(acKey) : undefined;
+        if (sh) {
+          const flips = Math.min(3, Math.max(0, sh.flips));
+          fill = STRONGHOLD_PALETTE[flips]?.color || theme.neutralFill;
+          opacity = 0.9;
+          isClose = sh.flips >= 3;
+        } else {
+          fill = theme.neutralFill;
+          opacity = 0.55;
+        }
       } else if (layer === 'cabinet') {
         const hCnt = seat?.district ? hubMap.get(seat.district)?.count ?? 0 : 0;
         fill = hCnt >= 3 ? '#A94332' : hCnt >= 1 ? '#D6A49A' : theme.neutralFill;

@@ -26,6 +26,8 @@ import {
   MetaBundle,
   PartyInfo,
   SeatResult,
+  StrongholdSeatRow,
+  StrongholdsBundle,
   SugarEconomyBundle,
   YearBundle,
 } from '../types';
@@ -42,6 +44,7 @@ import {
   MAP_THEMES,
   MapThemeId,
   MH_CITY_LABELS_GEOJSON,
+  STRONGHOLD_PALETTE,
   buildStyledAcGeoJson,
   buildStyledDistrictGeoJson,
   createBaseStyle,
@@ -70,6 +73,7 @@ interface MapExplorerProps {
   sugarBundle?: SugarEconomyBundle | null;
   fadnavis3Full?: Fadnavis3FullBundle | null;
   cabinetsTimeline?: CabinetsTimelineBundle | null;
+  strongholds?: StrongholdsBundle | null;
   yearData: YearBundle | null;
   loading: boolean;
   error: string | null;
@@ -102,6 +106,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   sugarBundle = null,
   fadnavis3Full = null,
   cabinetsTimeline = null,
+  strongholds = null,
   yearData,
   loading,
   error,
@@ -194,6 +199,12 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     return m;
   }, [sugarBundle]);
 
+  const strongholdMap = useMemo(() => {
+    const m = new Map<string, StrongholdSeatRow>();
+    strongholds?.seats.forEach((s) => m.set(s.ac_key, s));
+    return m;
+  }, [strongholds]);
+
   const activeMinistry = useMemo(() => {
     const list = cabinetsTimeline?.ministries || [];
     return list.find((m) => m.id === selectedMinistryId) || list[list.length - 1] || null;
@@ -235,10 +246,10 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   }, [yearData, effectiveYear]);
 
   // Helper refs for tooltip closures
-  const ctxMapsRef = useRef({ distDemoMap, pcaMap, sugarMap, guardianMap, partyMap });
+  const ctxMapsRef = useRef({ distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear });
   useEffect(() => {
-    ctxMapsRef.current = { distDemoMap, pcaMap, sugarMap, guardianMap, partyMap };
-  }, [distDemoMap, pcaMap, sugarMap, guardianMap, partyMap]);
+    ctxMapsRef.current = { distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear };
+  }, [distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear]);
 
   // 1. Initialize MapLibre GL JS once with reusable sources & GPU feature-state layers
   useEffect(() => {
@@ -367,8 +378,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         map.getCanvas().style.cursor = 'pointer';
 
         const seat = seatsByKeyRef.current.get(acKey);
-        const { partyMap: pm } = ctxMapsRef.current;
+        const { partyMap: pm, strongholdMap: shm, effectiveYear: ey } = ctxMapsRef.current;
         const lyr = layerRef.current;
+        const sh = ey >= 2009 ? shm.get(acKey) : undefined;
         const name = seat?.ac_name || feat.properties?.ac_name;
         const dist = seat?.district || feat.properties?.district;
         const html = seat
@@ -383,6 +395,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                 Share ${fmtPct(seat.winner_vote_pct)} · Margin ${fmtPct(seat.margin_pct)}
                 ${lyr === 'swing' && seat.nda_vote_pct_change_pp != null ? `<br/>NDA swing: ${seat.nda_vote_pct_change_pp > 0 ? '+' : ''}${seat.nda_vote_pct_change_pp.toFixed(1)} pp` : ''}
                 ${seat.close_margin_under_3pct === 1 && lyr === 'swing' ? ' · <strong>&lt;3%</strong>' : ''}
+                ${lyr === 'strongholds' && sh ? `<br/><strong>${sh.flips === 0 ? 'Fortress (0 flips)' : `${sh.flips} flip${sh.flips > 1 ? 's' : ''}`}</strong> · ${sh.p2009}→${sh.p2014}→${sh.p2019}→${sh.p2024}` : ''}
               </div>
             </div>`
           : `<strong>${name}</strong><br/>No result loaded`;
@@ -469,7 +482,13 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     map.setLayoutProperty('dist-line', 'visibility', showDist ? 'visible' : 'none');
     map.setLayoutProperty('ac-fill', 'visibility', showAc ? 'visible' : 'none');
     map.setLayoutProperty('ac-line', 'visibility', showAc ? 'visible' : 'none');
-    map.setLayoutProperty('ac-close-line', 'visibility', showAc && layer === 'swing' && yearData?.has_swing ? 'visible' : 'none');
+    map.setLayoutProperty(
+      'ac-close-line',
+      'visibility',
+      showAc && ((layer === 'swing' && yearData?.has_swing) || (layer === 'strongholds' && effectiveYear >= 2009))
+        ? 'visible'
+        : 'none'
+    );
     map.setLayoutProperty('ac-state-line', 'visibility', showAc ? 'visible' : 'none');
     map.setLayoutProperty('reg-line', 'visibility', regionGeoJson ? 'visible' : 'none');
 
@@ -495,6 +514,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         closeThresh,
         hubMap,
         cmHomeRegion: electionMeta.cm_home_region,
+        strongholdMap,
+        isPost2008: effectiveYear >= 2009,
         partyMap,
         theme,
       });
@@ -517,6 +538,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     pcaMap,
     sugarMap,
     hubMap,
+    strongholdMap,
+    effectiveYear,
     seatsByKey,
     filterParty,
     yearData,
@@ -757,6 +780,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
               [
                 ['party', 'Party & Vote Share'],
                 ['swing', 'Swing & Close Seats'],
+                ['strongholds', 'Strongholds (2009–24)'],
                 ['cabinet', 'CM, Ministers & Hubs'],
                 ['kingmakers', 'Regional Kingmakers'],
                 ['context', 'Census & Sugar Belt'],
@@ -867,6 +891,47 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                       Toggle {closeThresh === 5 ? '<3%' : '<5%'}
                     </button>
                   </div>
+                  <div className="border-t border-[#D6D3CB] pt-1 text-[9.5px] leading-snug text-[#52504A]">
+                    LISA check: 0 FDR-significant local clusters (α=0.05) across 1990–2024.
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          {layer === 'strongholds' && (
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">
+                Seat Stability (2009–2024)
+              </div>
+              {effectiveYear < 2009 ? (
+                <div className="space-y-1.5 text-[10.5px] text-amber-800">
+                  <div>Tracked strictly on post-2008 boundaries (2009–2024).</div>
+                  <button
+                    onClick={() => onYearChange(2024)}
+                    className="rounded border border-[#171916] bg-[#171916] px-2 py-0.5 text-[10px] font-semibold text-[#F4F1E9]"
+                  >
+                    Jump to 2024
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-1">
+                    {[0, 1, 2, 3].map((f) => {
+                      const cnt = strongholds?.flip_distribution?.find((d) => d.flips === f)?.seats ?? null;
+                      return (
+                        <div key={f} className="flex items-center justify-between text-[10.5px] text-[#171916]">
+                          <span className="flex items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: STRONGHOLD_PALETTE[f].color }} />
+                            {STRONGHOLD_PALETTE[f].label}
+                          </span>
+                          {cnt != null && <span className="tabular font-semibold text-[#52504A]">{cnt}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="border-t border-[#D6D3CB] pt-1 text-[9.5px] text-[#52504A]">
+                    Dashed = 3 flips (max volatility). Hover any AC for 09→14→19→24 sequence.
+                  </div>
                 </>
               )}
             </div>
@@ -955,8 +1020,12 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         )}
       </div>
 
-      {/* Top-Right: Compact 3-Item Scoreboard (strictly bounded on 390px mobile!) */}
-      <div className="absolute left-3 right-3 md:left-auto md:right-3 top-2.5 md:top-3 z-[700] flex flex-col md:items-end gap-1.5 max-w-[calc(100vw-24px)]">
+      {/* Top-Right: Compact 3-Item Scoreboard (shifts left when SeatDrawer is open!) */}
+      <div
+        className={`absolute left-3 right-3 md:left-auto top-2.5 md:top-3 z-[700] flex flex-col md:items-end gap-1.5 transition-[right] duration-150 ${
+          selectedSeatKey ? 'md:right-[444px] max-w-[calc(100vw-24px)] md:max-w-[calc(100vw-680px)]' : 'md:right-3 max-w-[calc(100vw-24px)]'
+        }`}
+      >
         <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 backdrop-blur-sm w-full md:w-auto md:max-w-[500px] overflow-hidden">
           <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
             <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Alliance</div>
@@ -996,7 +1065,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         />
         </div>
         {hemicycleCounts.length > 0 && (
-          <div className="hidden lg:block w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5  backdrop-blur-sm">
+          <div className={`${selectedSeatKey ? 'hidden xl:block' : 'hidden lg:block'} w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5  backdrop-blur-sm`}>
             <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A] text-center mb-0.5">
               {effectiveYear} Vidhan Sabha Composition
             </div>
@@ -1033,8 +1102,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
 
-      {/* Bottom-Centre: Year Slider with Play/Pause (strictly bounded on 390px mobile!) */}
-      <div className="absolute bottom-3 md:bottom-4 left-3 right-3 md:left-1/2 md:right-auto md:-translate-x-1/2 z-[750] flex max-w-[calc(100vw-24px)] md:w-[min(680px,calc(100%-32px))] items-center gap-2 md:gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 md:px-3.5 py-2 md:py-2.5 backdrop-blur-sm overflow-hidden">
+      {/* Bottom-Centre: Year Slider with Play/Pause (shifts left when SeatDrawer is open!) */}
+      <div
+        className={`absolute bottom-3 md:bottom-4 left-3 right-3 md:right-auto md:-translate-x-1/2 z-[750] flex items-center gap-2 md:gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 md:px-3.5 py-2 md:py-2.5 backdrop-blur-sm overflow-hidden transition-[left,width] duration-150 ${
+          selectedSeatKey
+            ? 'md:left-[calc(50%-216px)] md:w-[min(620px,calc(100%-472px))] max-w-[calc(100vw-24px)]'
+            : 'md:left-1/2 md:w-[min(680px,calc(100%-32px))] max-w-[calc(100vw-24px)]'
+        }`}
+      >
         <button
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? 'Pause election timeline' : 'Play election timeline'}

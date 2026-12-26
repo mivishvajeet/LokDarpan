@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AffidavitsBundle,
   AnalyticsBundle,
@@ -35,12 +35,20 @@ import {
 } from './types';
 import { Header } from './components/Header';
 import { MapExplorer } from './components/MapExplorer';
-import { PartyRiseFall } from './components/PartyRiseFall';
-import { CasteCabinetPower } from './components/CasteCabinetPower';
-import { PoliticalTrees } from './components/PoliticalTrees';
-import { ResearchDesk } from './components/ResearchDesk';
 import { SeatDrawer } from './components/SeatDrawer';
-import { SourcesModal } from './components/SourcesModal';
+
+const PartyRiseFall = lazy(() => import('./components/PartyRiseFall').then((m) => ({ default: m.PartyRiseFall })));
+const CasteCabinetPower = lazy(() => import('./components/CasteCabinetPower').then((m) => ({ default: m.CasteCabinetPower })));
+const PoliticalTrees = lazy(() => import('./components/PoliticalTrees').then((m) => ({ default: m.PoliticalTrees })));
+const ResearchDesk = lazy(() => import('./components/ResearchDesk').then((m) => ({ default: m.ResearchDesk })));
+const SourcesModal = lazy(() => import('./components/SourcesModal').then((m) => ({ default: m.SourcesModal })));
+
+const TabFallback: React.FC<{ label: string }> = ({ label }) => (
+  <div className="flex min-h-[45vh] items-center justify-center p-8 text-[13px] text-[#52504A]">
+    <span className="mr-2.5 h-4 w-4 animate-spin rounded-full border-2 border-[#D6D3CB] border-t-[#171916]" />
+    Loading {label}…
+  </div>
+);
 
 function parseInitialParams() {
   const p = new URLSearchParams(window.location.search);
@@ -340,6 +348,7 @@ export const App: React.FC = () => {
           sugarBundle={sugarBundle}
           fadnavis3Full={fadnavis3Full}
           cabinetsTimeline={cabinetsTimeline}
+          strongholds={strongholds}
           yearData={yearData}
           loading={yearLoading}
           error={yearError}
@@ -347,67 +356,75 @@ export const App: React.FC = () => {
       )}
 
       {activeTab === 'parties' && (
-        <PartyRiseFall
-          bundle={parties}
-          partyMap={partyMap}
-          deposits={deposits}
-          gallagher={gallagher}
-          swingExtremes={swingExtremes}
-          analytics={analytics}
-          byelections={byelections}
-          bombay1957={bombay1957}
-          strongholds={strongholds}
-          onFilterPartyOnMap={handleFilterPartyOnMap}
-          onJumpToSeat={(yr, acKey) => {
-            setSelectedYear(yr);
-            setLayer('party');
-            setFilterParty(null);
-            setSelectedSeatKey(acKey);
-            setActiveTab('map');
-          }}
-        />
+        <Suspense fallback={<TabFallback label="Party Rise and Fall" />}>
+          <PartyRiseFall
+            bundle={parties}
+            partyMap={partyMap}
+            deposits={deposits}
+            gallagher={gallagher}
+            swingExtremes={swingExtremes}
+            analytics={analytics}
+            byelections={byelections}
+            bombay1957={bombay1957}
+            strongholds={strongholds}
+            onFilterPartyOnMap={handleFilterPartyOnMap}
+            onJumpToSeat={(yr, acKey) => {
+              setSelectedYear(yr);
+              setLayer('party');
+              setFilterParty(null);
+              setSelectedSeatKey(acKey);
+              setActiveTab('map');
+            }}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'caste' && (
-        <CasteCabinetPower
-          bundle={caste}
-          sugarBundle={sugarBundle}
-          affidavitsBundle={affidavitsBundle}
-          assetGrowthBundle={assetGrowthBundle}
-          districtCorrelations={districtCorrelations}
-          censusPca={censusPca}
-          reservedSeats={reservedSeats}
-          districtMatrix={districtMatrix}
-          assetDist={assetDist}
-          distGeoJson={distGeoJson}
-          partyMap={partyMap}
-        />
+        <Suspense fallback={<TabFallback label="Caste and Cabinet Power" />}>
+          <CasteCabinetPower
+            bundle={caste}
+            sugarBundle={sugarBundle}
+            affidavitsBundle={affidavitsBundle}
+            assetGrowthBundle={assetGrowthBundle}
+            districtCorrelations={districtCorrelations}
+            censusPca={censusPca}
+            reservedSeats={reservedSeats}
+            districtMatrix={districtMatrix}
+            assetDist={assetDist}
+            distGeoJson={distGeoJson}
+            partyMap={partyMap}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'trees' && (
-        <PoliticalTrees
-          bundle={trees}
-          cabinets={cabinets}
-          fadnavis3Full={fadnavis3Full}
-          mlaCareers={mlaCareers}
-          partyMap={partyMap}
-          initialPersonId={focusPersonId}
-        />
+        <Suspense fallback={<TabFallback label="Ministers and Political Trees" />}>
+          <PoliticalTrees
+            bundle={trees}
+            cabinets={cabinets}
+            fadnavis3Full={fadnavis3Full}
+            mlaCareers={mlaCareers}
+            partyMap={partyMap}
+            initialPersonId={focusPersonId}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'research' && (
-        <ResearchDesk
-          coverage={coverage}
-          districtMatrix={districtMatrix}
-          strongholds={strongholds}
-          asOfDate={meta.as_of_date}
-          onOpenSources={() => setSourcesOpen(true)}
-          onJump={(target) => {
-            if (target.year !== undefined) setSelectedYear(target.year);
-            if (target.layer) setLayer(target.layer);
-            setActiveTab(target.tab);
-          }}
-        />
+        <Suspense fallback={<TabFallback label="Research Desk" />}>
+          <ResearchDesk
+            coverage={coverage}
+            districtMatrix={districtMatrix}
+            strongholds={strongholds}
+            asOfDate={meta.as_of_date}
+            onOpenSources={() => setSourcesOpen(true)}
+            onJump={(target) => {
+              if (target.year !== undefined) setSelectedYear(target.year);
+              if (target.layer) setLayer(target.layer);
+              setActiveTab(target.tab);
+            }}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'map' && (
@@ -436,14 +453,18 @@ export const App: React.FC = () => {
         />
       )}
 
-      <SourcesModal
-        open={sourcesOpen}
-        onClose={() => setSourcesOpen(false)}
-        meta={meta}
-        coverage={coverage}
-        analytics={analytics}
-        dataGaps={dataGaps}
-      />
+      {sourcesOpen && (
+        <Suspense fallback={null}>
+          <SourcesModal
+            open={sourcesOpen}
+            onClose={() => setSourcesOpen(false)}
+            meta={meta}
+            coverage={coverage}
+            analytics={analytics}
+            dataGaps={dataGaps}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

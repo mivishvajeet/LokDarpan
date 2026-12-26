@@ -29,6 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -163,8 +164,17 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <button
+            onClick={() => setMobileSearchOpen((v) => !v)}
+            className="sm:hidden inline-flex items-center justify-center rounded-md border border-[#D6D3CB] bg-white p-1.5 text-[#171916] hover:bg-[#FAF9F6]"
+            aria-label="Toggle search"
+            title="Search constituencies, leaders, parties"
+          >
+            {mobileSearchOpen ? <X className="h-3.5 w-3.5 text-[#52504A]" /> : <Search className="h-3.5 w-3.5 text-[#52504A]" />}
+          </button>
+
+          <button
             onClick={onOpenSources}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#171916] hover:bg-[#FAF9F6] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CB] bg-white px-2 sm:px-2.5 py-1.5 text-[12px] font-medium text-[#171916] hover:bg-[#FAF9F6] transition-colors"
             title="View sources, methodology, licences, and data coverage report"
           >
             <BookOpen className="h-3.5 w-3.5 text-[#52504A]" />
@@ -172,6 +182,65 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Mobile inline search drawer */}
+      {mobileSearchOpen && (
+        <div className="sm:hidden border-b border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2 shadow-md">
+          <div className="flex items-center rounded-md border border-[#D6D3CB] bg-white px-2.5 py-1.5">
+            <Search className="mr-2 h-3.5 w-3.5 text-[#52504A]" />
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setMobileSearchOpen(false);
+                if (e.key === 'Enter' && matches.length > 0) {
+                  onSelectSearch(matches[0]);
+                  setQuery('');
+                  setMobileSearchOpen(false);
+                }
+              }}
+              placeholder="Search AC, मराठी, leader, party…"
+              aria-label="Mobile global search"
+              className="w-full bg-transparent text-[13px] text-[#171916] placeholder:text-slate-400 focus:outline-none"
+            />
+            {query && (
+              <button onClick={() => setQuery('')} aria-label="Clear search" className="text-slate-400">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+          {query.trim().length > 0 && (
+            <ul className="mt-1.5 max-h-60 divide-y divide-[#EFECE4] overflow-y-auto rounded-md border border-[#D6D3CB] bg-white">
+              {matches.length === 0 ? (
+                <li className="px-3 py-2.5 text-[12px] text-[#52504A]">No matches for “{query}”.</li>
+              ) : (
+                matches.map((it) => (
+                  <li key={`m-${it.type}-${it.id}`}>
+                    <button
+                      onClick={() => {
+                        onSelectSearch(it);
+                        setQuery('');
+                        setMobileSearchOpen(false);
+                      }}
+                      className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left hover:bg-[#FAF9F6]"
+                    >
+                      <div>
+                        <div className="text-[12px] font-semibold text-[#171916]">{it.label}</div>
+                        <div className="text-[11px] text-[#52504A]">{it.sublabel}</div>
+                      </div>
+                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate-600">
+                        {it.type}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          )}
+        </div>
+      )}
     </header>
   );
 };
