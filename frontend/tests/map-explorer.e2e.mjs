@@ -6,16 +6,30 @@ import { chromium } from 'playwright';
 
 const frontendDir = resolve(process.cwd(), 'frontend');
 const baseUrl = 'http://127.0.0.1:4173';
+
+// Reuse the Node executable that launched this test, and invoke npm through
+// its absolute path. This avoids PATH differences in GitHub Actions runners.
+const npmCli = process.env.npm_execpath;
+if (!npmCli) {
+  throw new Error('npm_execpath is unavailable; run this test through "npm run test:e2e".');
+}
+
 const server = spawn(
-  'npm',
-  ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'],
+  process.execPath,
+  [npmCli, 'run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'],
   { cwd: frontendDir, stdio: 'inherit' }
 );
 
 let browser;
+let serverError;
+server.on('error', (error) => {
+  serverError = error;
+});
+
 const waitForServer = async () => {
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
+    if (serverError) throw new Error(`Vite preview failed to start: ${serverError.message}`);
     if (server.exitCode !== null) throw new Error(`Vite preview exited with code ${server.exitCode}`);
     try {
       const response = await fetch(baseUrl);
@@ -56,7 +70,7 @@ try {
   // Open a constituency through the real mobile search flow.
   await page.getByRole('button', { name: 'Toggle search' }).click();
   await page.getByRole('textbox', { name: 'Mobile global search' }).fill('Akkalkuwa');
-  await page.getByRole('button', { name: /Akkalkuwa \(AC 1\)/ }).click();
+  await page.getByRole('button', { name: /Akkalkuwa \\(AC 1\\)/ }).click();
 
   const drawer = page.locator('aside[aria-label="Details for Akkalkuwa"]');
   await drawer.waitFor({ state: 'visible', timeout: 15_000 });
@@ -92,5 +106,5 @@ try {
   console.log('Map Explorer browser smoke tests passed: mobile drawer, URL selection, Back navigation, desktop layout.');
 } finally {
   if (browser) await browser.close();
-  server.kill('SIGTERM');
+  if (server.exitCode === null) server.kill('SIGTERM');
 }
