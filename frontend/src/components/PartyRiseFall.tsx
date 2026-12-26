@@ -702,11 +702,11 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Previous winner</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{swingRow.winner_party_from || 'Not available'}</strong></div>
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Current winner</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{swingRow.winner_party_to || 'Not available'}</strong></div>
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">NDA vote-share change</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swingRow.nda_vote_pct_change_pp > 0 ? '+' : ''}{swingRow.nda_vote_pct_change_pp.toFixed(2)} pp</strong></div>
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">UPA vote-share change</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swingRow.upa_vote_pct_change_pp > 0 ? '+' : ''}{swingRow.upa_vote_pct_change_pp.toFixed(2)} pp</strong></div>
-                    {swingRow.margin_pct !== null && <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Current victory margin</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swingRow.margin_pct.toFixed(2)}%</strong></div>}
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Previous winner</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{swingRow?.winner_party_from || 'Not available'}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Current winner</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{swingRow?.winner_party_to || 'Not available'}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">NDA vote-share change</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{(swingRow?.nda_vote_pct_change_pp ?? 0) > 0 ? '+' : ''}{(swingRow?.nda_vote_pct_change_pp ?? 0).toFixed(2)} pp</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">UPA vote-share change</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{(swingRow?.upa_vote_pct_change_pp ?? 0) > 0 ? '+' : ''}{(swingRow?.upa_vote_pct_change_pp ?? 0).toFixed(2)} pp</strong></div>
+                    {swingRow?.margin_pct != null && <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Current victory margin</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swingRow.margin_pct.toFixed(2)}%</strong></div>}
                   </div>
                 )}
                 <p className="text-[10px] text-[#68645C]">Vote-share changes are percentage-point differences between comparable election cycles; they are not percentage growth rates.</p>
