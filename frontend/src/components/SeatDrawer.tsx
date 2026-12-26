@@ -252,6 +252,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                     )}
                   </div>
                 ) : (
+                <>
                 <div className="mt-2.5 grid grid-cols-2 gap-3 border-t border-[#E8E5DE] pt-2.5">
                   <div>
                     <div className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B]">Votes secured</div>
@@ -272,6 +273,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                     <div className="shrink-0 pt-3 text-right font-semibold tabular text-[#52504A]">{fmtNum(seat.runnerup_votes)} votes</div>
                   </div>
                 )}
+                </>
                 )}
               </div>
             </section>
