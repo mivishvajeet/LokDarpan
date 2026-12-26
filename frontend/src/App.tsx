@@ -1,0 +1,382 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AffidavitsBundle,
+  AnalyticsBundle,
+  AssetGrowthBundle,
+  CabinetsBundle,
+  CabinetsTimelineBundle,
+  CasteBundle,
+  CoverageBundle,
+  DataGapItem,
+  DepositRow,
+  DistrictDemoRow,
+  Fadnavis3FullBundle,
+  MapLayerId,
+  MetaBundle,
+  PartiesBundle,
+  PartyInfo,
+  SearchItem,
+  SeatResult,
+  SugarEconomyBundle,
+  SwingExtremesBundle,
+  TabId,
+  TcpdWinnerProfile,
+  TreesBundle,
+  YearBundle,
+} from './types';
+import { Header } from './components/Header';
+import { MapExplorer } from './components/MapExplorer';
+import { PartyRiseFall } from './components/PartyRiseFall';
+import { CasteCabinetPower } from './components/CasteCabinetPower';
+import { PoliticalTrees } from './components/PoliticalTrees';
+import { SeatDrawer } from './components/SeatDrawer';
+import { SourcesModal } from './components/SourcesModal';
+
+function parseInitialParams() {
+  const p = new URLSearchParams(window.location.search);
+  const tab = (p.get('tab') as TabId) || 'map';
+  const rawYr = p.get('year');
+  const year: number | 'current' = rawYr === 'current' ? 'current' : rawYr && !Number.isNaN(Number(rawYr)) ? Number(rawYr) : 2024;
+  const layer = (p.get('layer') as MapLayerId) || 'party';
+  const seat = p.get('seat') || null;
+  return { tab, year, layer, seat };
+}
+
+export const App: React.FC = () => {
+  const init = useMemo(parseInitialParams, []);
+  const [activeTab, setActiveTab] = useState<TabId>(init.tab);
+  const [selectedYear, setSelectedYear] = useState<number | 'current'>(init.year);
+  const [layer, setLayer] = useState<MapLayerId>(init.layer);
+  const [selectedSeatKey, setSelectedSeatKey] = useState<string | null>(init.seat);
+  const [filterParty, setFilterParty] = useState<string | null>(null);
+  const [focusPersonId, setFocusPersonId] = useState<string | null>(null);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+
+  // Core bundles
+  const [meta, setMeta] = useState<MetaBundle | null>(null);
+  const [parties, setParties] = useState<PartiesBundle | null>(null);
+  const [cabinets, setCabinets] = useState<CabinetsBundle | null>(null);
+  const [caste, setCaste] = useState<CasteBundle | null>(null);
+  const [trees, setTrees] = useState<TreesBundle | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsBundle | null>(null);
+  const [coverage, setCoverage] = useState<CoverageBundle | null>(null);
+  const [searchIndex, setSearchIndex] = useState<SearchItem[]>([]);
+  const [seatHistories, setSeatHistories] = useState<Record<string, SeatResult[]>>({});
+  const [tcpdProfiles, setTcpdProfiles] = useState<Record<string, TcpdWinnerProfile[]>>({});
+  const [acGeoJson, setAcGeoJson] = useState<any>(null);
+  const [pre2008GeoJson, setPre2008GeoJson] = useState<any>(null);
+  const [distGeoJson, setDistGeoJson] = useState<any>(null);
+  const [regionGeoJson, setRegionGeoJson] = useState<any>(null);
+  const [sugarBundle, setSugarBundle] = useState<SugarEconomyBundle | null>(null);
+  const [affidavitsBundle, setAffidavitsBundle] = useState<AffidavitsBundle | null>(null);
+  const [districtDemos, setDistrictDemos] = useState<DistrictDemoRow[]>([]);
+  const [fadnavis3Full, setFadnavis3Full] = useState<Fadnavis3FullBundle | null>(null);
+  const [cabinetsTimeline, setCabinetsTimeline] = useState<CabinetsTimelineBundle | null>(null);
+  const [assetGrowthBundle, setAssetGrowthBundle] = useState<AssetGrowthBundle | null>(null);
+  const [deposits, setDeposits] = useState<DepositRow[]>([]);
+  const [gallagher, setGallagher] = useState<{ year: number; gallagher: number; house_size: number }[]>([]);
+  const [swingExtremes, setSwingExtremes] = useState<SwingExtremesBundle | null>(null);
+  const [dataGaps, setDataGaps] = useState<DataGapItem[]>([]);
+
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [yearLoading, setYearLoading] = useState(false);
+  const [yearError, setYearError] = useState<string | null>(null);
+  const yearCacheRef = useRef<Map<number, YearBundle>>(new Map());
+  const [yearData, setYearData] = useState<YearBundle | null>(null);
+
+  // Shareable URL sync
+  useEffect(() => {
+    const p = new URLSearchParams();
+    p.set('tab', activeTab);
+    p.set('year', String(selectedYear));
+    p.set('layer', layer);
+    if (selectedSeatKey) p.set('seat', selectedSeatKey);
+    const nextUrl = `${window.location.pathname}?${p.toString()}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [activeTab, selectedYear, layer, selectedSeatKey]);
+
+  // Keyboard navigation: 1-4 switch tabs, Left/Right step year on Map Explorer, / focuses search
+  useEffect(() => {
+    const steps: (number | 'current')[] = [1962, 1967, 1972, 1978, 1980, 1985, 1990, 1995, 1999, 2004, 2009, 2014, 2019, 2024, 'current'];
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '1') setActiveTab('map');
+      else if (e.key === '2') setActiveTab('parties');
+      else if (e.key === '3') setActiveTab('caste');
+      else if (e.key === '4') setActiveTab('trees');
+      else if (e.key === '/') {
+        e.preventDefault();
+        (document.querySelector('header input[type="text"]') as HTMLInputElement | null)?.focus();
+      } else if (activeTab === 'map' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const idx = steps.indexOf(selectedYear);
+        const nextIdx = e.key === 'ArrowRight' ? Math.min(steps.length - 1, idx + 1) : Math.max(0, idx - 1);
+        const nextYr = steps[nextIdx];
+        setSelectedYear(nextYr);
+        if (nextYr === 'current') setLayer('cabinet');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeTab, selectedYear]);
+
+  // Initial bundle fetch
+  useEffect(() => {
+    Promise.all([
+      fetch('/data/meta.json').then((r) => r.json()),
+      fetch('/data/parties.json').then((r) => r.json()),
+      fetch('/data/cabinets.json').then((r) => r.json()),
+      fetch('/data/caste.json').then((r) => r.json()),
+      fetch('/data/trees.json').then((r) => r.json()),
+      fetch('/data/analytics.json').then((r) => r.json()),
+      fetch('/data/coverage.json').then((r) => r.json()),
+      fetch('/data/search_index.json').then((r) => r.json()),
+      fetch('/data/seat_histories_2009.json').then((r) => r.json()),
+      fetch('/data/winner_profiles_tcpd.json').then((r) => r.json()),
+      fetch('/data/geo_ac_2009.geojson').then((r) => r.json()),
+      fetch('/data/geo_ac_pre2008.geojson').then((r) => r.json()),
+      fetch('/data/geo_districts.geojson').then((r) => r.json()),
+      fetch('/data/geo_regions.geojson').then((r) => r.json()),
+      fetch('/data/sugar_economy.json').then((r) => r.json()),
+      fetch('/data/affidavits.json').then((r) => r.json()),
+      fetch('/data/district_demographics.json').then((r) => r.json()),
+      fetch('/data/fadnavis3_full.json').then((r) => r.json()),
+      fetch('/data/cabinets_timeline_2014_2026.json').then((r) => r.json()),
+      fetch('/data/asset_growth.json').then((r) => r.json()),
+      fetch('/data/deposits_forfeited.json').then((r) => r.json()),
+      fetch('/data/gallagher.json').then((r) => r.json()),
+      fetch('/data/swing_extremes.json').then((r) => r.json()),
+      fetch('/data/data_gaps.json').then((r) => r.json()),
+    ])
+      .then(
+        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, gaps]) => {
+          setMeta(m);
+          setParties(p);
+          setCabinets(cab);
+          setCaste(ca);
+          setTrees(tr);
+          setAnalytics(an);
+          setCoverage(cov);
+          setSearchIndex(si);
+          setSeatHistories(sh);
+          setTcpdProfiles(tp);
+          setAcGeoJson(acg);
+          setPre2008GeoJson(preg);
+          setDistGeoJson(dg);
+          setRegionGeoJson(rg);
+          setSugarBundle(sg);
+          setAffidavitsBundle(aff);
+          setDistrictDemos(ddm);
+          setFadnavis3Full(f3);
+          setCabinetsTimeline(ct);
+          setAssetGrowthBundle(ag);
+          setDeposits(dep);
+          setGallagher(gal);
+          setSwingExtremes(swx);
+          setDataGaps(gaps);
+        }
+      )
+      .catch((err) => {
+        console.error(err);
+        setBootError('Failed to load SattaGraph data bundles. Run the pipeline and refresh.');
+      });
+  }, []);
+
+  // Lazy-load per-year election JSON
+  const effectiveYear = selectedYear === 'current' ? 2024 : selectedYear;
+  useEffect(() => {
+    const cached = yearCacheRef.current.get(effectiveYear);
+    if (cached) {
+      setYearData(cached);
+      setYearError(null);
+      return;
+    }
+    setYearLoading(true);
+    setYearError(null);
+    fetch(`/data/years/${effectiveYear}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data: YearBundle) => {
+        yearCacheRef.current.set(effectiveYear, data);
+        setYearData(data);
+        setYearLoading(false);
+      })
+      .catch(() => {
+        setYearError(`Could not load election data for ${effectiveYear}.`);
+        setYearLoading(false);
+      });
+  }, [effectiveYear]);
+
+  const partyMap = useMemo(() => {
+    const m = new Map<string, PartyInfo>();
+    parties?.parties.forEach((p) => m.set(p.party_code, p));
+    return m;
+  }, [parties]);
+
+  const selectedSeat = useMemo(() => {
+    if (!selectedSeatKey || !yearData) return null;
+    return yearData.seats.find((s) => s.ac_key === selectedSeatKey) || null;
+  }, [selectedSeatKey, yearData]);
+
+  const handleSelectSearch = useCallback(
+    (item: SearchItem) => {
+      if (item.type === 'constituency') {
+        setActiveTab('map');
+        if (effectiveYear < 2009) setSelectedYear(2024);
+        setSelectedSeatKey(item.id);
+      } else if (item.type === 'politician') {
+        setFocusPersonId(item.id);
+        setActiveTab('trees');
+      } else if (item.type === 'party') {
+        setFilterParty(item.id);
+        setActiveTab('map');
+        if (layer === 'cabinet') setLayer('party');
+      }
+    },
+    [effectiveYear, layer]
+  );
+
+  const handleFilterPartyOnMap = useCallback((partyCode: string) => {
+    setFilterParty(partyCode);
+    setLayer('party');
+    setActiveTab('map');
+  }, []);
+
+  if (bootError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
+        <div className="max-w-md rounded-xl border border-rose-200 bg-white p-6 text-center shadow-sm">
+          <h1 className="text-[16px] font-bold text-rose-800">Data Load Error</h1>
+          <p className="mt-2 text-[13px] text-[#475569]">{bootError}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!meta || !parties || !cabinets || !caste || !trees || !acGeoJson) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#E2E8F0] border-t-[#0F172A]" />
+          <div className="text-[13px] font-medium text-[#475569]">Loading SattaGraph Maharashtra Atlas (1960–2026)…</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] text-[#141414]">
+      <Header
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        searchIndex={searchIndex}
+        onSelectSearch={handleSelectSearch}
+        onOpenSources={() => setSourcesOpen(true)}
+        asOfDate={meta.as_of_date}
+      />
+
+      {activeTab === 'map' && (
+        <MapExplorer
+          selectedYear={selectedYear}
+          onYearChange={(y) => {
+            setSelectedYear(y);
+            if (y === 'current') setLayer('cabinet');
+          }}
+          layer={layer}
+          onLayerChange={setLayer}
+          selectedSeatKey={selectedSeatKey}
+          onSelectSeat={(s) => setSelectedSeatKey(s ? s.ac_key : null)}
+          filterParty={filterParty}
+          onClearFilterParty={() => setFilterParty(null)}
+          meta={meta}
+          cabinets={cabinets}
+          partyMap={partyMap}
+          acGeoJson={acGeoJson}
+          pre2008GeoJson={pre2008GeoJson}
+          distGeoJson={distGeoJson}
+          regionGeoJson={regionGeoJson}
+          districtDemos={districtDemos}
+          sugarBundle={sugarBundle}
+          fadnavis3Full={fadnavis3Full}
+          cabinetsTimeline={cabinetsTimeline}
+          yearData={yearData}
+          loading={yearLoading}
+          error={yearError}
+        />
+      )}
+
+      {activeTab === 'parties' && (
+        <PartyRiseFall
+          bundle={parties}
+          partyMap={partyMap}
+          deposits={deposits}
+          gallagher={gallagher}
+          swingExtremes={swingExtremes}
+          analytics={analytics}
+          onFilterPartyOnMap={handleFilterPartyOnMap}
+          onJumpToSeat={(yr, acKey) => {
+            setSelectedYear(yr);
+            setLayer('party');
+            setFilterParty(null);
+            setSelectedSeatKey(acKey);
+            setActiveTab('map');
+          }}
+        />
+      )}
+
+      {activeTab === 'caste' && (
+        <CasteCabinetPower
+          bundle={caste}
+          sugarBundle={sugarBundle}
+          affidavitsBundle={affidavitsBundle}
+          assetGrowthBundle={assetGrowthBundle}
+          partyMap={partyMap}
+        />
+      )}
+
+      {activeTab === 'trees' && (
+        <PoliticalTrees
+          bundle={trees}
+          cabinets={cabinets}
+          fadnavis3Full={fadnavis3Full}
+          partyMap={partyMap}
+          initialPersonId={focusPersonId}
+        />
+      )}
+
+      {activeTab === 'map' && (
+        <SeatDrawer
+          seat={selectedSeat}
+          history={selectedSeatKey ? seatHistories[selectedSeatKey] || [] : []}
+          tcpdProfiles={selectedSeatKey ? tcpdProfiles[selectedSeatKey] || [] : []}
+          cabinetRows={cabinets.cabinet_2024_2026}
+          casteBundle={caste}
+          treesBundle={trees}
+          sugarBundle={sugarBundle}
+          districtDemos={districtDemos}
+          fadnavis3Full={fadnavis3Full}
+          partyMap={partyMap}
+          onClose={() => setSelectedSeatKey(null)}
+          onJumpToTree={(pid) => {
+            setFocusPersonId(pid);
+            setSelectedSeatKey(null);
+            setActiveTab('trees');
+          }}
+        />
+      )}
+
+      <SourcesModal
+        open={sourcesOpen}
+        onClose={() => setSourcesOpen(false)}
+        meta={meta}
+        coverage={coverage}
+        analytics={analytics}
+        dataGaps={dataGaps}
+      />
+    </div>
+  );
+};
+
+export default App;

@@ -1,0 +1,650 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { ExternalLink, RotateCcw } from 'lucide-react';
+import { AnalyticsBundle, DepositRow, PartiesBundle, PartyInfo, SwingExtremesBundle } from '../types';
+import { ELECTION_YEARS, REGIONS, partyColor } from '../lib/constants';
+import { SourceTag } from './SourceTag';
+import { Hemicycle } from './Hemicycle';
+import { PartyFlowChart } from './PartyFlowChart';
+
+interface PartyRiseFallProps {
+  bundle: PartiesBundle;
+  partyMap: Map<string, PartyInfo>;
+  deposits?: DepositRow[];
+  gallagher?: { year: number; gallagher: number; house_size: number }[];
+  swingExtremes?: SwingExtremesBundle | null;
+  analytics?: AnalyticsBundle | null;
+  onFilterPartyOnMap: (partyCode: string) => void;
+  onJumpToSeat?: (year: number, acKey: string) => void;
+}
+
+const ALL_TRACKED = ['INC', 'BJP', 'SHS', 'NCP', 'SS-UBT', 'NCP-SP', 'PWPI', 'JNP', 'INC(U)', 'IND', 'MNS'];
+const DEFAULT_ON = ['INC', 'BJP', 'SHS', 'NCP', 'SS-UBT', 'NCP-SP'];
+
+const ERAS: { id: string; label: string; min: number; max: number }[] = [
+  { id: 'all', label: 'All (1962–2024)', min: 1962, max: 2024 },
+  { id: 'e1', label: 'INC Hegemony (62–77)', min: 1962, max: 1972 },
+  { id: 'e2', label: 'Splits & Coalition (78–94)', min: 1978, max: 1990 },
+  { id: 'e3', label: 'Yuti vs DF (95–13)', min: 1995, max: 2009 },
+  { id: 'e4', label: 'Realignment (14–24)', min: 2014, max: 2024 },
+];
+
+type ChartMetric = 'vote_share_pct' | 'seat_share_pct' | 'won' | 'strike_rate_pct';
+
+export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
+  bundle,
+  partyMap,
+  deposits = [],
+  gallagher = [],
+  swingExtremes = null,
+  analytics = null,
+  onFilterPartyOnMap,
+  onJumpToSeat,
+}) => {
+  const [metric, setMetric] = useState<ChartMetric>('vote_share_pct');
+  const [activeParties, setActiveParties] = useState<string[]>(DEFAULT_ON);
+  const [eraId, setEraId] = useState<string>('all');
+  const [selectedYear, setSelectedYear] = useState<number>(2024);
+
+  const era = useMemo(() => ERAS.find((e) => e.id === eraId) || ERAS[0], [eraId]);
+
+  const toggleParty = (p: string) => {
+    setActiveParties((prev) =>
+      prev.includes(p) ? (prev.length > 1 ? prev.filter((x) => x !== p) : prev) : [...prev, p]
+    );
+  };
+
+  const lineData = useMemo(() => {
+    return ELECTION_YEARS.filter((yr) => yr >= era.min && yr <= era.max).map((yr) => {
+      const row: Record<string, number | string> = { year: yr };
+      ALL_TRACKED.forEach((p) => {
+        const hit = bundle.series.find((s) => s.year === yr && s.party === p);
+        if (hit) row[p] = hit[metric];
+      });
+      return row;
+    });
+  }, [bundle.series, metric, era]);
+
+  const yearSummary = useMemo(
+    () => bundle.yearly_summary?.find((y) => y.year === selectedYear) || null,
+    [bundle.yearly_summary, selectedYear]
+  );
+
+  const strikeTable = useMemo(
+    () => bundle.series.filter((s) => s.year === selectedYear && s.won > 0).sort((a, b) => b.won - a.won),
+    [bundle.series, selectedYear]
+  );
+
+  const volData = useMemo(
+    () =>
+      bundle.pedersen_volatility.map((v) => ({
+        pair: `${v.from_year}–${String(v.to_year).slice(2)}`,
+        Raw: v.pedersen_raw_pct,
+        Lineage: v.pedersen_lineage_pct,
+      })),
+    [bundle.pedersen_volatility]
+  );
+
+  const womenTrend = useMemo(
+    () =>
+      (bundle.yearly_summary || []).map((y) => ({
+        year: y.year,
+        Contested: y.women_contested,
+        Won: y.women_won,
+      })),
+    [bundle.yearly_summary]
+  );
+
+  const regionalMatrix = useMemo(() => {
+    const partyCols = ['BJP', 'SHS', 'NCP', 'SS-UBT', 'INC', 'NCP-SP', 'IND', 'OTH'];
+    if (selectedYear < 2009) return [];
+    return REGIONS.map((reg) => {
+      const row: Record<string, string | number> = { region: reg };
+      let total = 0;
+      partyCols.forEach((p) => (row[p] = 0));
+      bundle.regional_seats_2009_plus
+        .filter((r) => r.year === selectedYear && r.region === reg)
+        .forEach((r) => {
+          const col = partyCols.includes(r.party) ? r.party : 'OTH';
+          row[col] = Number(row[col]) + r.seats;
+          total += r.seats;
+        });
+      row.total = total;
+      return row;
+    });
+  }, [bundle.regional_seats_2009_plus, selectedYear]);
+
+  const metricLabel: Record<ChartMetric, string> = {
+    vote_share_pct: 'Vote Share (%)',
+    seat_share_pct: 'Seat Share (%)',
+    won: 'Seats Won',
+    strike_rate_pct: 'Strike Rate (Won/Contested %)',
+  };
+
+  return (
+    <main className="mx-auto max-w-[1280px] px-4 py-6 space-y-6">
+      {/* Editorial Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">
+            Chapter II · Interactive Longitudinal Explorer
+          </div>
+          <h1 className="font-editorial text-[32px] font-semibold tracking-tight text-[#141414] leading-tight">
+            Party Rise and Fall (1962–2024)
+          </h1>
+          <p className="mt-1 text-[13px] text-[#52504A]">
+            Click any party chip to toggle lines, zoom by era, or click any election year below to inspect its Vidhan Sabha arc, fragmentation, and gender representation.
+          </p>
+        </div>
+        <SourceTag label="Official TCPD Lok Dhaba / ECI" url="https://lokdhaba.ashoka.edu.in/" kind="official" />
+      </div>
+
+      {/* Interactive Chart Card */}
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Metric switcher */}
+          <div className="inline-flex flex-wrap rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+            {(
+              [
+                ['vote_share_pct', 'Vote %'],
+                ['seat_share_pct', 'Seat %'],
+                ['won', 'Seats Won'],
+                ['strike_rate_pct', 'Strike %'],
+              ] as [ChartMetric, string][]
+            ).map(([k, lbl]) => (
+              <button
+                key={k}
+                onClick={() => setMetric(k)}
+                className={`rounded px-2.5 py-1 font-medium transition-colors ${
+                  metric === k ? 'bg-[#141414] text-[#FAF9F6]' : 'text-[#52504A] hover:text-[#141414]'
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+
+          {/* Era zoom pills */}
+          <div className="flex flex-wrap gap-1">
+            {ERAS.map((e) => (
+              <button
+                key={e.id}
+                onClick={() => setEraId(e.id)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  eraId === e.id
+                    ? 'border-[#141414] bg-[#141414] text-[#FAF9F6]'
+                    : 'border-[#D6D3CB] bg-white text-[#52504A] hover:border-[#141414]'
+                }`}
+              >
+                {e.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Toggleable Party Chips */}
+        <div className="flex flex-wrap items-center gap-1.5 border-y border-[#EFECE4] py-2.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#52504A] mr-1">Compare Parties:</span>
+          {ALL_TRACKED.map((p) => {
+            const on = activeParties.includes(p);
+            return (
+              <button
+                key={p}
+                onClick={() => toggleParty(p)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-all ${
+                  on
+                    ? 'border-transparent text-white shadow-sm'
+                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#141414]'
+                }`}
+                style={on ? { backgroundColor: partyColor(p, partyMap) } : undefined}
+              >
+                {p}
+              </button>
+            );
+          })}
+          <button
+            onClick={() => {
+              setActiveParties(DEFAULT_ON);
+              setEraId('all');
+            }}
+            className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#52504A] hover:text-[#141414]"
+          >
+            <RotateCcw className="h-3 w-3" /> Reset
+          </button>
+        </div>
+
+        <div className="h-[340px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={lineData}
+              margin={{ top: 12, right: 20, left: 0, bottom: 5 }}
+              onClick={(ev) => {
+                if (ev?.activeLabel) setSelectedYear(Number(ev.activeLabel));
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+              <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#52504A' }} />
+              <YAxis unit={metric === 'won' ? '' : '%'} tick={{ fontSize: 11, fill: '#52504A' }} />
+              <Tooltip
+                contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', borderRadius: 6, fontSize: 12 }}
+                formatter={(value: any, name: string) => [
+                  metric === 'won' ? `${value} seats` : `${value}%`,
+                  name,
+                ]}
+              />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              {era.min <= 2009 && era.max >= 2009 && (
+                <ReferenceLine x={2009} stroke="#94A3B8" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
+              )}
+              <ReferenceLine x={selectedYear} stroke="#141414" strokeWidth={1.5} strokeOpacity={0.35} />
+              {activeParties.map((p) => (
+                <Line
+                  key={p}
+                  type="monotone"
+                  dataKey={p}
+                  name={p}
+                  stroke={partyColor(p, partyMap)}
+                  strokeWidth={2.4}
+                  dot={{ r: 3.5, cursor: 'pointer' }}
+                  activeDot={{ r: 6 }}
+                  connectNulls={false}
+                />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-[11px] text-[#78716C]">
+          Showing <strong>{metricLabel[metric]}</strong> · Tip: Click any year on the chart (or strip below) to update the Hemicycle & stats panel.
+        </p>
+      </section>
+
+      {/* Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-editorial text-[22px] font-semibold text-[#141414]">
+            Election Snapshot — {selectedYear} Assembly
+          </h2>
+          <div className="flex flex-wrap gap-1">
+            {ELECTION_YEARS.map((y) => (
+              <button
+                key={y}
+                onClick={() => setSelectedYear(y)}
+                className={`rounded border px-2 py-0.5 text-[11px] tabular font-semibold transition-colors ${
+                  selectedYear === y
+                    ? 'border-[#141414] bg-[#141414] text-[#FAF9F6]'
+                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#141414]'
+                }`}
+              >
+                {y}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-[340px_1fr] items-center">
+          <Hemicycle
+            seatCounts={strikeTable.map((s) => ({ party: s.party, seats: s.won }))}
+            houseSize={selectedYear === 1962 ? 264 : selectedYear <= 1972 ? 270 : 288}
+            partyMap={partyMap}
+          />
+          <div className="space-y-4">
+            {yearSummary && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <MiniKpi label="Avg Seat ENP" value={String(yearSummary.avg_seat_enp)} hint={`Statewide ENP(v): ${bundle.statewide_enp[String(selectedYear)]?.enp_votes ?? '—'}`} />
+                <MiniKpi label="Avg Turnout" value={`${yearSummary.avg_turnout_pct}%`} hint="AC mean (TCPD/ECI)" />
+                <MiniKpi label="Close Seats (<5%)" value={String(yearSummary.close_under_5)} hint={`Under 3%: ${yearSummary.close_under_3} seats`} />
+                <MiniKpi label="Spoiler-Gap Seats" value={String(yearSummary.spoiler_seats)} hint="3rd place > margin" />
+                <MiniKpi label="Women Won" value={String(yearSummary.women_won)} hint={`${yearSummary.women_contested} contested`} />
+                <MiniKpi label="Total Candidates" value={yearSummary.total_candidates.toLocaleString('en-IN')} hint={`Avg ${(yearSummary.total_candidates / yearSummary.seats).toFixed(1)} / seat`} />
+              </div>
+            )}
+
+            <div className="overflow-x-auto border-t border-[#EFECE4] pt-3">
+              <table className="w-full text-left text-[12px]">
+                <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                  <tr>
+                    <th className="py-1 pr-2">Party</th>
+                    <th className="py-1 px-2 text-right">Won</th>
+                    <th className="py-1 px-2 text-right">Contested</th>
+                    <th className="py-1 px-2 text-right">Strike %</th>
+                    <th className="py-1 pl-2 text-right">Vote %</th>
+                    <th className="py-1 pl-2 text-right">Map</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA] tabular">
+                  {strikeTable.slice(0, 8).map((r) => (
+                    <tr key={r.party} className="hover:bg-[#FAF9F6]">
+                      <td className="py-1.5 pr-2 font-sans font-semibold text-[#141414]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: partyColor(r.party, partyMap) }} />
+                          {r.party}
+                        </span>
+                      </td>
+                      <td className="py-1.5 px-2 text-right font-bold">{r.won}</td>
+                      <td className="py-1.5 px-2 text-right text-[#52504A]">{r.contested}</td>
+                      <td className="py-1.5 px-2 text-right">{r.strike_rate_pct.toFixed(1)}%</td>
+                      <td className="py-1.5 pl-2 text-right">{r.vote_share_pct.toFixed(2)}%</td>
+                      <td className="py-1.5 pl-2 text-right">
+                        <button
+                          onClick={() => onFilterPartyOnMap(r.party)}
+                          className="inline-flex items-center gap-0.5 text-[11px] font-sans font-medium text-teal-800 hover:underline"
+                        >
+                          View <ExternalLink className="h-3 w-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Party Lineage River */}
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+            Party Lineage River — Splits & Mergers (1960–2026)
+          </h2>
+          <SourceTag label="ECI Orders / Legislature" url="https://www.eci.gov.in/" kind="official" />
+        </div>
+        <PartyFlowChart edges={bundle.lineage_edges} partyMap={partyMap} onSelectParty={onFilterPartyOnMap} />
+      </section>
+
+      {/* Volatility, Deposits Forfeited & Women Representation */}
+      <section className="grid gap-5 lg:grid-cols-3">
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[#141414]">Pedersen Volatility (%)</h2>
+              <p className="text-[11px] text-[#52504A]">Raw vs lineage-harmonized.</p>
+            </div>
+            <SourceTag label="Derived" kind="derived" />
+          </div>
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={volData} margin={{ top: 5, right: 6, left: -16, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                <XAxis dataKey="pair" tick={{ fontSize: 9, fill: '#52504A' }} />
+                <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Bar dataKey="Raw" fill="#D97706" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="Lineage" fill="#0F766E" radius={[2, 2, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[#141414]">Deposits Forfeited (%)</h2>
+              <p className="text-[11px] text-[#52504A]">TCPD 1962–2019 (33,802 cands).</p>
+            </div>
+            <SourceTag label="TCPD" kind="official" />
+          </div>
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={deposits} margin={{ top: 5, right: 6, left: -16, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                <XAxis dataKey="year" tick={{ fontSize: 9, fill: '#52504A' }} />
+                <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} domain={[0, 100]} />
+                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Bar dataKey="forfeited_pct" name="Forfeited %" fill="#9A3412" radius={[2, 2, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[#141414]">Gallagher Disproportionality</h2>
+              <p className="text-[11px] text-[#52504A]">FPTP vote→seat distortion (higher = steeper sweep).</p>
+            </div>
+            <SourceTag label="Derived" kind="derived" />
+          </div>
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={gallagher} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                <XAxis dataKey="year" tick={{ fontSize: 9, fill: '#52504A' }} />
+                <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Line type="monotone" dataKey="gallagher" name="Gallagher Index" stroke="#141414" strokeWidth={2.2} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3 lg:col-span-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[#141414]">Women MLAs Elected (1962–2024)</h2>
+              <p className="text-[11px] text-[#52504A]">All 14 Assembly cycles computed from candidate sex fields (TCPD & ECI).</p>
+            </div>
+            <SourceTag label="Official" kind="official" />
+          </div>
+          <div className="h-[180px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={womenTrend} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
+                <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Bar dataKey="Won" name="Women MLAs Won" fill="#4338CA" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </section>
+
+      {/* Closest Races & Biggest Swings (click straight to Map Explorer!) */}
+      {swingExtremes && swingExtremes[String(selectedYear)] && (
+        <section className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#141414]">Closest Races ({selectedYear})</h2>
+              <span className="text-[10px] text-[#52504A]">Click row → open on map</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[11px]">
+                <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                  <tr>
+                    <th className="py-1 pr-2">Constituency</th>
+                    <th className="py-1 px-1">Winner</th>
+                    <th className="py-1 px-1 text-right">Margin %</th>
+                    <th className="py-1 pl-1 text-right">Votes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA] tabular">
+                  {swingExtremes[String(selectedYear)].closest.slice(0, 8).map((c) => (
+                    <tr
+                      key={c.ac_key}
+                      onClick={() => onJumpToSeat?.(selectedYear, c.ac_key)}
+                      className="cursor-pointer hover:bg-[#FAF9F6]"
+                    >
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{c.ac_name}</td>
+                      <td className="py-1.5 px-1 font-sans">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(c.winner_party, partyMap) }} />
+                          {c.winner_party}
+                        </span>
+                      </td>
+                      <td className="py-1.5 px-1 text-right font-semibold text-rose-800">{c.margin_pct.toFixed(2)}%</td>
+                      <td className="py-1.5 pl-1 text-right text-[#52504A]">{c.margin_votes.toLocaleString('en-IN')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#141414]">Biggest Swings ({selectedYear})</h2>
+              <SourceTag label="Comparable era only" kind="derived" />
+            </div>
+            {swingExtremes[String(selectedYear)].biggest_swings.length === 0 ? (
+              <div className="py-8 text-center text-[12px] text-[#52504A]">
+                No seat-level swing computed for {selectedYear} (boundary break or pre-1995 era).
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                    <tr>
+                      <th className="py-1 pr-2">Constituency</th>
+                      <th className="py-1 px-1">Shift</th>
+                      <th className="py-1 pl-1 text-right">NDA Δ pp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1EFEA] tabular">
+                    {swingExtremes[String(selectedYear)].biggest_swings.slice(0, 8).map((s) => (
+                      <tr
+                        key={s.ac_key}
+                        onClick={() => onJumpToSeat?.(selectedYear, s.ac_key)}
+                        className="cursor-pointer hover:bg-[#FAF9F6]"
+                      >
+                        <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{s.ac_name}</td>
+                        <td className="py-1.5 px-1 font-sans text-[#52504A]">{s.winner_party_from} → {s.winner_party_to}</td>
+                        <td className={`py-1.5 pl-1 text-right font-bold ${s.nda_vote_pct_change_pp >= 0 ? 'text-teal-800' : 'text-orange-800'}`}>
+                          {s.nda_vote_pct_change_pp > 0 ? '+' : ''}{s.nda_vote_pct_change_pp.toFixed(1)} pp
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Computational Analytics: Spatial Moran's I & Re-election Logit */}
+      {analytics && (
+        <section className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-[15px] font-semibold text-[#141414]">Spatial Swing Clustering (Global Moran’s I)</h2>
+                <p className="text-[11px] text-[#52504A]">Queen contiguity, 999 permutations; zero swing across 2004→2009.</p>
+              </div>
+              <SourceTag label="libpysal / esda" kind="derived" />
+            </div>
+            <div className="h-[220px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={analytics.spatial.morans_i.map((m) => ({
+                    pair: `${m.from_year}–${String(m.to_year).slice(2)}`,
+                    I: m.global_morans_i,
+                  }))}
+                  margin={{ top: 5, right: 12, left: -12, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                  <XAxis dataKey="pair" tick={{ fontSize: 10, fill: '#52504A' }} />
+                  <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
+                  <ReferenceLine y={0} stroke="#141414" />
+                  <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                  <Bar dataKey="I" name="Moran's I" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-[15px] font-semibold text-[#141414]">Incumbent Re-election Model (2014→2019)</h2>
+                <p className="text-[11px] text-[#52504A]">
+                  n = {analytics.reelection_model.n_total} · Test AUC = <strong>{analytics.reelection_model.test_roc_auc}</strong> · Associations, not causes.
+                </p>
+              </div>
+              <SourceTag label="scikit-learn" kind="derived" />
+            </div>
+            <div className="space-y-2.5 pt-1">
+              {analytics.reelection_model.coefficients.map((c) => {
+                const pos = c.std_coef >= 0;
+                const w = Math.min(100, Math.abs(c.std_coef) * 42);
+                return (
+                  <div key={c.feature} className="space-y-1">
+                    <div className="flex justify-between text-[11px]">
+                      <span className="font-medium text-[#141414]">{c.label}</span>
+                      <span className="tabular text-[#52504A]">
+                        OR {c.odds_ratio_1sd.toFixed(2)}× · [{c.ci95_low.toFixed(2)}, {c.ci95_high.toFixed(2)}]
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full rounded bg-[#EFECE4] overflow-hidden">
+                      <div
+                        className="h-full rounded"
+                        style={{ width: `${w}%`, backgroundColor: pos ? '#0F766E' : '#C2410C' }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Regional Breakdown (2009–2024) */}
+      {regionalMatrix.length > 0 && (
+        <section className="rounded-md border border-[#D6D3CB] bg-white p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold text-[#141414]">Regional Seat Breakdown ({selectedYear})</h2>
+            <SourceTag label="2009+ exact seats" kind="official" />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[12px]">
+              <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                <tr>
+                  <th className="py-1.5 pr-2">Region</th>
+                  {['BJP', 'SHS', 'NCP', 'UBT', 'INC', 'SP-N', 'IND', 'OTH', 'Tot'].map((h) => (
+                    <th key={h} className="py-1.5 px-2 text-right">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1EFEA] tabular">
+                {regionalMatrix.map((row) => (
+                  <tr key={String(row.region)}>
+                    <td className="py-1.5 pr-2 font-sans font-medium whitespace-nowrap">
+                      {String(row.region).replace(' and Mumbai MMR', ' & MMR')}
+                    </td>
+                    {['BJP', 'SHS', 'NCP', 'SS-UBT', 'INC', 'NCP-SP', 'IND', 'OTH'].map((p) => (
+                      <td key={p} className="py-1.5 px-2 text-right text-[#52504A]">
+                        {Number(row[p]) > 0 ? row[p] : '·'}
+                      </td>
+                    ))}
+                    <td className="py-1.5 pl-2 text-right font-bold text-[#141414]">{row.total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+};
+
+const MiniKpi: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
+  <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-2.5">
+    <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">{label}</div>
+    <div className="mt-0.5 text-[18px] font-bold tabular text-[#141414]">{value}</div>
+    {hint && <div className="text-[10px] text-[#78716C]">{hint}</div>}
+  </div>
+);

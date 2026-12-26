@@ -1,0 +1,431 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Award, ChevronRight, X } from 'lucide-react';
+import {
+  CabinetRow,
+  CasteBundle,
+  DistrictDemoRow,
+  Fadnavis3FullBundle,
+  PartyInfo,
+  SeatResult,
+  TcpdWinnerProfile,
+  TreesBundle,
+} from '../types';
+import { fmtNum, fmtPct, partyColor, partyGlyph } from '../lib/constants';
+import { SourceTag } from './SourceTag';
+
+interface SeatDrawerProps {
+  seat: SeatResult | null;
+  history: SeatResult[];
+  tcpdProfiles: TcpdWinnerProfile[];
+  cabinetRows: CabinetRow[];
+  casteBundle: CasteBundle | null;
+  treesBundle: TreesBundle | null;
+  sugarBundle?: { by_district: { district: string; factories: number; total_tcd: number }[] } | null;
+  districtDemos?: DistrictDemoRow[];
+  fadnavis3Full?: Fadnavis3FullBundle | null;
+  partyMap: Map<string, PartyInfo>;
+  onClose: () => void;
+  onJumpToTree: (personId: string) => void;
+}
+
+export const SeatDrawer: React.FC<SeatDrawerProps> = ({
+  seat,
+  history,
+  tcpdProfiles,
+  cabinetRows,
+  casteBundle,
+  treesBundle,
+  sugarBundle,
+  districtDemos = [],
+  fadnavis3Full = null,
+  partyMap,
+  onClose,
+  onJumpToTree,
+}) => {
+  const [subTab, setSubTab] = useState<'history' | 'profile' | 'drivers'>('history');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && seat) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [seat, onClose]);
+
+  const linkedMinisters = useMemo(() => {
+    if (!seat) return [];
+    return cabinetRows.filter((c) => c.home_ac_key === seat.ac_key);
+  }, [seat, cabinetRows]);
+
+  const treeNode = useMemo(() => {
+    if (!treesBundle || linkedMinisters.length === 0) return null;
+    const pid = linkedMinisters[0].person_id;
+    return treesBundle.nodes.find((n) => n.id === pid) || null;
+  }, [treesBundle, linkedMinisters]);
+
+  const miniEdges = useMemo(() => {
+    if (!treesBundle || !treeNode) return [];
+    return treesBundle.edges
+      .filter((e) => e.source === treeNode.id || e.target === treeNode.id)
+      .slice(0, 6);
+  }, [treesBundle, treeNode]);
+
+  const regionDriver = useMemo(() => {
+    if (!seat?.region || !casteBundle) return null;
+    return casteBundle.economy_drivers.find((d) => d.region === seat.region) || null;
+  }, [seat, casteBundle]);
+
+  if (!seat) return null;
+
+  const pColor = partyColor(seat.winner_party, partyMap);
+  const latestTcpd = [...tcpdProfiles].sort((a, b) => b.election_year - a.election_year)[0] || null;
+  const activeMinister = linkedMinisters.find((m) => !m.term_end) || linkedMinisters[0] || null;
+
+  return (
+    <aside
+      aria-label={`Details for ${seat.ac_name}`}
+      className="fixed right-0 top-14 bottom-0 z-[1100] flex w-full sm:w-[420px] flex-col border-l border-[#E2E8F0] bg-white shadow-2xl"
+    >
+      {/* Header */}
+      <div className="border-b border-[#E2E8F0] px-4 py-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="tabular rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                AC {seat.ac_no} · {seat.delimitation_era}
+              </span>
+              {seat.reservation_status && seat.reservation_status !== 'GEN' && (
+                <span className="rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                  {seat.reservation_status}
+                </span>
+              )}
+              <span className="text-[11px] text-[#475569]">{seat.election_year}</span>
+            </div>
+            <h2 className="mt-1 text-[17px] font-bold text-[#0F172A] leading-tight">{seat.ac_name}</h2>
+            <p className="text-[12px] text-[#475569]">
+              {seat.district || 'District Not available'} · {seat.region || 'Region Not available'}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close constituency drawer"
+            className="rounded-md p-1.5 text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Sub-tabs */}
+        <div className="mt-3 flex gap-1 border-b border-[#E2E8F0] -mb-[15px]">
+          {[
+            ['history', 'Seat History'],
+            ['profile', 'MLA / Minister'],
+            ['drivers', 'Local Drivers'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setSubTab(id as typeof subTab)}
+              className={`border-b-2 px-2.5 pb-2 text-[12px] font-medium transition-colors ${
+                subTab === id
+                  ? 'border-[#0F172A] text-[#0F172A]'
+                  : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        {subTab === 'history' && (
+          <>
+            {/* Winner Card */}
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">Winner ({seat.election_year})</span>
+                <span
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-white"
+                  style={{ backgroundColor: pColor }}
+                >
+                  <span>{partyGlyph(seat.winner_party, partyMap)}</span>
+                  {seat.winner_party}
+                </span>
+              </div>
+              <div className="mt-1 text-[15px] font-bold text-[#0F172A]">{seat.winner_name}</div>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#475569] tabular">
+                <span>Votes: <strong className="text-[#0F172A]">{fmtNum(seat.winner_votes)}</strong></span>
+                <span>Share: <strong className="text-[#0F172A]">{fmtPct(seat.winner_vote_pct)}</strong></span>
+              </div>
+              {seat.runnerup_name && (
+                <div className="mt-2 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[12px]">
+                  <span className="text-[#475569]">
+                    Runner-up: <strong className="text-[#0F172A]">{seat.runnerup_name}</strong> ({seat.runnerup_party})
+                  </span>
+                  <span className="tabular text-[#475569]">{fmtNum(seat.runnerup_votes)}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Key Stats Grid */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <Stat label="Margin" value={seat.margin_pct != null ? `${fmtPct(seat.margin_pct)} (${fmtNum(seat.margin_votes)})` : 'Not available'} />
+              <Stat label="Turnout" value={fmtPct(seat.turnout_pct)} />
+              <Stat label="Female Turnout" value={fmtPct(seat.female_turnout_pct)} hint="Seat-level ECI PDF not bundled" />
+              <Stat label="Effective Parties (ENP)" value={seat.enp != null ? seat.enp.toFixed(2) : 'Not available'} />
+            </div>
+
+            {seat.spoiler_gap_flag === 1 && (
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[12px] text-amber-900">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                <div>
+                  <strong>Spoiler-gap flagged:</strong> 3rd-place votes ({fmtNum(seat.third_votes)}) exceeded the victory margin ({fmtNum(seat.margin_votes)}).
+                </div>
+              </div>
+            )}
+
+            {/* Era Timeline */}
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-[12px] font-semibold uppercase tracking-wide text-[#52504A]">
+                  {seat.delimitation_era === '2009+' ? 'Post-2008 Seat Timeline (2009–2026)' : 'Pre-2008 Seat Timeline (1978–2004)'}
+                </h3>
+                <SourceTag label="ECI / TCPD" url={seat.source_url} kind="official" />
+              </div>
+              <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1.5 text-[11px] text-[#52504A] mb-2">
+                Hard boundary break at <strong>2009</strong> (Delimitation Order 2008). Keyed strictly on <code>({seat.delimitation_era}, AC {seat.ac_no})</code>.
+              </div>
+              {history.length === 0 ? (
+                <div className="text-[12px] text-[#52504A] py-2">
+                  Seat-level timeline unavailable for early pre-1978 eras (1962–1972).
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {[...history].reverse().map((h, i) => (
+                    <div
+                      key={`${h.election_year}-${h.election_type}-${i}`}
+                      className="flex items-center justify-between rounded-md border border-[#E2E8F0] px-2.5 py-2 text-[12px]"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="tabular font-semibold text-[#0F172A]">{h.election_year}</span>
+                          {h.election_type === 'By-election' && (
+                            <span className="rounded bg-indigo-50 border border-indigo-200 px-1 py-0.2 text-[9px] font-semibold uppercase text-indigo-700">
+                              By-poll
+                            </span>
+                          )}
+                          <span
+                            className="inline-block h-2 w-2 rounded-full"
+                            style={{ backgroundColor: partyColor(h.winner_party, partyMap) }}
+                          />
+                          <span className="font-medium text-[#0F172A]">{h.winner_party}</span>
+                        </div>
+                        <div className="truncate text-[11px] text-[#475569]">{h.winner_name}</div>
+                      </div>
+                      <div className="text-right tabular shrink-0">
+                        <div className="font-medium text-[#0F172A]">{fmtPct(h.winner_vote_pct)}</div>
+                        <div className="text-[10px] text-[#475569]">M: {fmtPct(h.margin_pct)}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {subTab === 'profile' && (
+          <div className="space-y-3">
+            {activeMinister && (
+              <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-900">
+                    <Award className="h-3.5 w-3.5" /> {activeMinister.minister_rank}
+                    {activeMinister.term_end ? ` (Ended ${activeMinister.term_end})` : ' (Active)'}
+                  </span>
+                  <span className="tabular rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-900">
+                    Weight {activeMinister.portfolio_weight}
+                  </span>
+                </div>
+                <div className="text-[14px] font-bold text-[#0F172A]">{activeMinister.minister_name}</div>
+                <p className="text-[12px] text-[#475569]">{activeMinister.portfolios_held}</p>
+                {activeMinister.change_note && (
+                  <p className="text-[11px] text-indigo-800">{activeMinister.change_note}</p>
+                )}
+                <div className="pt-1">
+                  <SourceTag label={activeMinister.source_name} url={activeMinister.source_url} kind="news" />
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <Stat label="Education (TCPD/MyNeta)" value={treeNode?.education || latestTcpd?.education || 'Not available'} />
+              <Stat
+                label="Caste / Sub-caste (sourced)"
+                value={
+                  treeNode?.sub_caste && treeNode.sub_caste !== 'Not available'
+                    ? `${treeNode.caste_group} · ${treeNode.sub_caste}`
+                    : 'Not available'
+                }
+                hint="Never inferred from surname or region"
+              />
+              <Stat label="Prior Terms (TCPD 2019)" value={latestTcpd?.no_terms != null ? String(latestTcpd.no_terms) : 'Not available'} />
+              <Stat
+                label="Turncoat Flag (TCPD)"
+                value={latestTcpd?.turncoat_flag != null ? (latestTcpd.turncoat_flag ? 'Yes (switched)' : 'No') : 'Not available'}
+              />
+              <Stat
+                label="Last Won From (TCPD)"
+                value={latestTcpd?.last_constituency_won || 'Not available'}
+                hint={latestTcpd?.age ? `Age ${latestTcpd.age} · ${latestTcpd.sex || ''}` : 'Historical seat tracking'}
+              />
+              <Stat
+                label="Declared Assets (ADR/MyNeta)"
+                value={
+                  latestTcpd?.declared_assets_inr != null
+                    ? `₹${(latestTcpd.declared_assets_inr / 1e7).toFixed(2)} Cr`
+                    : 'Not available'
+                }
+                hint={latestTcpd ? `Self-declared (${latestTcpd.election_year})` : 'Not matched'}
+              />
+              <Stat
+                label="Pending Criminal Cases"
+                value={
+                  latestTcpd?.criminal_cases_count != null
+                    ? String(latestTcpd.criminal_cases_count)
+                    : 'Not available'
+                }
+                hint="Self-declared pending ≠ guilt"
+              />
+            </div>
+
+            {treeNode && (
+              <div className="rounded-lg border border-[#E2E8F0] p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[12px] font-semibold text-[#0F172A]">Mini Political Tree</h3>
+                  <button
+                    onClick={() => onJumpToTree(treeNode.id)}
+                    className="inline-flex items-center gap-0.5 text-[11px] font-medium text-teal-700 hover:underline"
+                  >
+                    Open full tree <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="text-[11px] text-[#475569]">
+                  <strong>Trajectory:</strong> {treeNode.trajectory || 'Not available'}
+                </div>
+                {miniEdges.length > 0 && (
+                  <ul className="space-y-1 text-[11px]">
+                    {miniEdges.map((e, idx) => (
+                      <li key={idx} className="flex items-center justify-between rounded bg-[#F8FAFC] px-2 py-1">
+                        <span className="text-[#0F172A]">{e.label}</span>
+                        <span className="text-[10px] uppercase text-slate-500">{e.edge_type.replace('_', ' ')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[11px] text-[#475569]">Affidavit linkage: Prakash et al. (2019)</span>
+              <SourceTag label="ADR / MyNeta" url="https://www.myneta.info/" kind="affidavit" />
+            </div>
+          </div>
+        )}
+
+        {subTab === 'drivers' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2.5">
+              <Stat label="Reservation Status" value={seat.reservation_status || 'GEN'} />
+              <Stat label="Urban / Rural Tier" value={seat.urban_rural_tier || 'Not available'} />
+              <Stat label="Male Electors (2024)" value={fmtNum(seat.male_electors_2024)} />
+              <Stat label="Female Electors (2024)" value={fmtNum(seat.female_electors_2024)} />
+              <Stat label="Third Gender (2024)" value={fmtNum(seat.third_gender_electors_2024)} />
+              <Stat label="Total Valid Votes" value={fmtNum(seat.total_valid_votes)} />
+            </div>
+
+            {/* Official Census 2011 District Profile */}
+            {(() => {
+              const dm = districtDemos.find((d) => d.district === seat.district);
+              const gm = fadnavis3Full?.guardian_ministers.find((g) => g.district === seat.district);
+              const hub = fadnavis3Full?.ministers_by_district.find((m) => m.district === seat.district);
+              return (
+                <>
+                  {dm && (
+                    <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-[12px] font-semibold text-[#141414]">Census 2011 — {dm.district}</h3>
+                        <SourceTag label="Census 2011" url={dm.source_url} kind="official" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-[12px] tabular">
+                        <div><span className="text-[10px] uppercase text-[#52504A] block">Population</span><strong>{dm.population_2011?.toLocaleString('en-IN') ?? 'N/A'}</strong></div>
+                        <div><span className="text-[10px] uppercase text-[#52504A] block">Literacy</span><strong>{dm.literacy_pct ?? 'N/A'}%</strong></div>
+                        <div><span className="text-[10px] uppercase text-[#52504A] block">Urban Share</span><strong>{dm.urban_pct ?? 'N/A'}%</strong></div>
+                        <div><span className="text-[10px] uppercase text-[#52504A] block">Sex Ratio</span><strong>{dm.sex_ratio ?? 'N/A'} / 1,000</strong></div>
+                        <div><span className="text-[10px] uppercase text-[#52504A] block">Density</span><strong>{dm.density_per_km2 ?? 'N/A'} /km²</strong></div>
+                        <div><span className="text-[10px] uppercase text-[#52504A] block">Tehsils</span><strong>{dm.tehsils ?? 'N/A'}</strong></div>
+                      </div>
+                    </div>
+                  )}
+                  {(gm || hub) && (
+                    <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1 text-[12px]">
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-indigo-900">District Ministerial Presence (2024–2026)</div>
+                      <div><strong>Guardian Minister:</strong> {gm ? `${gm.minister} (${gm.party || ''})` : 'Not listed'}</div>
+                      <div><strong>Home Ministers:</strong> {hub ? (hub.count > 0 ? `${hub.count} (${hub.ministers.join(', ')})` : '0 — Zero-Minister District') : 'Not listed'}</div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+
+            <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[12px] font-semibold text-[#141414]">District Sugar Belt (mahasugar.in)</h3>
+                <SourceTag label="District-level only" url="https://mahasugar.in/sugar-factories.php" kind="official" />
+              </div>
+              {(() => {
+                const sg = sugarBundle?.by_district.find((d) => d.district === seat.district);
+                return sg ? (
+                  <div className="grid grid-cols-2 gap-2 text-[12px] tabular">
+                    <div>
+                      <span className="text-[10px] uppercase text-[#52504A] block">Registered Mills</span>
+                      <strong className="text-[16px] text-[#141414]">{sg.factories}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase text-[#52504A] block">Total Capacity (TCD)</span>
+                      <strong className="text-[16px] text-[#141414]">{sg.total_tcd.toLocaleString('en-IN')}</strong>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[12px] text-[#52504A]">0 registered cooperative sugar factories listed in {seat.district || 'this district'}.</p>
+                );
+              })()}
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] p-3 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[12px] font-semibold text-[#0F172A]">Region-Level Context ({seat.region})</h3>
+                <SourceTag label="Region-level only" kind="derived" />
+              </div>
+              <p className="text-[12px] text-[#475569]">
+                {regionDriver?.key_catalyst_note || 'No region-level driver record loaded.'}
+              </p>
+              <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
+                Sugar factory counts are shown at their true <strong>district</strong> level (never copied down to individual seats).
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+};
+
+const Stat: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
+  <div className="rounded-lg border border-[#E2E8F0] p-2.5">
+    <div className="text-[10px] font-medium uppercase tracking-wide text-[#475569]">{label}</div>
+    <div className="mt-0.5 text-[13px] font-semibold text-[#0F172A] tabular">{value}</div>
+    {hint && <div className="mt-0.5 text-[10px] text-slate-400">{hint}</div>}
+  </div>
+);

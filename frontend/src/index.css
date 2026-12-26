@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #faf9f6;
+    color: #141414;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-editorial {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  }
+
+  .tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Warm Editorial Leaflet Canvas */
+.leaflet-container {
+  background: #f2efe9 !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+}
+
+.leaflet-tooltip.sg-tooltip {
+  background: rgba(250, 249, 246, 0.98);
+  border: 1px solid #d6d3cb;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px -6px rgba(20, 20, 20, 0.16);
+  color: #141414;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.leaflet-tooltip.sg-tooltip::before {
+  display: none;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid #d6d3cb !important;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.06) !important;
+}
+
+.leaflet-control-zoom a {
+  background: #faf9f6 !important;
+  color: #141414 !important;
+  border-bottom: 1px solid #d6d3cb !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+input[type='range'].sg-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  background: #d6d3cb;
+  outline: none;
+}
+
+input[type='range'].sg-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #141414;
+  border: 2px solid #faf9f6;
+  box-shadow: 0 1px 4px rgba(20, 20, 20, 0.35);
+  cursor: pointer;
+}
+
+input[type='range'].sg-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #141414;
+  border: 2px solid #faf9f6;
+  box-shadow: 0 1px 4px rgba(20, 20, 20, 0.35);
+  cursor: pointer;
+}

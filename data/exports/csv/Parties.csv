@@ -1,0 +1,25 @@
+party_code,party_name,marathi_name,short_label,color_hex,symbol_glyph,founded_year,parent_party,notes
+BJP,Bharatiya Janata Party,भारतीय जनता पक्ष,BJP,#D97706,●,1980.0,JNP,Formed in 1980 from the erstwhile Bharatiya Jana Sangh faction of Janata Party.
+INC,Indian National Congress,भारतीय राष्ट्रीय काँग्रेस,INC,#0F766E,■,1885.0,,"Experienced splits in 1969, 1978 (INC-I/INC-U), and 1999 (NCP)."
+SHS,Shiv Sena,शिवसेना,SHS,#B45309,▲,1966.0,,Founded 1966. Split in 2006 (MNS) and 2022 (ECI recognised Eknath Shinde faction as SHS).
+SS-UBT,Shiv Sena (Uddhav Balasaheb Thackeray),शिवसेना (उद्धव बाळासाहेब ठाकरे),UBT,#9A3412,◆,2022.0,SHS,Formed following the June 2022 split in Shiv Sena; symbol allotted by ECI.
+NCP,Nationalist Congress Party,राष्ट्रवादी काँग्रेस पक्ष,NCP,#4338CA,▼,1999.0,INC,"Formed May 1999 by Sharad Pawar, P.A. Sangma, Tariq Anwar. Split July 2023 (ECI recognised Ajit Pawar faction as NCP)."
+NCP-SP,NCP (Sharadchandra Pawar),राष्ट्रवादी काँग्रेस (शरदचंद्र पवार),SP-N,#3B82F6,◇,2023.0,NCP,Formed following the July 2023 split in NCP; led by Sharad Pawar.
+MNS,Maharashtra Navnirman Sena,महाराष्ट्र नवनिर्माण सेना,MNS,#7C3AED,△,2006.0,SHS,Founded March 2006 by Raj Thackeray after exiting Shiv Sena.
+JNP,Janata Party,जनता पक्ष,JNP,#0284C7,□,1977.0,BJS,Coalition formed post-Emergency in 1977; major opposition in 1978 (99 seats).
+JD,Janata Dal,जनता दल,JD,#0369A1,□,1988.0,JNP,Successor merger of Janata Party factions in 1988.
+BJS,Bharatiya Jana Sangh,भारतीय जनसंघ,BJS,#EA580C,●,1951.0,,Predecessor to BJP; merged into Janata Party in 1977.
+INC(U),Indian National Congress (Urs) / Congress (S),काँग्रेस (उर्स / एस),IC-S,#14B8A6,■,1978.0,INC,1978 split; led in Maharashtra by Sharad Pawar as IC(S) before merging back into INC in 1986.
+PWPI,Peasants and Workers Party of India,शेतकरी कामगार पक्ष,PWP,#BE123C,★,1947.0,,"Historic Maharashtra agrarian left party, primary opposition in 1962 & 1967."
+RPI,Republican Party of India / BBM,रिपब्लिकन पक्ष / भारीप,RPI,#4F46E5,○,1957.0,,Ambedkarite party lineage; multiple factions including RPI(A) and Bharipa Bahujan Mahasangh (BBM).
+CPI,Communist Party of India,भारतीय कम्युनिस्ट पक्ष,CPI,#9F1239,✦,1925.0,,"Left party active in Mumbai, Konkan, and Vidarbha."
+CPM,CPI (Marxist),माकप,CPM,#881337,✦,1964.0,CPI,Formed after 1964 CPI split; strong pockets in Palghar/Thane & Nashik tribal belts.
+PSP,Praja Socialist Party / SSP,प्रजा समाजवादी पक्ष,PSP,#0D9488,◇,1952.0,,Socialist party active in 1962-1972.
+SP,Samajwadi Party,समाजवादी पक्ष,SP,#15803D,●,1992.0,JD,"Active in urban pockets (Mumbai, Malegaon, Bhiwandi)."
+AIMIM,AIMIM,एआयएमआयएम,AIM,#166534,■,1957.0,,"Won seats in 2014 (2), 2019 (2), 2024 (1)."
+BSP,Bahujan Samaj Party,बहुजन समाज पक्ष,BSP,#1D4ED8,▲,1984.0,,"Contests broadly, especially in Vidarbha."
+BVA,Bahujan Vikas Aaghadi,बहुजन विकास आघाडी,BVA,#65A30D,●,2009.0,,Regional party based in Vasai-Virar / Palghar belt.
+JSS,Jan Surajya Shakti,जनसुराज्य शक्ती,JSS,#CA8A04,◆,2004.0,,Western Maharashtra regional party (Kolhapur belt).
+SWP,Swabhimani Paksha,स्वाभिमानी पक्ष,SWP,#6D28D9,○,2004.0,,Farmers' movement party in Western Maharashtra.
+IND,Independent,अपक्ष,IND,#64748B,·,,,"Non-party independent candidates (45 won in 1995, 13 in 2019, 2 in 2024)."
+OTH,Other Parties,इतर पक्ष,OTH,#94A3B8,×,,,Smaller registered/unrecognised parties grouped for visualization.

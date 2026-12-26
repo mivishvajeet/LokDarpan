@@ -1,0 +1,482 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import * as d3 from 'd3';
+import { ExternalLink } from 'lucide-react';
+import { CabinetsBundle, Fadnavis3FullBundle, PartyInfo, TreeEdge, TreeNode, TreesBundle } from '../types';
+import { partyColor } from '../lib/constants';
+import { SourceTag } from './SourceTag';
+
+interface PoliticalTreesProps {
+  bundle: TreesBundle;
+  cabinets: CabinetsBundle;
+  fadnavis3Full?: Fadnavis3FullBundle | null;
+  partyMap: Map<string, PartyInfo>;
+  initialPersonId?: string | null;
+}
+
+const EDGE_STYLES: Record<TreeEdge['edge_type'], { stroke: string; dash: string; label: string }> = {
+  mentorship: { stroke: '#0F766E', dash: '', label: 'Mentorship (solid)' },
+  family: { stroke: '#4338CA', dash: '6,3', label: 'Family / Kinship (dashed)' },
+  party_migration: { stroke: '#C2410C', dash: '2,3', label: 'Party Migration / Split (dotted)' },
+};
+
+export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
+  bundle,
+  cabinets,
+  fadnavis3Full = null,
+  partyMap,
+  initialPersonId,
+}) => {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [treeFilter, setTreeFilter] = useState<string>('ALL');
+  const [selectedNode, setSelectedNode] = useState<TreeNode | null>(() =>
+    initialPersonId ? bundle.nodes.find((n) => n.id === initialPersonId) || null : null
+  );
+  const [selectedEdge, setSelectedEdge] = useState<TreeEdge | null>(null);
+
+  useEffect(() => {
+    if (initialPersonId) {
+      const n = bundle.nodes.find((x) => x.id === initialPersonId);
+      if (n) {
+        setSelectedNode(n);
+        if (n.tree_id) setTreeFilter('ALL');
+      }
+    }
+  }, [initialPersonId, bundle.nodes]);
+
+  const treeIds = useMemo(() => {
+    const s = new Set<string>();
+    bundle.nodes.forEach((n) => {
+      if (n.tree_id) s.add(n.tree_id);
+    });
+    return ['ALL', ...Array.from(s).sort()];
+  }, [bundle.nodes]);
+
+  const { nodes, edges } = useMemo(() => {
+    if (treeFilter === 'ALL') return { nodes: bundle.nodes, edges: bundle.edges };
+    const ns = bundle.nodes.filter((n) => n.tree_id === treeFilter);
+    const idSet = new Set(ns.map((n) => n.id));
+    const es = bundle.edges.filter((e) => idSet.has(e.source) && idSet.has(e.target));
+    return { nodes: ns, edges: es };
+  }, [bundle, treeFilter]);
+
+  useEffect(() => {
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+    const width = 920;
+    const height = 520;
+    const svg = d3.select(svgEl);
+    svg.selectAll('*').remove();
+
+    const defs = svg.append('defs');
+    (Object.keys(EDGE_STYLES) as TreeEdge['edge_type'][]).forEach((t) => {
+      defs
+        .append('marker')
+        .attr('id', `arrow-${t}`)
+        .attr('viewBox', '0 -4 8 8')
+        .attr('refX', 18)
+        .attr('refY', 0)
+        .attr('markerWidth', 6)
+        .attr('markerHeight', 6)
+        .attr('orient', 'auto')
+        .append('path')
+        .attr('d', 'M0,-4L8,0L0,4')
+        .attr('fill', EDGE_STYLES[t].stroke);
+    });
+
+    const g = svg.append('g');
+    const zoom = d3.zoom<SVGSVGElement, unknown>().scaleExtent([0.4, 3]).on('zoom', (ev) => {
+      g.attr('transform', ev.transform);
+    });
+    svg.call(zoom as any);
+
+    const simNodes = nodes.map((n) => ({ ...n })) as (TreeNode & d3.SimulationNodeDatum)[];
+    const nodeById = new Map(simNodes.map((n) => [n.id, n]));
+    const simLinks = edges
+      .filter((e) => nodeById.has(e.source) && nodeById.has(e.target))
+      .map((e) => ({ ...e })) as any[];
+
+    const sim = d3
+      .forceSimulation(simNodes)
+      .force('link', d3.forceLink(simLinks).id((d: any) => d.id).distance(95))
+      .force('charge', d3.forceManyBody().strength(-360))
+      .force('center', d3.forceCenter(width / 2, height / 2))
+      .force('collision', d3.forceCollide(30));
+
+    const link = g
+      .append('g')
+      .selectAll('line')
+      .data(simLinks)
+      .join('line')
+      .attr('stroke', (d: any) => EDGE_STYLES[d.edge_type as TreeEdge['edge_type']].stroke)
+      .attr('stroke-width', 1.8)
+      .attr('stroke-dasharray', (d: any) => EDGE_STYLES[d.edge_type as TreeEdge['edge_type']].dash)
+      .attr('marker-end', (d: any) => `url(#arrow-${d.edge_type})`)
+      .attr('stroke-opacity', 0.8)
+      .style('cursor', 'pointer')
+      .on('click', (_ev, d: any) => {
+        setSelectedEdge({
+          source: d.source.id,
+          target: d.target.id,
+          edge_type: d.edge_type,
+          label: d.label,
+          year: d.year,
+          source_name: d.source_name,
+          source_url: d.source_url,
+          verification_status: d.verification_status,
+        });
+      });
+
+    const node = g
+      .append('g')
+      .selectAll('g')
+      .data(simNodes)
+      .join('g')
+      .style('cursor', 'pointer')
+      .on('click', (_ev, d) => {
+        setSelectedNode(d);
+        setSelectedEdge(null);
+      })
+      .call(
+        d3
+          .drag<SVGGElement, any>()
+          .on('start', (ev, d) => {
+            if (!ev.active) sim.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+          })
+          .on('drag', (ev, d) => {
+            d.fx = ev.x;
+            d.fy = ev.y;
+          })
+          .on('end', (ev, d) => {
+            if (!ev.active) sim.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+          }) as any
+      );
+
+    node
+      .append('circle')
+      .attr('r', (d) => (d.id === selectedNode?.id ? 14 : Math.max(8, Math.min(13, 7 + d.degree))))
+      .attr('fill', (d) => {
+        const traj = d.trajectory || '';
+        if (traj.includes('BJP')) return '#D97706';
+        if (traj.includes('SS-UBT')) return '#9A3412';
+        if (traj.includes('SHS')) return '#B45309';
+        if (traj.includes('NCP-SP')) return '#3B82F6';
+        if (traj.includes('NCP')) return '#4338CA';
+        if (traj.includes('INC')) return '#0F766E';
+        return '#475569';
+      })
+      .attr('stroke', (d) => (d.id === selectedNode?.id ? '#0F172A' : '#FFFFFF'))
+      .attr('stroke-width', (d) => (d.id === selectedNode?.id ? 3 : 1.8));
+
+    node
+      .append('text')
+      .text((d) => d.name.split(' ').slice(-1)[0] === 'Pawar' || d.name.split(' ').slice(-1)[0] === 'Thackeray' || d.name.split(' ').slice(-1)[0] === 'Chavan' || d.name.split(' ').slice(-1)[0] === 'Munde' || d.name.split(' ').slice(-1)[0] === 'Naik' ? d.name : d.name)
+      .attr('x', 13)
+      .attr('y', 4)
+      .attr('font-size', 10)
+      .attr('font-weight', (d) => (d.id === selectedNode?.id ? 700 : 500))
+      .attr('fill', '#0F172A');
+
+    sim.on('tick', () => {
+      link
+        .attr('x1', (d: any) => d.source.x)
+        .attr('y1', (d: any) => d.source.y)
+        .attr('x2', (d: any) => d.target.x)
+        .attr('y2', (d: any) => d.target.y);
+      node.attr('transform', (d: any) => `translate(${d.x},${d.y})`);
+    });
+
+    return () => {
+      sim.stop();
+    };
+  }, [nodes, edges, selectedNode?.id]);
+
+  return (
+    <main className="mx-auto max-w-[1280px] px-4 py-6 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">Chapter IV · Power Networks</div>
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#141414] leading-tight">Ministers and Political Trees</h1>
+          <p className="mt-1 text-[13px] text-[#52504A]">
+            Mentorship, family/kinship, and party-migration networks ({bundle.stats.total_nodes} leaders · {bundle.stats.total_edges} sourced links), plus verified 2025–2026 cabinet changes.
+          </p>
+        </div>
+        <SourceTag label="Maharashtra Legislature / ADR / News" url="https://www.mls.org.in/" kind="official" />
+      </div>
+
+      {/* Interactive Graph Card */}
+      <section className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5">
+            <div className="flex flex-wrap gap-1">
+              {treeIds.map((tid) => (
+                <button
+                  key={tid}
+                  onClick={() => setTreeFilter(tid)}
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                    treeFilter === tid ? 'bg-[#0F172A] text-white' : 'bg-white border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {tid === 'ALL' ? 'All Networks' : tid.replace(/_/g, ' ')}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-3 text-[11px] text-[#475569]">
+              {(Object.entries(EDGE_STYLES) as [TreeEdge['edge_type'], typeof EDGE_STYLES['mentorship']][]).map(([k, s]) => (
+                <span key={k} className="inline-flex items-center gap-1.5">
+                  <svg width="22" height="6">
+                    <line x1="0" y1="3" x2="22" y2="3" stroke={s.stroke} strokeWidth="2" strokeDasharray={s.dash} />
+                  </svg>
+                  {s.label}
+                </span>
+              ))}
+            </div>
+          </div>
+          <svg
+            ref={svgRef}
+            viewBox="0 0 920 520"
+            className="h-[460px] w-full bg-[#F8FAFC]"
+            aria-label="Interactive political lineage graph"
+          />
+          <div className="border-t border-[#E2E8F0] px-4 py-2 text-[11px] text-[#475569]">
+            Drag nodes to rearrange, scroll to zoom, click any node or edge to inspect its source citation.
+          </div>
+        </div>
+
+        {/* Detail Inspector */}
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-3 overflow-y-auto max-h-[540px]">
+          {selectedEdge ? (
+            <div className="space-y-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Selected Relationship</div>
+              <div className="text-[15px] font-bold text-[#0F172A]">{selectedEdge.label}</div>
+              <div className="text-[12px] text-[#475569]">
+                Type: <strong className="capitalize">{selectedEdge.edge_type.replace('_', ' ')}</strong> · Year: <span className="tabular">{selectedEdge.year ?? '—'}</span>
+              </div>
+              <div className="pt-1">
+                <SourceTag label={selectedEdge.source_name} url={selectedEdge.source_url} kind="official" />
+              </div>
+            </div>
+          ) : selectedNode ? (
+            <div className="space-y-3">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{selectedNode.tree_id?.replace(/_/g, ' ')}</div>
+                <h2 className="text-[17px] font-bold text-[#0F172A]">{selectedNode.name}</h2>
+                <p className="text-[12px] text-[#475569]">{selectedNode.kinship_tag} · {selectedNode.origin || 'Origin Not available'}</p>
+              </div>
+              <dl className="grid grid-cols-2 gap-2 text-[12px]">
+                <div className="rounded bg-[#F8FAFC] p-2">
+                  <dt className="text-[10px] uppercase text-slate-500">Education</dt>
+                  <dd className="font-medium text-[#0F172A]">{selectedNode.education || 'Not available'}</dd>
+                </div>
+                <div className="rounded bg-[#F8FAFC] p-2">
+                  <dt className="text-[10px] uppercase text-slate-500">Sourced Caste</dt>
+                  <dd className="font-medium text-[#0F172A]">
+                    {selectedNode.sub_caste && selectedNode.sub_caste !== 'Not available' ? selectedNode.sub_caste : 'Not available'}
+                  </dd>
+                </div>
+                <div className="rounded bg-[#F8FAFC] p-2">
+                  <dt className="text-[10px] uppercase text-slate-500">Network Degree</dt>
+                  <dd className="font-semibold tabular text-[#0F172A]">{selectedNode.degree}</dd>
+                </div>
+                <div className="rounded bg-[#F8FAFC] p-2">
+                  <dt className="text-[10px] uppercase text-slate-500">Betweenness</dt>
+                  <dd className="font-semibold tabular text-[#0F172A]">{selectedNode.betweenness}</dd>
+                </div>
+              </dl>
+              <div className="text-[12px]">
+                <div className="text-[10px] font-semibold uppercase text-slate-500">Career Party Trajectory</div>
+                <p className="mt-0.5 text-[#0F172A]">{selectedNode.trajectory || 'Not available'}</p>
+              </div>
+              {selectedNode.portfolios.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">2024–2026 Portfolios</div>
+                  {selectedNode.portfolios.map((pf, i) => (
+                    <div key={i} className="rounded border border-[#E2E8F0] p-2 text-[11px]">
+                      <div className="flex justify-between font-semibold text-[#0F172A]">
+                        <span>{pf.minister_rank}</span>
+                        <span className="tabular">Weight {pf.portfolio_weight}</span>
+                      </div>
+                      <div className="text-[#475569]">{pf.portfolios_held}</div>
+                      <div className="mt-0.5 text-[10px] tabular text-slate-500">
+                        {pf.term_start} → {pf.term_end || 'Present'}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <a
+                href={selectedNode.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:underline"
+              >
+                {selectedNode.source_name} <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center text-center text-[12px] text-[#475569] py-12">
+              <p className="font-medium text-[#0F172A]">Select any leader or link</p>
+              <p className="mt-1">Click a node to inspect education, sourced caste, party trajectory and portfolios, or click any arrow to verify its source.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Verified 2025-2026 Cabinet Change Timeline */}
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">Verified 2025–2026 Cabinet & By-Election Timeline</h2>
+            <p className="text-[12px] text-[#475569]">As of {cabinets.as_of_date} · Cross-checked against national press & ECI by-election releases.</p>
+          </div>
+          <SourceTag label="Press / ECI 2025–2026" url="https://www.thehindu.com/" kind="news" />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {cabinets.verified_2025_2026_events.map((ev, i) => (
+            <div key={i} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+              <div className="tabular text-[11px] font-semibold text-indigo-700">{ev.date}</div>
+              <div className="mt-0.5 text-[13px] font-bold text-[#0F172A]">{ev.title}</div>
+              <p className="mt-1 text-[12px] text-[#475569]">{ev.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CM Regional Power Shift Strip (1960–2026) */}
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+              Chief Minister Regional Power Shift (1960–2026)
+            </h2>
+            <p className="text-[12px] text-[#52504A]">
+              From Western MH & Marathwada dominance (1960–2014) to Vidarbha & Konkan–MMR (2014–2026). Bar width scales with tenure days; includes President’s Rule & 80-hr Nov 2019 term.
+            </p>
+          </div>
+          <SourceTag label="Maharashtra Legislature" url="https://www.mls.org.in/" kind="official" />
+        </div>
+        <div className="flex h-10 w-full overflow-hidden rounded border border-[#D6D3CB]">
+          {(() => {
+            const totalDays = cabinets.cm_terms.reduce((s, t) => s + (t.tenure_days || 10), 0);
+            const regColor: Record<string, string> = {
+              'Western Maharashtra': '#0F766E',
+              Vidarbha: '#D97706',
+              Marathwada: '#4338CA',
+              'Konkan and Mumbai MMR': '#B45309',
+            };
+            return cabinets.cm_terms.map((t) => {
+              const pct = ((t.tenure_days || 10) / totalDays) * 100;
+              const isPr = t.term_type.includes("President's Rule");
+              const bg = isPr ? '#94A3B8' : (t.home_region && regColor[t.home_region]) || '#64748B';
+              return (
+                <div
+                  key={t.cm_term_id}
+                  style={{ width: `${pct}%`, backgroundColor: bg }}
+                  className="h-full border-r border-white/40 hover:opacity-80 transition-opacity cursor-default"
+                  title={`${t.cm_name} (${t.term_start} → ${t.term_end || 'Present'}) · ${t.home_region || 'Central Rule'} · ${t.tenure_days ?? '?'} days · ${t.caste_group || ''}`}
+                />
+              );
+            });
+          })()}
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#52504A]">
+          {[
+            ['Western Maharashtra', '#0F766E'],
+            ['Vidarbha', '#D97706'],
+            ['Marathwada', '#4338CA'],
+            ['Konkan & MMR', '#B45309'],
+            ["President's Rule", '#94A3B8'],
+          ].map(([lbl, col]) => (
+            <span key={lbl} className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: col }} />
+              {lbl}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* Cabinet Roster Table */}
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">Third Fadnavis Ministry — Tracked Periods (2024–2026)</h2>
+          <SourceTag label="Maharashtra Gazette / News" url="https://www.mls.org.in/" kind="official" />
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[12px]">
+            <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-slate-600">
+              <tr>
+                <th className="px-2.5 py-2">Minister</th>
+                <th className="px-2.5 py-2">Party</th>
+                <th className="px-2.5 py-2">Rank</th>
+                <th className="px-2.5 py-2">Portfolios</th>
+                <th className="px-2.5 py-2 text-center">Wt (Sum)</th>
+                <th className="px-2.5 py-2">Home AC / Region</th>
+                <th className="px-2.5 py-2">Term</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F1F5F9]">
+              {cabinets.cabinet_2024_2026.map((c) => (
+                <tr key={c.cab_row_id} className={c.term_end ? 'bg-slate-50/70 text-slate-500' : 'hover:bg-[#F8FAFC]'}>
+                  <td className="px-2.5 py-2 font-semibold text-[#0F172A] whitespace-nowrap">{c.minister_name}</td>
+                  <td className="px-2.5 py-2 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(c.party, partyMap) }} />
+                      {c.party}
+                    </span>
+                  </td>
+                  <td className="px-2.5 py-2 whitespace-nowrap">{c.minister_rank}</td>
+                  <td className="px-2.5 py-2 max-w-[280px]">{c.portfolios_held}</td>
+                  <td className="px-2.5 py-2 text-center tabular font-semibold">{c.portfolio_weight} ({c.sum_portfolio_weight})</td>
+                  <td className="px-2.5 py-2 whitespace-nowrap">
+                    {c.is_mlc ? <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">MLC</span> : c.home_ac_name}
+                    <div className="text-[10px] text-slate-400">{c.home_region}</div>
+                  </td>
+                  <td className="px-2.5 py-2 tabular text-[11px] whitespace-nowrap">
+                    {c.term_start} → {c.term_end || 'Present'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {/* Full 36-District Guardian Ministers (Palak Mantri) Directory */}
+      {fadnavis3Full && fadnavis3Full.guardian_ministers.length > 0 && (
+        <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                Guardian Ministers (Palak Mantri) — All {fadnavis3Full.guardian_ministers.length} Districts
+              </h2>
+              <p className="text-[12px] text-[#52504A]">
+                Official Maharashtra district assignments (2025–2026), covering even the {fadnavis3Full.zero_minister_districts.length} zero-home-minister districts.
+              </p>
+            </div>
+            <SourceTag label="Maharashtra Gazette / Wiki" url={fadnavis3Full.source_url} kind="official" />
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {fadnavis3Full.guardian_ministers.map((g, i) => (
+              <div key={i} className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-2 text-[11px]">
+                <div className="font-semibold text-[#141414]">{g.district}</div>
+                <div className="mt-0.5 flex items-center justify-between gap-1 text-[#52504A]">
+                  <span className="truncate">{g.minister}</span>
+                  {g.party && (
+                    <span
+                      className="shrink-0 rounded px-1 py-0.2 text-[9px] font-semibold text-white"
+                      style={{ backgroundColor: partyColor(g.party, partyMap) }}
+                    >
+                      {g.party}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+};

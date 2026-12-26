@@ -1,0 +1,528 @@
+import React, { useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { AlertCircle } from 'lucide-react';
+import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, PartyInfo, SugarEconomyBundle } from '../types';
+import { fmtNum, partyColor } from '../lib/constants';
+import { SourceTag } from './SourceTag';
+
+interface CasteCabinetPowerProps {
+  bundle: CasteBundle;
+  sugarBundle?: SugarEconomyBundle | null;
+  affidavitsBundle?: AffidavitsBundle | null;
+  assetGrowthBundle?: AssetGrowthBundle | null;
+  partyMap: Map<string, PartyInfo>;
+}
+
+export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
+  bundle,
+  sugarBundle,
+  affidavitsBundle,
+  assetGrowthBundle,
+  partyMap,
+}) => {
+  const [growthPair, setGrowthPair] = useState<'2019-2024' | '2014-2019'>('2019-2024');
+  const [weightMode, setWeightMode] = useState<'max' | 'sum'>('max');
+
+  const censusRows = bundle.demographics.filter((d) => d.data_type_flag === 'Official Census 2011');
+  const commRows = bundle.demographics.filter((d) => d.data_type_flag.startsWith('Commission Estimate'));
+  const csds2014 = bundle.demographics.filter(
+    (d) => d.election_year === 2014 && d.data_type_flag === 'Survey Estimate (CSDS–Lokniti)'
+  );
+  const csds2014Regional = bundle.demographics.filter(
+    (d) => d.election_year === 2014 && d.data_type_flag === 'Survey Estimate (CSDS–Lokniti Regional)'
+  );
+  const csds2024 = bundle.demographics.filter(
+    (d) => d.election_year === 2024 && d.data_type_flag.includes('CSDS')
+  );
+
+  const regionChart = bundle.disparity.by_region.map((r) => ({
+    region: r.region.replace(' and Mumbai MMR', ' & MMR'),
+    'Portfolio Share %': weightMode === 'max' ? r.share_max_pct : r.share_sum_pct,
+    'Ruling MLA Share %': r.ruling_mla_share_pct,
+    index: weightMode === 'max' ? r.disparity_index_max : r.disparity_index_sum,
+  }));
+
+  const casteChart = bundle.disparity.by_caste_group.map((c) => ({
+    group: c.caste_group,
+    'Minister Share %': c.minister_share_pct,
+    'Portfolio Share %': weightMode === 'max' ? c.share_max_pct : c.share_sum_pct,
+  }));
+
+  return (
+    <main className="mx-auto max-w-[1280px] px-4 py-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">Chapter III · Social Coalition & Political Economy</div>
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#141414] leading-tight">Caste, Cooperatives and Cabinet Power</h1>
+          <p className="mt-1 text-[13px] text-[#52504A]">
+            Census 2011, litigated commission estimates, CSDS–Lokniti surveys, official sugar factories (mahasugar.in), and ADR/MyNeta affidavits (as of {bundle.disparity.as_of_date}).
+          </p>
+        </div>
+        <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px]">
+          <button
+            onClick={() => setWeightMode('max')}
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${weightMode === 'max' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#475569]'}`}
+          >
+            Max Portfolio Weight
+          </button>
+          <button
+            onClick={() => setWeightMode('sum')}
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${weightMode === 'sum' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#475569]'}`}
+          >
+            Sum Weight (Sensitivity)
+          </button>
+        </div>
+      </div>
+
+      {/* Mandatory Survey Badge Notice */}
+      <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[12px] text-amber-950">
+        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+        <div>
+          <strong>Data Type Distinction:</strong> Official counts (Census 2011), commission estimates (Gaikwad 2018; Banthia 2022), and survey estimates are kept strictly separate.
+          <strong> ECI does not record votes by caste.</strong> All caste vote-share figures below carry the badge{' '}
+          <span className="rounded border border-amber-300 bg-white px-1.5 py-0.5 font-semibold">Survey Estimate (CSDS–Lokniti)</span>.
+        </div>
+      </div>
+
+      {/* Portfolio Power Disparity */}
+      <section className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[#0F172A]">Cabinet Power vs Ruling Seats by Region</h2>
+              <p className="text-[11px] text-[#475569]">
+                {bundle.disparity.active_tracked_ministers} active tracked senior ministers ({weightMode === 'max' ? bundle.disparity.total_max_points : bundle.disparity.total_sum_points} pts).
+              </p>
+            </div>
+            <SourceTag label="Derived Metric" kind="derived" />
+          </div>
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={regionChart} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="region" tick={{ fontSize: 10, fill: '#475569' }} />
+                <YAxis unit="%" tick={{ fontSize: 11, fill: '#475569' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar dataKey="Portfolio Share %" fill="#0F172A" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="Ruling MLA Share %" fill="#0F766E" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-3 overflow-x-auto border-t border-[#F1F5F9] pt-2">
+            <table className="w-full text-left text-[11px] tabular">
+              <thead className="text-slate-500">
+                <tr>
+                  <th className="py-1 font-sans">Region</th>
+                  <th className="py-1 text-right">Ministers</th>
+                  <th className="py-1 text-right">Pts</th>
+                  <th className="py-1 text-right">Disparity Index</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9]">
+                {bundle.disparity.by_region.map((r) => (
+                  <tr key={r.region}>
+                    <td className="py-1 font-sans font-medium text-[#0F172A]">{r.region.replace(' and Mumbai MMR', ' & MMR')}</td>
+                    <td className="py-1 text-right">{r.ministers}</td>
+                    <td className="py-1 text-right">{weightMode === 'max' ? r.max_weight_points : r.sum_weight_points}</td>
+                    <td className="py-1 text-right font-semibold">{(weightMode === 'max' ? r.disparity_index_max : r.disparity_index_sum)?.toFixed(2) ?? '—'}×</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[#0F172A]">Tracked Cabinet Share by Sourced Group</h2>
+              <p className="text-[11px] text-[#475569]">Sourced from public profiles only; unsourced shown as “Not available”.</p>
+            </div>
+            <SourceTag label="Legislature / News" kind="news" />
+          </div>
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={casteChart} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="group" tick={{ fontSize: 10, fill: '#475569' }} />
+                <YAxis unit="%" tick={{ fontSize: 11, fill: '#475569' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar dataKey="Portfolio Share %" fill="#4338CA" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="Minister Share %" fill="#94A3B8" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#F1F5F9] pt-2.5 text-[11px]">
+            {bundle.disparity.by_party.map((p) => (
+              <span key={p.party} className="inline-flex items-center gap-1.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-1 tabular">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(p.party, partyMap) }} />
+                <strong>{p.party}</strong>: {p.ministers} min ({weightMode === 'max' ? p.share_max_pct : p.share_sum_pct}%)
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CSDS-Lokniti 2014 Post-Poll Survey */}
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">Community Vote Share — 2014 Assembly (Published Table)</h2>
+            <p className="text-[12px] text-[#475569]">Only groups and years actually published by CSDS–Lokniti are displayed.</p>
+          </div>
+          <SourceTag label="Survey Estimate (CSDS–Lokniti); ECI does not record votes by caste" url="https://www.lokniti.org/" kind="survey" />
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[12px] border-collapse">
+            <thead className="border-b border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A]">
+              <tr>
+                <th className="px-3 py-2">Social Group</th>
+                <th className="px-3 py-2 text-center">INC %</th>
+                <th className="px-3 py-2 text-center">NCP %</th>
+                <th className="px-3 py-2 text-center">BJP %</th>
+                <th className="px-3 py-2 text-center">SHS %</th>
+                <th className="px-3 py-2 text-center">Others / NOTA %</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE4] tabular">
+              {csds2014.map((r) => {
+                const cell = (val: number | null, rgb: string) => {
+                  if (val == null) return <td className="px-3 py-2 text-center text-slate-300">—</td>;
+                  const alpha = Math.min(0.82, Math.max(0.08, val / 60));
+                  const dark = val >= 30;
+                  return (
+                    <td
+                      className="px-3 py-2 text-center font-semibold border border-[#FAF9F6]"
+                      style={{ backgroundColor: `rgba(${rgb}, ${alpha})`, color: dark ? '#FFFFFF' : '#141414' }}
+                    >
+                      {val}%
+                    </td>
+                  );
+                };
+                return (
+                  <tr key={r.demo_id}>
+                    <td className="px-3 py-2 font-sans font-medium text-[#141414] whitespace-nowrap">{r.sub_group}</td>
+                    {cell(r.csds_inc_vote_pct, '15, 118, 110')}
+                    {cell(r.csds_ncp_vote_pct, '67, 56, 202')}
+                    {cell(r.csds_bjp_vote_pct, '217, 119, 6')}
+                    {cell(r.csds_shs_vote_pct, '180, 83, 9')}
+                    {cell(r.csds_thirdfront_vote_pct, '100, 116, 139')}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 2014 Regional Maratha-Kunbi Split */}
+        {csds2014Regional.length > 0 && (
+          <div className="border-t border-[#D6D3CB] pt-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[13px] font-semibold text-[#141414]">2014 Regional Maratha–Kunbi Vote Split (Published Headlines)</h3>
+              <SourceTag label="Survey Estimate (CSDS–Lokniti)" url="https://www.lokniti.org/" kind="survey" />
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+              {csds2014Regional.map((r) => (
+                <div key={r.demo_id} className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-2.5 text-[11px]">
+                  <div className="font-semibold text-[#141414]">{r.sub_group}</div>
+                  <div className="mt-1 space-y-0.5 tabular">
+                    {r.csds_bjp_vote_pct != null && <div className="text-amber-800"><strong>BJP:</strong> {r.csds_bjp_vote_pct}%</div>}
+                    {r.csds_shs_vote_pct != null && <div className="text-orange-900"><strong>SHS:</strong> {r.csds_shs_vote_pct}%</div>}
+                    {r.csds_ncp_vote_pct != null && <div className="text-indigo-800"><strong>NCP:</strong> {r.csds_ncp_vote_pct}%</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 2024 Headlines */}
+        <div className="border-t border-[#E2E8F0] pt-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[13px] font-semibold text-[#0F172A]">2024 Assembly Post-Poll Survey Headlines (n = 3,959 · 40 ACs / 160 Polling Stations)</h3>
+            <SourceTag label="Survey Estimate (CSDS–Lokniti)" url="https://www.thehindu.com/" kind="survey" />
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {csds2024.map((r) => (
+              <div key={r.demo_id} className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
+                <div className="text-[11px] font-semibold text-amber-950">{r.sub_group}</div>
+                <div className="mt-1 text-[22px] font-bold tabular text-[#0F172A]">~{r.csds_bjp_vote_pct}%</div>
+                <p className="mt-1 text-[11px] text-[#475569]">{r.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Census 2011 & Commission Estimates */}
+      <section className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">Official Census 2011 Composition</h2>
+            <SourceTag label="Census 2011 (Official Count)" url="https://censusindia.gov.in/" kind="official" />
+          </div>
+          <table className="w-full text-left text-[12px]">
+            <thead className="border-b border-[#E2E8F0] text-slate-500">
+              <tr>
+                <th className="py-1.5">Group</th>
+                <th className="py-1.5 text-right">Population</th>
+                <th className="py-1.5 text-right">Share %</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F1F5F9] tabular">
+              {censusRows.map((r) => (
+                <tr key={r.demo_id}>
+                  <td className="py-1.5 font-sans font-medium text-[#0F172A]">{r.sub_group}</td>
+                  <td className="py-1.5 text-right text-[#475569]">{fmtNum(r.population_count)}</td>
+                  <td className="py-1.5 text-right font-semibold">{r.est_population_pct?.toFixed(2)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">Commission Estimates (Non-Census)</h2>
+            <SourceTag label="Litigated / Commission" url="https://main.sci.gov.in/" kind="commission" />
+          </div>
+          {commRows.map((r) => (
+            <div key={r.demo_id} className="rounded-lg border border-orange-200 bg-orange-50/40 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-semibold text-[#0F172A]">{r.sub_group}</span>
+                <span className="tabular text-[15px] font-bold text-orange-900">~{r.est_population_pct}%</span>
+              </div>
+              <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-orange-800">{r.data_type_flag}</div>
+              <p className="mt-1 text-[12px] text-[#475569]">{r.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Official Sugar Cooperative Belt (mahasugar.in) */}
+      {sugarBundle && sugarBundle.by_district.length > 0 && (
+        <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                The Sugar Cooperative Belt — {sugarBundle.total_factories_parsed} Registered Mills
+              </h2>
+              <p className="text-[12px] text-[#52504A]">{sugarBundle.note}</p>
+            </div>
+            <SourceTag label="mahasugar.in (Official)" url={sugarBundle.source_url} kind="official" />
+          </div>
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={sugarBundle.by_district.slice(0, 14)}
+                layout="vertical"
+                margin={{ top: 0, right: 20, left: 30, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 10, fill: '#52504A' }} />
+                <YAxis type="category" dataKey="district" width={120} tick={{ fontSize: 11, fill: '#141414' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Bar dataKey="factories" name="Registered Mills" fill="#B45309" radius={[0, 3, 3, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          {sugarBundle.time_series_years?.length > 0 && (() => {
+            const prof = sugarBundle.time_series_metrics.find((m) => m.metric.includes('Profit-making'));
+            const loss = sugarBundle.time_series_metrics.find((m) => m.metric.includes('Loss-making'));
+            const frp = sugarBundle.time_series_metrics.find((m) => m.metric.includes('FRP'));
+            const paid = sugarBundle.time_series_metrics.find((m) => m.metric.includes('Actual Price'));
+            if (!prof || !loss || !frp || !paid) return null;
+            const plData = sugarBundle.time_series_years.map((yr) => ({
+              year: yr,
+              Profit: Number(prof.values[yr] ?? 0),
+              Loss: Number(loss.values[yr] ?? 0),
+            }));
+            const priceData = sugarBundle.time_series_years.map((yr) => ({
+              year: yr,
+              FRP: Number(frp.values[yr] ?? 0),
+              Paid: Number(paid.values[yr] ?? 0),
+            }));
+            return (
+              <div className="grid gap-4 border-t border-[#EFECE4] pt-4 lg:grid-cols-2">
+                <div>
+                  <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Profit vs Loss-Making Cooperative Mills (2011–2016)</div>
+                  <div className="h-[190px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={plData} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                        <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
+                        <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
+                        <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                        <Bar dataKey="Profit" fill="#0F766E" radius={[2, 2, 0, 0]} />
+                        <Bar dataKey="Loss" fill="#C2410C" radius={[2, 2, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Sugarcane FRP vs Actual Price Paid (₹/MT)</div>
+                  <div className="h-[190px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={priceData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                        <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
+                        <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
+                        <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                        <Bar dataKey="FRP" fill="#94A3B8" radius={[2, 2, 0, 0]} />
+                        <Bar dataKey="Paid" fill="#B45309" radius={[2, 2, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+      )}
+
+      {/* Real ADR / MyNeta Affidavit Summary (2014, 2019, 2024 Winners) */}
+      {affidavitsBundle && (
+        <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                Affidavit Self-Declarations — Winner Assets & Pending Cases (2014–2024)
+              </h2>
+              <p className="text-[12px] text-[#52504A]">{affidavitsBundle.disclaimer}</p>
+            </div>
+            <SourceTag label="ADR / MyNeta" url="https://www.myneta.info/Maharashtra2024/" kind="affidavit" />
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {['2014', '2019', '2024'].map((yr) => {
+              const s = affidavitsBundle.by_year[yr];
+              if (!s) return null;
+              return (
+                <div key={yr} className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6] p-3.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#52504A]">
+                    {yr} Winners (n = {s.count})
+                  </div>
+                  <div className="mt-1.5 flex items-baseline justify-between">
+                    <div>
+                      <div className="text-[22px] font-bold tabular text-[#141414]">₹{s.median_assets_cr} Cr</div>
+                      <div className="text-[10px] text-[#52504A]">Median Declared Assets</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[18px] font-bold tabular text-indigo-900">{s.pct_with_pending_cases}%</div>
+                      <div className="text-[10px] text-[#52504A]">Pending Cases (≠ guilt)</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {affidavitsBundle.by_year['2024']?.top_declared_assets?.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[12px]">
+                <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                  <tr>
+                    <th className="py-1.5 pr-2">2024 MLA</th>
+                    <th className="py-1.5 px-2">Constituency</th>
+                    <th className="py-1.5 px-2">Party</th>
+                    <th className="py-1.5 px-2 text-right">Declared Assets</th>
+                    <th className="py-1.5 pl-2 text-right">Pending Cases</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA] tabular">
+                  {affidavitsBundle.by_year['2024'].top_declared_assets.slice(0, 8).map((r, i) => (
+                    <tr key={i}>
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{r.candidate_name}</td>
+                      <td className="py-1.5 px-2 font-sans text-[#52504A]">{r.ac_name}</td>
+                      <td className="py-1.5 px-2 font-sans">{r.party}</td>
+                      <td className="py-1.5 px-2 text-right font-semibold">
+                        {r.declared_assets_inr != null ? `₹${(r.declared_assets_inr / 1e7).toFixed(1)} Cr` : '—'}
+                      </td>
+                      <td className="py-1.5 pl-2 text-right">{r.criminal_cases_count ?? '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Repeat-Winner Asset Growth % (2014->2019 / 2019->2024) */}
+          {assetGrowthBundle && assetGrowthBundle.pairs[growthPair] && (
+            <div className="border-t border-[#D6D3CB] pt-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[14px] font-semibold text-[#141414]">
+                    Repeat-Winner Declared Asset Growth ({growthPair}, n = {assetGrowthBundle.pairs[growthPair].count})
+                  </h3>
+                  <p className="text-[11px] text-[#52504A]">
+                    Median nominal growth: <strong>+{assetGrowthBundle.pairs[growthPair].median_growth_pct}%</strong> · {assetGrowthBundle.disclaimer}
+                  </p>
+                </div>
+                <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                  {(['2019-2024', '2014-2019'] as const).map((kp) => (
+                    <button
+                      key={kp}
+                      onClick={() => setGrowthPair(kp)}
+                      className={`rounded px-2.5 py-0.5 font-medium tabular ${growthPair === kp ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                    >
+                      {kp}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="h-[220px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={assetGrowthBundle.pairs[growthPair].by_party} margin={{ top: 5, right: 12, left: -12, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                      <XAxis dataKey="party" tick={{ fontSize: 10, fill: '#52504A' }} />
+                      <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
+                      <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                      <Bar dataKey="median_growth_pct" name="Median Growth %" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[11px]">
+                    <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                      <tr>
+                        <th className="py-1 pr-2">Repeat MLA</th>
+                        <th className="py-1 px-1">Party</th>
+                        <th className="py-1 px-1 text-right">From</th>
+                        <th className="py-1 px-1 text-right">To</th>
+                        <th className="py-1 pl-1 text-right">Growth</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F1EFEA] tabular">
+                      {assetGrowthBundle.pairs[growthPair].top_growers.slice(0, 6).map((g, i) => (
+                        <tr key={i}>
+                          <td className="py-1 pr-2 font-sans font-medium text-[#141414] truncate max-w-[140px]" title={`${g.candidate} (${g.constituency})`}>{g.candidate}</td>
+                          <td className="py-1 px-1 font-sans">{g.party}</td>
+                          <td className="py-1 px-1 text-right">₹{g.assets_from_cr}Cr</td>
+                          <td className="py-1 px-1 text-right">₹{g.assets_to_cr}Cr</td>
+                          <td className="py-1 pl-1 text-right font-bold text-amber-800">+{g.growth_pct}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+    </main>
+  );
+};

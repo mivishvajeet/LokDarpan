@@ -1,0 +1,11 @@
+lineage_id,from_party,to_party,event_year,event_type,summary,source_id
+1,BJS,JNP,1977,Merger,BJS merged into Janata Party post-Emergency.,ECI_STAT
+2,JNP,BJP,1980,Split/Re-founding,Former BJS leaders launched Bharatiya Janata Party in April 1980.,ECI_STAT
+3,INC,INC(U),1978,Split,INC split into INC(I) and INC(U)/Congress(S); Sharad Pawar led PDF coalition.,ECI_STAT
+4,INC(U),INC,1986,Merger,Congress(S) under Sharad Pawar merged back into INC.,MH_LEGISLATURE
+5,INC,NCP,1999,Split,"Sharad Pawar, P.A. Sangma and Tariq Anwar founded NCP (May 1999).",ECI_STAT
+6,SHS,MNS,2006,Split,Raj Thackeray exited Shiv Sena and launched MNS (March 2006).,ECI_STAT
+7,SHS,SS-UBT,2022,Split,Eknath Shinde faction recognised as SHS; Uddhav Thackeray camp named SS-UBT (June 2022 split).,ECI_STAT
+8,NCP,NCP-SP,2023,Split,Ajit Pawar faction recognised as NCP; Sharad Pawar camp named NCP-SP (July 2023 split).,ECI_STAT
+9,CPI,CPM,1964,Split,CPI(M) split from CPI nationally in 1964.,ECI_STAT
+10,JNP,JD,1988,Merger,Janata Party factions merged into Janata Dal in 1988.,ECI_STAT

@@ -1,0 +1,38 @@
+edge_id,from_id,to_id,edge_type,label,event_year,source_name,source_url,retrieved_on,verification_status
+1,P_YB_CHAVAN,P_SHARAD_PAWAR,mentorship,Political mentor (1960s INC),1967,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+2,P_YB_CHAVAN,P_V_NAIK,mentorship,Succeeded as CM (1963),1963,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+3,P_V_NAIK,P_S_NAIK,family,Uncle–Nephew (Pusad),1991,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+4,P_SB_CHAVAN,P_ASHOK_CHAVAN,family,Father–Son (Bhokar/Nanded),1986,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+5,P_SHARAD_PAWAR,P_AJIT_PAWAR,family,Uncle–Nephew (Baramati),1991,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+6,P_SHARAD_PAWAR,P_AJIT_PAWAR,party_migration,2023 NCP split (Ajit left to Mahayuti),2023,Election Commission of India (Statistical Reports),https://www.eci.gov.in/statistical-reports,2026-12-26,Verified
+7,P_AJIT_PAWAR,P_SUNETRA_PAWAR,family,Spouse; succeeded as Dy CM & Baramati MLA,2026,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+8,P_SHARAD_PAWAR,P_SUPRIYA_SULE,family,Father–Daughter (Baramati LS),2006,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+9,P_SHARAD_PAWAR,P_ROHIT_PAWAR,family,Grand-uncle–Grand-nephew,2019,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+10,P_SHARAD_PAWAR,P_SK_SHINDE,mentorship,Mentor (1978 PDF & INC),1978,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+11,P_SHARAD_PAWAR,P_H_MUSHRIF,party_migration,Joined NCP-Ajit faction (2023),2023,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+12,P_AJIT_PAWAR,P_D_BHARNE,mentorship,Mentor (Indapur / Agri 2025),2014,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+13,P_AJIT_PAWAR,P_M_KOKATE,mentorship,NCP mentor (resigned Dec 2025),2019,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+14,P_BAL_THACKERAY,P_U_THACKERAY,family,Father–Son (SS-UBT),2003,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+15,P_U_THACKERAY,P_AADITYA_THACKERAY,family,Father–Son (Worli MLA),2019,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+16,P_BAL_THACKERAY,P_RAJ_THACKERAY,family,Uncle–Nephew,1995,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+17,P_BAL_THACKERAY,P_RAJ_THACKERAY,party_migration,Left SHS to found MNS (2006),2006,Election Commission of India (Statistical Reports),https://www.eci.gov.in/statistical-reports,2026-12-26,Verified
+18,P_BAL_THACKERAY,P_ANAND_DIGHE,mentorship,Thane Shiv Sena mentor,1984,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+19,P_ANAND_DIGHE,P_E_SHINDE,mentorship,Thane political mentor,1997,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+20,P_U_THACKERAY,P_E_SHINDE,party_migration,2022 SHS split (Shinde to BJP alliance),2022,Election Commission of India (Statistical Reports),https://www.eci.gov.in/statistical-reports,2026-12-26,Verified
+21,P_BAL_THACKERAY,P_M_JOSHI,mentorship,First SHS CM (1995),1995,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+22,P_BAL_THACKERAY,P_N_RANE,party_migration,Left SHS (2005) -> INC -> BJP,2005,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+23,P_BAL_THACKERAY,P_C_BHUJBAL,party_migration,Left SHS (1991) -> INC -> NCP,1991,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+24,P_BAL_THACKERAY,P_G_NAIK,party_migration,SHS -> NCP (1999) -> BJP (2019),1999,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+25,P_E_SHINDE,P_U_SAMANT,mentorship,Joined SHS-Shinde (2022),2022,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+26,P_E_SHINDE,P_D_BHUSE,mentorship,Joined SHS-Shinde (2022),2022,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+27,P_E_SHINDE,P_G_PATIL,mentorship,Joined SHS-Shinde (2022),2022,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+28,P_E_SHINDE,P_S_RATHOD,mentorship,Joined SHS-Shinde (2022),2022,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+29,P_GOPINATH_MUNDE,P_PANKAJA_MUNDE,family,Father–Daughter (Parli),2009,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+30,P_GOPINATH_MUNDE,P_DHANANJAY_MUNDE,family,Uncle–Nephew (Beed),2010,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+31,P_GOPINATH_MUNDE,P_DHANANJAY_MUNDE,party_migration,Left BJP for NCP (2012),2012,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+32,P_GOPINATH_MUNDE,P_D_FADNAVIS,mentorship,BJP Maharashtra mentor,1999,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+33,P_GOPINATH_MUNDE,P_G_MAHAJAN,mentorship,North MH BJP mentor,1995,Maharashtra Legislature Secretariat & Govt Gazette,https://www.mls.org.in/,2026-12-26,Verified
+34,P_D_FADNAVIS,P_C_BAWANKULE,mentorship,Nagpur BJP / State President,2014,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+35,P_V_DESHMUKH,P_AMIT_DESHMUKH,family,Father–Son (Latur City),2009,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
+36,P_D_FADNAVIS,P_ASHOK_CHAVAN,party_migration,INC -> BJP induction (Feb 2024),2024,"Press Reporting (The Hindu, Indian Express, India Today, TOI, 2025-2026)",https://www.thehindu.com/,2026-12-26,Verified
+37,P_D_FADNAVIS,P_R_VIKHE_PATIL,party_migration,INC -> BJP induction (2019),2019,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified

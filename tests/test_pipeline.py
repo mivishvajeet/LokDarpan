@@ -1,0 +1,195 @@
+"""Automated integrity tests for the SattaGraph Maharashtra database and analytics."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+DB_PATH = Path("data/exports/sattagraph.sqlite")
+FE_DATA = Path("frontend/public/data")
+
+EXPECTED_HOUSE = {
+    1962: 264,
+    1967: 270,
+    1972: 270,
+    1978: 288,
+    1980: 288,
+    1985: 288,
+    1990: 288,
+    1995: 288,
+    1999: 288,
+    2004: 288,
+    2009: 288,
+    2014: 288,
+    2019: 288,
+    2024: 288,
+}
+
+
+@pytest.fixture(scope="module")
+def conn():
+    assert DB_PATH.exists(), "Run `python -m pipeline.build_all` first."
+    c = sqlite3.connect(DB_PATH)
+    yield c
+    c.close()
+
+
+def test_all_14_elections_match_house_size(conn):
+    rows = conn.execute(
+        """SELECT election_year, COUNT(*)
+           FROM election_results_ac
+           WHERE election_type = 'General'
+           GROUP BY election_year
+           ORDER BY election_year"""
+    ).fetchall()
+    got = dict(rows)
+    assert got == EXPECTED_HOUSE
+
+
+def test_no_duplicate_general_winners(conn):
+    dups = conn.execute(
+        """SELECT election_year, ac_key, COUNT(*) AS cnt
+           FROM election_results_ac
+           WHERE election_type = 'General'
+           GROUP BY election_year, ac_key
+           HAVING cnt > 1"""
+    ).fetchall()
+    assert dups == []
+
+
+def test_no_orphan_foreign_keys(conn):
+    issues = conn.execute("PRAGMA foreign_key_check").fetchall()
+    assert issues == [], f"Orphan FK rows: {issues[:5]}"
+
+
+def test_vote_shares_sum_close_to_100(conn):
+    rows = conn.execute(
+        """SELECT election_year, ac_key, SUM(vote_share_pct) AS total_pct
+           FROM candidates
+           WHERE election_type = 'General' AND vote_share_pct IS NOT NULL
+           GROUP BY election_year, ac_key"""
+    ).fetchall()
+    assert len(rows) > 3800
+    # ECI Valid_Votes in some seats may include NOTA (2014+), which sits outside candidate rows (~0.5-3%)
+    bad = [r for r in rows if not (85.0 <= r[2] <= 102.5)]
+    assert len(bad) == 0, f"Unexpected vote share sums: {bad[:5]}"
+
+
+def test_no_2004_to_2009_seat_swing(conn):
+    cnt = conn.execute(
+        "SELECT COUNT(*) FROM swing_metrics WHERE from_year = 2004 AND to_year = 2009"
+    ).fetchone()[0]
+    assert cnt == 0
+
+
+def test_swing_only_within_comparable_eras(conn):
+    eras = conn.execute("SELECT DISTINCT from_year, to_year, delimitation_era FROM swing_metrics").fetchall()
+    assert set(eras) == {
+        (1990, 1995, "1978-2004"),
+        (1995, 1999, "1978-2004"),
+        (1999, 2004, "1978-2004"),
+        (2009, 2014, "2009+"),
+        (2014, 2019, "2009+"),
+        (2019, 2024, "2009+"),
+    }
+
+
+def test_2025_2026_cabinet_and_byelection_integrity(conn):
+    # Verify Ajit Pawar term ended 2026-01-28
+    ajit = conn.execute(
+        "SELECT term_end FROM cabinets_and_ministers WHERE minister_name='Ajit Pawar'"
+    ).fetchone()
+    assert ajit is not None and ajit[0] == "2026-01-28"
+
+    # Verify Sunetra Pawar sworn in 2026-01-31 as Deputy CM
+    sunetra = conn.execute(
+        "SELECT term_start, minister_rank FROM cabinets_and_ministers WHERE minister_name='Sunetra Pawar'"
+    ).fetchone()
+    assert sunetra is not None and sunetra[0] == "2026-01-31" and sunetra[1] == "Deputy CM"
+
+    # Verify Munde resigned March 2025, Bhujbal inducted May 2025, Kokate resigned Dec 2025
+    munde = conn.execute("SELECT term_end FROM cabinets_and_ministers WHERE minister_name='Dhananjay Munde'").fetchone()
+    assert munde[0] == "2025-03-04"
+    bhujbal = conn.execute("SELECT term_start FROM cabinets_and_ministers WHERE minister_name='Chhagan Bhujbal'").fetchone()
+    assert bhujbal[0] == "2025-05-20"
+    kokate_ends = [r[0] for r in conn.execute("SELECT term_end FROM cabinets_and_ministers WHERE minister_name='Manikrao Kokate' ORDER BY term_start").fetchall()]
+    assert kokate_ends == ["2025-07-31", "2025-12-18"]
+
+    # Verify 2026 Baramati by-election present
+    baramati = conn.execute(
+        """SELECT winner_name, winner_party, winner_votes
+           FROM election_results_ac
+           WHERE election_year=2026 AND election_type='By-election' AND ac_key='2009+_201'"""
+    ).fetchone()
+    assert baramati is not None and "SUNETRA" in baramati[0].upper() and baramati[1] == "NCP"
+
+
+def test_every_result_has_source_provenance(conn):
+    missing = conn.execute(
+        """SELECT COUNT(*) FROM election_results_ac
+           WHERE source_name IS NULL OR source_url IS NULL OR retrieved_on IS NULL OR verification_status IS NULL"""
+    ).fetchone()[0]
+    assert missing == 0
+
+
+def test_analytics_json_outputs():
+    an = json.loads((FE_DATA / "analytics.json").read_text())
+    assert len(an["spatial"]["morans_i"]) == 6
+    for m in an["spatial"]["morans_i"]:
+        assert -1.0 <= m["global_morans_i"] <= 1.0
+        assert 0.0 <= m["p_perm"] <= 1.0
+    for v in an["pedersen_volatility"]:
+        assert 0.0 <= v["pedersen_raw_pct"] <= 100.0
+        assert 0.0 <= v["pedersen_lineage_pct"] <= 100.0
+    assert an["reelection_model"]["status"] == "computed"
+    assert 0.5 <= an["reelection_model"]["test_roc_auc"] <= 1.0
+
+
+def test_pre2008_geo_and_sugar_and_affidavits():
+    pre = json.loads((FE_DATA / "geo_ac_pre2008.geojson").read_text())
+    assert len(pre["features"]) == 288
+    sg = json.loads((FE_DATA / "sugar_economy.json").read_text())
+    assert sg["total_factories_parsed"] >= 240
+    aff = json.loads((FE_DATA / "affidavits.json").read_text())
+    assert aff["by_year"]["2024"]["count"] >= 200
+
+
+def test_geo_json_has_288_acs():
+    gj = json.loads((FE_DATA / "geo_ac_2009.geojson").read_text())
+    assert len(gj["features"]) == 288
+
+
+def test_all_exported_json_strictly_valid_no_nan():
+    def reject_const(c):
+        raise ValueError(f"Invalid JSON constant: {c}")
+
+    files = list(FE_DATA.rglob("*.json")) + list(FE_DATA.rglob("*.geojson"))
+    assert len(files) >= 39
+    for f in files:
+        json.loads(f.read_text(encoding="utf-8"), parse_constant=reject_const)
+
+
+def test_v25_extended_analytics_bundles():
+    gal = json.loads((FE_DATA / "gallagher.json").read_text())
+    assert len(gal) == 14
+    assert all(0.0 <= r["gallagher"] <= 50.0 for r in gal)
+
+    ct = json.loads((FE_DATA / "cabinets_timeline_2014_2026.json").read_text())
+    assert [m["id"] for m in ct["ministries"]] == ["2014", "2019", "2022", "2024"]
+
+    ag = json.loads((FE_DATA / "asset_growth.json").read_text())
+    assert ag["pairs"]["2014-2019"]["count"] >= 70
+    assert ag["pairs"]["2019-2024"]["count"] >= 120
+
+    dep = json.loads((FE_DATA / "deposits_forfeited.json").read_text())
+    assert len(dep) == 13
+
+    dd = json.loads((FE_DATA / "district_demographics.json").read_text())
+    assert len(dd) == 36
+
+    f3 = json.loads((FE_DATA / "fadnavis3_full.json").read_text())
+    assert f3["total_ministers_tracked"] >= 40
+    assert len(f3["guardian_ministers"]) >= 30
