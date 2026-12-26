@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { ElectionCompare } from './ElectionCompare';
+import { ElectionChronicle } from './ElectionChronicle';
 import {
   CabinetsBundle,
   CabinetsTimelineBundle,
@@ -186,7 +187,11 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     const intervalMs = Math.round(baseMs / playSpeed);
     const t = window.setInterval(() => {
       const idx = SLIDER_STEPS.indexOf(selectedYear);
-      onYearChange(SLIDER_STEPS[(idx + 1) % SLIDER_STEPS.length]);
+      if (idx >= SLIDER_STEPS.length - 1) {
+        setPlaying(false);
+        return;
+      }
+      onYearChange(SLIDER_STEPS[idx + 1]);
     }, intervalMs);
     return () => window.clearInterval(t);
   }, [playing, compareMode, playSpeed, selectedYear, onYearChange]);
@@ -1148,82 +1153,19 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
 
-      {/* Bottom-Centre: Year Slider with Play/Pause (shifts left when SeatDrawer is open!) */}
-      <div
-        className={`absolute bottom-3 md:bottom-4 left-3 right-3 md:right-auto md:-translate-x-1/2 z-[750] flex items-center gap-2 md:gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 md:px-3.5 py-2 md:py-2.5 backdrop-blur-sm overflow-hidden ${
-          selectedSeatKey
-            ? 'md:left-[calc(50%-230px)] md:w-[min(620px,calc(100%-492px))] max-w-[calc(100vw-24px)]'
-            : 'md:left-1/2 md:w-[min(680px,calc(100%-32px))] max-w-[calc(100vw-24px)]'
-        }`}
-      >
-        <button
-          onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? 'Pause election timeline' : 'Play election timeline'}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#171916] text-[#F4F1E9] hover:bg-slate-800 transition-colors"
-        >
-          {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
-        </button>
-
-        <button
-          onClick={() => onYearChange(SLIDER_STEPS[Math.max(0, sliderIndex - 1)])}
-          aria-label="Previous election"
-          className="hidden sm:flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#D6D3CB] text-[#52504A] hover:bg-[#EFECE4]"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-
-        <div className="flex-1 min-w-0">
-          <div className="mb-1 flex items-center justify-between text-[11px]">
-            <span className="font-bold text-[#171916] tabular">
-              {isCurrent ? `Current Cabinet (as of ${cabinets.as_of_date})` : `${effectiveYear} Assembly · #${electionMeta.assembly_no}`}
-            </span>
-            <span className="hidden sm:inline text-[#52504A] truncate max-w-[260px]">
-              {electionMeta.house_size} seats · {electionMeta.era}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={SLIDER_STEPS.length - 1}
-            step={1}
-            value={sliderIndex}
-            onChange={(e) => onYearChange(SLIDER_STEPS[Number(e.target.value)])}
-            aria-label="Select election year"
-            className="sg-slider w-full"
-          />
-          <div className="mt-1 hidden sm:flex justify-between text-[9px] tabular text-slate-400">
-            <span>1962</span>
-            <span>1978</span>
-            <span>1995</span>
-            <span>2009*</span>
-            <span>2024</span>
-            <span>Now</span>
-          </div>
-        </div>
-
-        <button
-          onClick={() => onYearChange(SLIDER_STEPS[Math.min(SLIDER_STEPS.length - 1, sliderIndex + 1)])}
-          aria-label="Next election"
-          className="hidden sm:flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#D6D3CB] text-[#52504A] hover:bg-[#EFECE4]"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-
-        <div className="hidden md:flex items-center rounded border border-[#D6D3CB] bg-white p-0.5 text-[10px] tabular">
-          {([0.5, 1, 2] as const).map((sp) => (
-            <button
-              key={sp}
-              onClick={() => setPlaySpeed(sp)}
-              title={`Playback speed ${sp}x`}
-              className={`rounded px-1.5 py-0.5 font-semibold ${
-                playSpeed === sp ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#52504A] hover:text-[#171916]'
-              }`}
-            >
-              {sp}×
-            </button>
-          ))}
-        </div>
-      </div>
+      <ElectionChronicle
+        selectedYear={selectedYear}
+        onYearChange={onYearChange}
+        meta={meta}
+        yearData={yearData}
+        cabinetsAsOf={cabinets.as_of_date}
+        loading={loading}
+        playing={playing}
+        setPlaying={setPlaying}
+        playSpeed={playSpeed}
+        setPlaySpeed={setPlaySpeed}
+        hasSelectedSeat={Boolean(selectedSeatKey)}
+      />
       </div>
     </>
   );
