@@ -219,3 +219,9 @@ def test_v25_extended_analytics_bundles():
     assert len(mc["top_mlas"]) >= 10
     assert mc["turncoat_summary"]["same_party"]["contested"] > 2000
     assert mc["turncoat_summary"]["turncoat"]["contested"] > 400
+
+    sth = json.loads((FE_DATA / "strongholds.json").read_text())
+    assert len(sth["seats"]) == 288
+    assert sum(x["seats"] for x in sth["flip_distribution"]) == 288
+    assert sth["flip_distribution"][0]["seats"] == 47
+    assert sth["flip_distribution"][3]["seats"] == 36

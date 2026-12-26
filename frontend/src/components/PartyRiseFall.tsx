@@ -12,8 +12,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ExternalLink, RotateCcw } from 'lucide-react';
-import { AnalyticsBundle, Bombay1957Bundle, ByElectionRow, DepositRow, PartiesBundle, PartyInfo, SwingExtremesBundle } from '../types';
+import { Download, ExternalLink, RotateCcw } from 'lucide-react';
+import { AnalyticsBundle, Bombay1957Bundle, ByElectionRow, DepositRow, PartiesBundle, PartyInfo, StrongholdsBundle, SwingExtremesBundle } from '../types';
 import { ELECTION_YEARS, REGIONS, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 import { Hemicycle } from './Hemicycle';
@@ -28,6 +28,7 @@ interface PartyRiseFallProps {
   analytics?: AnalyticsBundle | null;
   byelections?: ByElectionRow[];
   bombay1957?: Bombay1957Bundle | null;
+  strongholds?: StrongholdsBundle | null;
   onFilterPartyOnMap: (partyCode: string) => void;
   onJumpToSeat?: (year: number, acKey: string) => void;
 }
@@ -54,6 +55,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   analytics = null,
   byelections = [],
   bombay1957 = null,
+  strongholds = null,
   onFilterPartyOnMap,
   onJumpToSeat,
 }) => {
@@ -63,6 +65,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [selectedYear, setSelectedYear] = useState<number>(2024);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
+  const [stMode, setStMode] = useState<'fortress' | 'flip3' | 'uniq4'>('fortress');
 
   const era = useMemo(() => ERAS.find((e) => e.id === eraId) || ERAS[0], [eraId]);
 
@@ -643,6 +646,112 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           </div>
         </section>
       )}
+
+      {/* Strongholds vs Battlegrounds (2009–2024 post-delimitation) */}
+      {strongholds && strongholds.seats.length > 0 && (() => {
+        const filtered = strongholds.seats.filter((s) =>
+          stMode === 'fortress' ? s.flips === 0 : stMode === 'flip3' ? s.flips === 3 : s.unique_parties === 4
+        );
+        const exportCsv = () => {
+          const header = 'ac_no,ac_name,district,region,2009,2014,2019,2024,flips,unique_parties\n';
+          const body = filtered
+            .map((r) =>
+              [r.ac_no, `"${r.ac_name}"`, `"${r.district || ''}"`, `"${r.region || ''}"`, r.p2009, r.p2014, r.p2019, r.p2024, r.flips, r.unique_parties].join(',')
+            )
+            .join('\n');
+          const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `maharashtra_${stMode}_2009_2024.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+        return (
+          <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                  Fortress Strongholds vs Battlegrounds (2009–2024)
+                </h2>
+                <p className="text-[12px] text-[#52504A]">{strongholds.note}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={exportCsv}
+                  className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-medium text-[#141414] hover:bg-[#EFECE4]"
+                >
+                  <Download className="h-3 w-3" /> CSV ({filtered.length})
+                </button>
+                <SourceTag label="Derived (4 cycles)" kind="derived" />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                {([
+                  ['fortress', `4-for-4 Fortresses (${strongholds.flip_distribution[0]?.seats ?? 0})`],
+                  ['flip3', `3-Flip Battlegrounds (${strongholds.flip_distribution[3]?.seats ?? 0})`],
+                  ['uniq4', `4 Different Parties (${strongholds.unique_party_distribution[3]?.seats ?? 0})`],
+                ] as const).map(([id, lbl]) => (
+                  <button
+                    key={id}
+                    onClick={() => setStMode(id)}
+                    className={`rounded px-2.5 py-0.5 font-medium ${stMode === id ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[10px] tabular">
+                {strongholds.stronghold_by_party.map((sp) => (
+                  <span key={sp.party} className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2 py-0.5">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(sp.party, partyMap) }} />
+                    <strong>{sp.party}</strong>: {sp.seats} fortresses
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="max-h-[300px] overflow-auto">
+              <table className="w-full text-left text-[11px]">
+                <thead className="sticky top-0 border-b border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A]">
+                  <tr>
+                    <th className="py-1.5 pr-2">Constituency</th>
+                    <th className="py-1.5 px-2">District</th>
+                    <th className="py-1.5 px-2 text-center">2009</th>
+                    <th className="py-1.5 px-2 text-center">2014</th>
+                    <th className="py-1.5 px-2 text-center">2019</th>
+                    <th className="py-1.5 px-2 text-center">2024</th>
+                    <th className="py-1.5 pl-2 text-right">Flips</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA] tabular">
+                  {filtered.map((s) => (
+                    <tr
+                      key={s.ac_key}
+                      onClick={() => onJumpToSeat?.(2024, s.ac_key)}
+                      className="cursor-pointer hover:bg-[#FAF9F6]"
+                    >
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{s.ac_name} <span className="text-[10px] text-[#78716C]">({s.ac_no})</span></td>
+                      <td className="py-1.5 px-2 font-sans text-[#52504A]">{s.district}</td>
+                      {([s.p2009, s.p2014, s.p2019, s.p2024] as const).map((p, idx) => (
+                        <td key={idx} className="py-1.5 px-1 text-center font-sans">
+                          <span
+                            className="inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                            style={{ backgroundColor: partyColor(p, partyMap) }}
+                          >
+                            {p}
+                          </span>
+                        </td>
+                      ))}
+                      <td className="py-1.5 pl-2 text-right font-bold">{s.flips}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Pre-1960 Prologue: Bombay State Assemblies (1952 & 1957) */}
       {bombay1957 && bombay1957.bombay_elections.length > 0 && (

@@ -633,6 +633,29 @@ export interface ByElectionRow {
   source_url: string;
 }
 
+export interface StrongholdSeatRow {
+  ac_key: string;
+  ac_no: number;
+  ac_name: string;
+  district: string | null;
+  region: string | null;
+  p2009: string;
+  p2014: string;
+  p2019: string;
+  p2024: string;
+  flips: number;
+  unique_parties: number;
+}
+
+export interface StrongholdsBundle {
+  period: string;
+  note: string;
+  flip_distribution: { flips: number; seats: number }[];
+  unique_party_distribution: { unique_parties: number; seats: number }[];
+  stronghold_by_party: { party: string; seats: number }[];
+  seats: StrongholdSeatRow[];
+}
+
 export interface MlaCareersBundle {
   source_name: string;
   source_url: string;

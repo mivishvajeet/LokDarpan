@@ -8,6 +8,7 @@ import {
   Fadnavis3FullBundle,
   PartyInfo,
   SeatResult,
+  StrongholdsBundle,
   TcpdWinnerProfile,
   TreesBundle,
 } from '../types';
@@ -25,6 +26,7 @@ interface SeatDrawerProps {
   districtDemos?: DistrictDemoRow[];
   censusPca?: CensusPcaBundle | null;
   fadnavis3Full?: Fadnavis3FullBundle | null;
+  strongholds?: StrongholdsBundle | null;
   partyMap: Map<string, PartyInfo>;
   onClose: () => void;
   onJumpToTree: (personId: string) => void;
@@ -41,6 +43,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
   districtDemos = [],
   censusPca = null,
   fadnavis3Full = null,
+  strongholds = null,
   partyMap,
   onClose,
   onJumpToTree,
@@ -102,6 +105,29 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   {seat.reservation_status}
                 </span>
               )}
+              {(() => {
+                const st = strongholds?.seats.find((x) => x.ac_key === seat.ac_key);
+                if (!st) return null;
+                if (st.flips === 0) {
+                  return (
+                    <span className="rounded bg-teal-50 border border-teal-200 px-1.5 py-0.5 text-[10px] font-semibold text-teal-800">
+                      Fortress · 0 flips (09–24)
+                    </span>
+                  );
+                }
+                if (st.flips === 3) {
+                  return (
+                    <span className="rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800">
+                      Battleground · 3 flips (09–24)
+                    </span>
+                  );
+                }
+                return (
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                    {st.flips} flip{st.flips > 1 ? 's' : ''} (09–24)
+                  </span>
+                );
+              })()}
               <span className="text-[11px] text-[#475569]">{seat.election_year}</span>
             </div>
             <h2 className="mt-1 text-[17px] font-bold text-[#0F172A] leading-tight">{seat.ac_name}</h2>

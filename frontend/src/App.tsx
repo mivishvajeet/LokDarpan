@@ -23,6 +23,7 @@ import {
   ReservedSeatsBundle,
   SearchItem,
   SeatResult,
+  StrongholdsBundle,
   SugarEconomyBundle,
   SwingExtremesBundle,
   TabId,
@@ -86,6 +87,7 @@ export const App: React.FC = () => {
   const [censusPca, setCensusPca] = useState<CensusPcaBundle | null>(null);
   const [reservedSeats, setReservedSeats] = useState<ReservedSeatsBundle | null>(null);
   const [mlaCareers, setMlaCareers] = useState<MlaCareersBundle | null>(null);
+  const [strongholds, setStrongholds] = useState<StrongholdsBundle | null>(null);
   const [byelections, setByelections] = useState<ByElectionRow[]>([]);
   const [bombay1957, setBombay1957] = useState<Bombay1957Bundle | null>(null);
   const [dataGaps, setDataGaps] = useState<DataGapItem[]>([]);
@@ -162,12 +164,13 @@ export const App: React.FC = () => {
       fetch('/data/census_2011_pca.json').then((r) => r.json()),
       fetch('/data/reserved_seats.json').then((r) => r.json()),
       fetch('/data/mla_careers.json').then((r) => r.json()),
+      fetch('/data/strongholds.json').then((r) => r.json()),
       fetch('/data/byelections.json').then((r) => r.json()),
       fetch('/data/bombay_1957.json').then((r) => r.json()),
       fetch('/data/data_gaps.json').then((r) => r.json()),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, byel, bm57, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -195,6 +198,7 @@ export const App: React.FC = () => {
           setCensusPca(pca);
           setReservedSeats(resv);
           setMlaCareers(mc);
+          setStrongholds(sth);
           setByelections(byel);
           setBombay1957(bm57);
           setDataGaps(gaps);
@@ -342,6 +346,7 @@ export const App: React.FC = () => {
           analytics={analytics}
           byelections={byelections}
           bombay1957={bombay1957}
+          strongholds={strongholds}
           onFilterPartyOnMap={handleFilterPartyOnMap}
           onJumpToSeat={(yr, acKey) => {
             setSelectedYear(yr);
@@ -389,6 +394,7 @@ export const App: React.FC = () => {
           districtDemos={districtDemos}
           censusPca={censusPca}
           fadnavis3Full={fadnavis3Full}
+          strongholds={strongholds}
           partyMap={partyMap}
           onClose={() => setSelectedSeatKey(null)}
           onJumpToTree={(pid) => {

@@ -163,3 +163,66 @@ def compute_reserved_seats_series(conn: sqlite3.Connection) -> dict[str, Any]:
         json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
     )
     return payload
+
+
+def compute_strongholds_and_flips(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Compute post-delimitation (2009–2024) seat stability: 0-flip strongholds,
+    1/2/3-flip battlegrounds, and 4-different-party seats.
+    """
+    df = pd.read_sql_query(
+        """SELECT e.ac_key, g.ac_no, g.ac_name, g.district, g.region,
+                  e.election_year, e.winner_party
+           FROM election_results_ac e
+           JOIN geo_constituencies g ON e.ac_key = g.ac_key
+           WHERE e.election_type = 'General'
+             AND e.election_year IN (2009, 2014, 2019, 2024)
+           ORDER BY e.ac_key, e.election_year""",
+        conn,
+    )
+    piv = df.pivot(
+        index=["ac_key", "ac_no", "ac_name", "district", "region"],
+        columns="election_year",
+        values="winner_party",
+    ).reset_index()
+
+    seats = []
+    flip_counts = {0: 0, 1: 0, 2: 0, 3: 0}
+    unique_counts = {1: 0, 2: 0, 3: 0, 4: 0}
+    stronghold_by_party: dict[str, int] = {}
+
+    for _, r in piv.iterrows():
+        seq = [str(r[y]) for y in (2009, 2014, 2019, 2024)]
+        flips = sum(1 for a, b in zip(seq, seq[1:]) if a != b)
+        uniq = len(set(seq))
+        flip_counts[flips] += 1
+        unique_counts[uniq] += 1
+        if flips == 0:
+            stronghold_by_party[seq[0]] = stronghold_by_party.get(seq[0], 0) + 1
+        seats.append({
+            "ac_key": str(r["ac_key"]),
+            "ac_no": int(r["ac_no"]),
+            "ac_name": str(r["ac_name"]),
+            "district": str(r["district"]) if pd.notna(r["district"]) else None,
+            "region": str(r["region"]) if pd.notna(r["region"]) else None,
+            "p2009": seq[0],
+            "p2014": seq[1],
+            "p2019": seq[2],
+            "p2024": seq[3],
+            "flips": flips,
+            "unique_parties": uniq,
+        })
+
+    payload = {
+        "period": "2009–2024 (4 comparable post-delimitation elections)",
+        "note": "Exact party labels counted separately (post-split SHS/SS-UBT and NCP/NCP-SP are distinct). No comparison across the 2008 delimitation break.",
+        "flip_distribution": [{"flips": k, "seats": v} for k, v in sorted(flip_counts.items())],
+        "unique_party_distribution": [{"unique_parties": k, "seats": v} for k, v in sorted(unique_counts.items())],
+        "stronghold_by_party": [
+            {"party": k, "seats": v} for k, v in sorted(stronghold_by_party.items(), key=lambda kv: -kv[1])
+        ],
+        "seats": seats,
+    }
+    (PROCESSED_DIR / "strongholds.json").write_text(
+        json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
+    )
+    return payload

@@ -101,6 +101,7 @@ def export_all(
         "census_2011_pca.json",
         "reserved_seats.json",
         "mla_careers.json",
+        "strongholds.json",
     ):
         p_opt = PROCESSED_DIR / opt_file
         if p_opt.exists():
