@@ -35,10 +35,10 @@ export function csvCell(value) {
   }
 
   // Treat untrusted spreadsheet formula prefixes as text.
-  const safe = typeof value === 'string' && /^[\\t\\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
+  const safe = typeof value === 'string' && /^[\t\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
 export function serializeCsv(headers, rows) {
-  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n');
+  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
