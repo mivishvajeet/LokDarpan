@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 concurrency:
   group: sattagraph-data-refresh
@@ -129,3 +130,30 @@ jobs:
             docs/DATA_COVERAGE_REPORT.md
           if-no-files-found: error
           retention-days: 14
+
+      - name: Open review PR with refreshed data
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: data-refresh/review-${{ github.run_id }}
+          delete-branch: false
+          add-paths: |
+            data/exports/
+            frontend/public/data/
+            docs/DATA_COVERAGE_REPORT.md
+          commit-message: "data: refresh election database and frontend exports"
+          title: "data: refresh election database and frontend exports"
+          body: |
+            ## Reproducible data refresh
+
+            This PR contains generated outputs from the manually triggered data-refresh workflow.
+
+            - Rebuilt SQLite database, CSV exports, workbook and frontend JSON/GeoJSON.
+            - Verified all five source-backed unopposed contests across SQLite, CSV and frontend JSON.
+            - Confirmed vote-derived metrics remain NULL for unopposed contests.
+            - Preserved historical source candidate vote values (-1) without coercing them to zero.
+            - Python integrity tests, frontend unit tests and production build passed.
+
+            Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Please review generated data diffs before merging. This workflow does not deploy generated data to main.
