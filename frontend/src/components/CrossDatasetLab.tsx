@@ -16,7 +16,7 @@ import {
   ZAxis,
 } from 'recharts';
 import { AssetDistributionBundle, DistrictMatrixBundle, DistrictMatrixRow } from '../types';
-import { REGION_STYLE_PALETTE, createBaseStyle } from '../lib/maplibreLayers';
+import { REGION_STYLE_PALETTE, createBaseStyle, ensureMapLibreWorker } from '../lib/maplibreLayers';
 import { SourceTag } from './SourceTag';
 
 interface CrossDatasetLabProps {
@@ -155,6 +155,7 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
   // Init bivariate MapLibre map once
   useEffect(() => {
     if (!mapElRef.current || mapRef.current || !distGeoJson) return;
+    ensureMapLibreWorker();
     const map = new maplibregl.Map({
       container: mapElRef.current,
       style: createBaseStyle('light'),

@@ -6,7 +6,24 @@
  * directly on the editorial Archive Paper / Dark Observatory canvas.
  */
 
+import * as maplibregl from 'maplibre-gl';
 import type { StyleSpecification } from 'maplibre-gl';
+
+let _workerConfigured = false;
+/**
+ * MapLibre GL v6 resolves its ESM Web Worker relative to import.meta.url, which
+ * Vite does not emit into dist/assets/ automatically. Point explicitly to the
+ * self-contained worker copied into /maplibre-gl-worker.mjs.
+ */
+export function ensureMapLibreWorker(): void {
+  if (_workerConfigured) return;
+  try {
+    maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs');
+    _workerConfigured = true;
+  } catch {
+    // Fallback if already initialized
+  }
+}
 import type {
   CensusPcaDistrict,
   DistrictDemoRow,

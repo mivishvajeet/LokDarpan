@@ -45,6 +45,7 @@ import {
   buildStyledAcGeoJson,
   buildStyledDistrictGeoJson,
   createBaseStyle,
+  ensureMapLibreWorker,
 } from '../lib/maplibreLayers';
 import { SourceTag } from './SourceTag';
 
@@ -239,11 +240,15 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   // 1. Initialize MapLibre GL JS once with reusable sources & GPU feature-state layers
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
+    ensureMapLibreWorker();
+    const isMobile = window.innerWidth < 768;
     const map = new maplibregl.Map({
       container: mapElRef.current,
       style: createBaseStyle('light'),
       bounds: MH_BOUNDS,
-      fitBoundsOptions: { padding: { top: 40, bottom: 80, left: 260, right: 60 } },
+      fitBoundsOptions: {
+        padding: isMobile ? { top: 120, bottom: 110, left: 16, right: 16 } : { top: 56, bottom: 100, left: 260, right: 64 },
+      },
       maxBounds: [
         [69.5, 13.0],
         [84.0, 24.8],
@@ -692,79 +697,44 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
 
-      {/* Top-Left: Story Views + Layers + Theme + Legend */}
-      <div className="absolute left-3 top-3 z-[700] flex flex-col gap-2 max-w-[248px]">
-        <div className="flex items-center justify-between gap-1 rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 py-1.5 shadow-sm backdrop-blur-sm">
-          <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">MapLibre GL · WebGL</span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setCompareMode(true)}
-              title="Open synchronized split-screen election comparison"
-              aria-label="Compare two elections side by side"
-              className="inline-flex items-center gap-1 rounded border border-[#171916] bg-[#171916] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#F4F1E9] hover:opacity-90"
-            >
-              <Columns2 className="h-3 w-3" /> Compare
-            </button>
-            <button
-              onClick={() => setMapTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              title="Toggle light / dark cartographic theme"
-              aria-label="Toggle map theme"
-              className="rounded border border-[#D6D3CB] bg-white p-1 text-[#171916] hover:bg-[#EFECE4]"
-            >
-              {mapTheme === 'light' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
-            </button>
-            <button
-              onClick={() =>
-                mapRef.current?.fitBounds(MH_BOUNDS, {
-                  padding: { top: 40, bottom: 80, left: 260, right: 60 },
-                  duration: 450,
-                })
-              }
-              title="Reset map extent"
-              aria-label="Reset map extent"
-              className="rounded border border-[#D6D3CB] bg-white p-1 text-[#171916] hover:bg-[#EFECE4]"
-            >
-              <RotateCcw className="h-3 w-3" />
-            </button>
-          </div>
-        </div>
-
-        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-2 shadow-sm backdrop-blur-sm">
-          <div className="mb-1 px-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">
-            Quick Story Views
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {(
-              [
-                ['2024', 2024, 'party'],
-                ['2019', 2019, 'party'],
-                ['1995 Yuti', 1995, 'party'],
-                ['1980 Wave', 1980, 'party'],
-                ['1962', 1962, 'party'],
-                ['Cabinet', 'current', 'cabinet'],
-              ] as [string, number | 'current', MapLayerId][]
-            ).map(([lbl, yr, lyr]) => (
+      {/* Top-Left: Compact Layers, Story Views, Tools & Legend */}
+      <div className="absolute left-3 top-3 z-[700] flex max-h-[calc(100vh-158px)] w-[224px] flex-col gap-1.5 overflow-y-auto pr-0.5">
+        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5 shadow-sm backdrop-blur-sm">
+          <div className="mb-1 flex items-center justify-between gap-1 px-1">
+            <span className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wider text-[#52504A]">
+              <Layers className="h-3 w-3" /> Layers
+            </span>
+            <div className="flex items-center gap-0.5">
               <button
-                key={lbl}
-                onClick={() => {
-                  onYearChange(yr);
-                  onLayerChange(lyr);
-                }}
-                className={`rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
-                  selectedYear === yr && layer === lyr
-                    ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
-                    : 'border-[#D6D3CB] bg-white text-[#171916] hover:border-[#171916]'
-                }`}
+                onClick={() => setCompareMode(true)}
+                title="Open synchronized split-screen election comparison"
+                aria-label="Compare two elections side by side"
+                className="inline-flex items-center gap-1 rounded border border-[#171916] bg-[#171916] px-1.5 py-0.5 text-[9px] font-semibold text-[#F4F1E9] hover:opacity-90"
               >
-                {lbl}
+                <Columns2 className="h-2.5 w-2.5" /> Compare
               </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-2 shadow-sm backdrop-blur-sm">
-          <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-[#52504A]">
-            <Layers className="h-3 w-3" /> Map Layer
+              <button
+                onClick={() => setMapTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                title="Toggle light / dark cartographic theme"
+                aria-label="Toggle map theme"
+                className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
+              >
+                {mapTheme === 'light' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
+              </button>
+              <button
+                onClick={() =>
+                  mapRef.current?.fitBounds(MH_BOUNDS, {
+                    padding: window.innerWidth < 768 ? 20 : { top: 56, bottom: 100, left: 260, right: 64 },
+                    duration: 450,
+                  })
+                }
+                title="Reset map extent"
+                aria-label="Reset map extent"
+                className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
+            </div>
           </div>
           <div className="flex flex-col gap-0.5">
             {(
@@ -779,11 +749,44 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
               <button
                 key={id}
                 onClick={() => onLayerChange(id)}
-                className={`rounded px-2 py-1.5 text-left text-[12px] font-medium transition-colors ${
+                className={`rounded px-2 py-1 text-left text-[11.5px] font-medium transition-colors ${
                   layer === id ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#171916] hover:bg-[#EFECE4]'
                 }`}
               >
                 {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5 shadow-sm backdrop-blur-sm">
+          <div className="mb-1 px-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">
+            Quick Story Views
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {(
+              [
+                ['2024', 2024, 'party'],
+                ['2019', 2019, 'party'],
+                ['1995 Yuti', 1995, 'party'],
+                ['1980', 1980, 'party'],
+                ['1962', 1962, 'party'],
+                ['Cabinet', 'current', 'cabinet'],
+              ] as [string, number | 'current', MapLayerId][]
+            ).map(([lbl, yr, lyr]) => (
+              <button
+                key={lbl}
+                onClick={() => {
+                  onYearChange(yr);
+                  onLayerChange(lyr);
+                }}
+                className={`rounded border px-1.5 py-0.5 text-[9.5px] font-medium transition-colors ${
+                  selectedYear === yr && layer === lyr
+                    ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
+                    : 'border-[#D6D3CB] bg-white text-[#171916] hover:border-[#171916]'
+                }`}
+              >
+                {lbl}
               </button>
             ))}
           </div>
@@ -936,20 +939,20 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
       {/* Top-Right: Compact 3-Item Scoreboard */}
       <div className="absolute right-3 top-3 z-[700] flex flex-col items-end gap-2">
-        <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 shadow-sm backdrop-blur-sm max-w-[440px]">
+        <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 shadow-sm backdrop-blur-sm max-w-[500px]">
           <div className="px-2.5 md:px-3 py-2">
             <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">Ruling Alliance</div>
             <div className="mt-0.5 text-[13px] md:text-[14px] font-bold tabular text-[#171916]">
               {electionMeta.coalition_seats ?? '—'} / {electionMeta.house_size}
             </div>
-            <div className="truncate max-w-[115px] text-[10px] text-[#52504A]">{electionMeta.ruling_alliance}</div>
+            <div className="truncate max-w-[135px] text-[10px] text-[#52504A]">{electionMeta.ruling_alliance}</div>
           </div>
           <div className="px-2.5 md:px-3 py-2">
             <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">Chief Minister</div>
-            <div className="mt-0.5 truncate max-w-[130px] text-[12px] md:text-[13px] font-bold text-[#171916]">
+            <div className="mt-0.5 truncate max-w-[175px] text-[12px] md:text-[13px] font-bold text-[#171916]">
               {electionMeta.cm_post_election}
             </div>
-            <div className="truncate max-w-[130px] text-[10px] text-[#52504A]">{electionMeta.cm_home_region}</div>
+            <div className="truncate max-w-[175px] text-[10px] text-[#52504A]">{electionMeta.cm_home_region}</div>
           </div>
           <div className="px-2.5 md:px-3 py-2">
             <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">Turnout</div>

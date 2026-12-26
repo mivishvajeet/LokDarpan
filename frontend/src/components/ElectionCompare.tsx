@@ -9,6 +9,7 @@ import {
   MapThemeId,
   buildStyledAcGeoJson,
   createBaseStyle,
+  ensureMapLibreWorker,
 } from '../lib/maplibreLayers';
 import { SourceTag } from './SourceTag';
 
@@ -122,9 +123,11 @@ export const ElectionCompare: React.FC<ElectionCompareProps> = ({
   }, [dataB]);
 
   const refState = useRef({ mapByKeyA, mapByKeyB, yearA, yearB, comparablePolygons, partyMap });
+  const onInspectSeatRef = useRef(onInspectSeat);
   useEffect(() => {
     refState.current = { mapByKeyA, mapByKeyB, yearA, yearB, comparablePolygons, partyMap };
-  }, [mapByKeyA, mapByKeyB, yearA, yearB, comparablePolygons, partyMap]);
+    onInspectSeatRef.current = onInspectSeat;
+  }, [mapByKeyA, mapByKeyB, yearA, yearB, comparablePolygons, partyMap, onInspectSeat]);
 
   // Seat & flip summary
   const summary = useMemo(() => {
@@ -164,6 +167,7 @@ export const ElectionCompare: React.FC<ElectionCompareProps> = ({
   // Initialize two synchronized MapLibre instances
   useEffect(() => {
     if (!elARef.current || !elBRef.current || mapARef.current || mapBRef.current) return;
+    ensureMapLibreWorker();
 
     const makeMap = (container: HTMLDivElement, side: 'A' | 'B') => {
       const m = new maplibregl.Map({
@@ -267,7 +271,7 @@ export const ElectionCompare: React.FC<ElectionCompareProps> = ({
           const acKey = String(e.features?.[0]?.properties?.ac_key || '');
           const st = refState.current;
           const seat = (side === 'A' ? st.mapByKeyA : st.mapByKeyB).get(acKey);
-          if (seat) onInspectSeat(side === 'A' ? st.yearA : st.yearB, seat);
+          if (seat) onInspectSeatRef.current(side === 'A' ? st.yearA : st.yearB, seat);
         });
 
         if (side === 'A') setReadyA(true);
@@ -298,8 +302,10 @@ export const ElectionCompare: React.FC<ElectionCompareProps> = ({
       mB.remove();
       mapARef.current = null;
       mapBRef.current = null;
+      setReadyA(false);
+      setReadyB(false);
     };
-  }, [onInspectSeat]);
+  }, []);
 
   // Update styles/data on both maps
   useEffect(() => {

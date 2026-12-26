@@ -20,36 +20,20 @@
   }
 }
 
-/* Warm Editorial Leaflet Canvas */
-.leaflet-container {
-  background: #f2efe9 !important;
-  font-family: 'Inter', system-ui, sans-serif !important;
-}
-
-.leaflet-tooltip.sg-tooltip {
-  background: rgba(250, 249, 246, 0.98);
-  border: 1px solid #d6d3cb;
-  border-radius: 4px;
-  box-shadow: 0 10px 24px -6px rgba(20, 20, 20, 0.16);
-  color: #141414;
-  padding: 9px 11px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.leaflet-tooltip.sg-tooltip::before {
-  display: none;
-}
-
-.leaflet-control-zoom {
+/* Warm Editorial MapLibre Canvas & Controls */
+.maplibregl-ctrl-group {
   border: 1px solid #d6d3cb !important;
-  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.06) !important;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.08) !important;
+  background: #faf9f6 !important;
 }
 
-.leaflet-control-zoom a {
-  background: #faf9f6 !important;
-  color: #141414 !important;
-  border-bottom: 1px solid #d6d3cb !important;
+.maplibregl-ctrl-group button {
+  background-color: #faf9f6 !important;
+  color: #171916 !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background-color: #efece4 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
