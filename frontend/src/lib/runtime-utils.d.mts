@@ -15,4 +15,4 @@ export function parseInitialParams<TTab extends string, TLayer extends string>(
 export function csvCell(value: unknown): string;
 export function serializeCsv(headers: string[], rows: unknown[][]): string;
 
-export function fetchJson<T = unknown>(path: string, signal: AbortSignal, fetchImpl?: typeof fetch): Promise<T>;
+export function fetchJson<T = any>(path: string, signal: AbortSignal, fetchImpl?: typeof fetch): Promise<T>;
