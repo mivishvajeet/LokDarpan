@@ -15,21 +15,24 @@ SattaGraph does **not** assume that `-1` means missing data.
 The checked-in election database currently contains:
 
 - **2 candidate records** with negative vote values (both recorded as `-1`).
-- **2 result summaries** where the recorded winner vote count is lower than
-  the runner-up vote count.
+- **0 result summaries** where both winner and runner-up vote counts are
+  present and the recorded winner vote count is lower than the runner-up vote
+  count.
 - **7 candidate records** with exactly zero votes.
 
-The two negative result-order cases are surfaced independently because the
-summary values should not be treated as reliable winner/runner-up counts
-without source review. Zero-vote records are counted separately and are not
-automatically treated as missing or invalid.
+The two candidate-level negative values occur in records whose result summaries
+do not provide runner-up vote counts. They are therefore flagged as negative
+candidate values, not misreported as winner-below-runner-up contradictions.
+Zero-vote records are counted separately and are not automatically treated as
+missing or invalid.
 
 ## Policy
 
 1. Preserve the source value exactly; do not silently change `-1` to `0` or
    `NULL`.
 2. Flag negative candidate vote values for review.
-3. Flag result summaries where winner votes are below runner-up votes.
+3. Flag result summaries where both vote counts are present and winner votes
+   are below runner-up votes.
 4. Keep zero distinct from negative and null values.
 5. Do not infer an unopposed contest from zero or negative vote values.
 6. Carry source name, URL, retrieval date, and verification status into each
@@ -39,6 +42,10 @@ automatically treated as missing or invalid.
 
 The read-only audit function is `pipeline.election_qa.build_election_vote_qa`.
 It accepts an existing SQLite connection and returns structured diagnostics.
+The function tolerates legacy database exports that predate the
+`contest_status` column; in those databases it cannot exclude explicitly
+classified unopposed contests from the winner-order check.
+
 The regression tests in `tests/test_election_qa.py` check the current known
 anomalies and ensure the distinction between negative, zero, and null values
 is not lost.
