@@ -396,6 +396,9 @@ export const App: React.FC = () => {
           fadnavis3Full={fadnavis3Full}
           strongholds={strongholds}
           partyMap={partyMap}
+          availableSeatKeys={yearData?.seats.map((s) => s.ac_key) || []}
+          onSelectSeatKey={(k) => setSelectedSeatKey(k)}
+          onSelectYear={(yr) => setSelectedYear(yr)}
           onClose={() => setSelectedSeatKey(null)}
           onJumpToTree={(pid) => {
             setFocusPersonId(pid);

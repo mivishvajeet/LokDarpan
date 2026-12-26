@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Award, ChevronRight, X } from 'lucide-react';
+import { AlertTriangle, Award, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import {
   CabinetRow,
   CasteBundle,
@@ -28,6 +28,9 @@ interface SeatDrawerProps {
   fadnavis3Full?: Fadnavis3FullBundle | null;
   strongholds?: StrongholdsBundle | null;
   partyMap: Map<string, PartyInfo>;
+  availableSeatKeys?: string[];
+  onSelectSeatKey?: (acKey: string) => void;
+  onSelectYear?: (year: number) => void;
   onClose: () => void;
   onJumpToTree: (personId: string) => void;
 }
@@ -45,10 +48,13 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
   fadnavis3Full = null,
   strongholds = null,
   partyMap,
+  availableSeatKeys = [],
+  onSelectSeatKey,
+  onSelectYear,
   onClose,
   onJumpToTree,
 }) => {
-  const [subTab, setSubTab] = useState<'history' | 'profile' | 'drivers'>('history');
+  const [subTab, setSubTab] = useState<'history' | 'profile' | 'drivers' | 'sources'>('history');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,18 +92,23 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
   const pColor = partyColor(seat.winner_party, partyMap);
   const latestTcpd = [...tcpdProfiles].sort((a, b) => b.election_year - a.election_year)[0] || null;
   const activeMinister = linkedMinisters.find((m) => !m.term_end) || linkedMinisters[0] || null;
+  const seatIdx = availableSeatKeys.indexOf(seat.ac_key);
+  const prevSeatKey = seatIdx > 0 ? availableSeatKeys[seatIdx - 1] : null;
+  const nextSeatKey = seatIdx >= 0 && seatIdx < availableSeatKeys.length - 1 ? availableSeatKeys[seatIdx + 1] : null;
+  const generalHistory = history.filter((h) => h.election_type === 'General');
+  const eraYears = [...new Set(generalHistory.map((h) => h.election_year))].sort((a, b) => a - b);
 
   return (
     <aside
       aria-label={`Details for ${seat.ac_name}`}
-      className="fixed right-0 top-14 bottom-0 z-[1100] flex w-full sm:w-[420px] flex-col border-l border-[#E2E8F0] bg-white shadow-2xl"
+      className="fixed right-0 top-14 bottom-0 z-[1100] flex w-full sm:w-[432px] flex-col border-l border-[#D6D3CB] bg-[#FAF9F6] shadow-2xl"
     >
       {/* Header */}
-      <div className="border-b border-[#E2E8F0] px-4 py-3.5">
+      <div className="border-b border-[#D6D3CB] bg-[#F4F1E9] px-4 py-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="tabular rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+              <span className="tabular rounded border border-[#D6D3CB] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#171916]">
                 AC {seat.ac_no} · {seat.delimitation_era}
               </span>
               {seat.reservation_status && seat.reservation_status !== 'GEN' && (
@@ -131,33 +142,77 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
               <span className="text-[11px] text-[#475569]">{seat.election_year}</span>
             </div>
             <h2 className="mt-1 text-[17px] font-bold text-[#0F172A] leading-tight">{seat.ac_name}</h2>
-            <p className="text-[12px] text-[#475569]">
+            <p className="text-[12px] text-[#52504A]">
               {seat.district || 'District Not available'} · {seat.region || 'Region Not available'}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close constituency drawer"
-            className="rounded-md p-1.5 text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            {onSelectSeatKey && (
+              <>
+                <button
+                  onClick={() => prevSeatKey && onSelectSeatKey(prevSeatKey)}
+                  disabled={!prevSeatKey}
+                  aria-label="Previous constituency"
+                  title="Previous constituency"
+                  className="rounded p-1 text-[#52504A] hover:bg-white disabled:opacity-30"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => nextSeatKey && onSelectSeatKey(nextSeatKey)}
+                  disabled={!nextSeatKey}
+                  aria-label="Next constituency"
+                  title="Next constituency"
+                  className="rounded p-1 text-[#52504A] hover:bg-white disabled:opacity-30"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
+            )}
+            <button
+              onClick={onClose}
+              aria-label="Close constituency drawer"
+              className="rounded-md p-1.5 text-[#52504A] hover:bg-white hover:text-[#171916]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
+        {/* Era Election-Year Switcher */}
+        {onSelectYear && eraYears.length > 1 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {eraYears.map((yr) => (
+              <button
+                key={yr}
+                onClick={() => onSelectYear(yr)}
+                className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold tabular transition-colors ${
+                  seat.election_year === yr
+                    ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
+                    : 'border-[#D6D3CB] bg-white text-[#52504A] hover:border-[#171916]'
+                }`}
+              >
+                {yr}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Sub-tabs */}
-        <div className="mt-3 flex gap-1 border-b border-[#E2E8F0] -mb-[15px]">
+        <div className="mt-3 flex gap-1 border-b border-[#D6D3CB] -mb-[13px]">
           {[
-            ['history', 'Seat History'],
-            ['profile', 'MLA / Minister'],
-            ['drivers', 'Local Drivers'],
+            ['history', 'History'],
+            ['profile', 'MLA / Min'],
+            ['drivers', 'Drivers'],
+            ['sources', 'Sources'],
           ].map(([id, label]) => (
             <button
               key={id}
               onClick={() => setSubTab(id as typeof subTab)}
               className={`border-b-2 px-2.5 pb-2 text-[12px] font-medium transition-colors ${
                 subTab === id
-                  ? 'border-[#0F172A] text-[#0F172A]'
-                  : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                  ? 'border-[#171916] text-[#171916]'
+                  : 'border-transparent text-[#52504A] hover:text-[#171916]'
               }`}
             >
               {label}
@@ -231,10 +286,44 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                 </div>
               ) : (
                 <div className="space-y-1.5">
+                  {generalHistory.length > 1 && (
+                    <div className="rounded border border-[#D6D3CB] bg-white px-2.5 py-2 mb-2">
+                      <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#52504A] mb-1">
+                        Party Transition Strip ({seat.delimitation_era})
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1 text-[10px]">
+                        {generalHistory.map((h, i) => {
+                          const flipped = i > 0 && generalHistory[i - 1].winner_party !== h.winner_party;
+                          return (
+                            <React.Fragment key={h.election_year}>
+                              {i > 0 && (
+                                <span className={flipped ? 'font-bold text-[#A94332]' : 'text-[#A8A29E]'}>
+                                  {flipped ? '→*' : '→'}
+                                </span>
+                              )}
+                              <button
+                                onClick={() => onSelectYear?.(h.election_year)}
+                                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-white font-semibold tabular hover:opacity-90"
+                                style={{ backgroundColor: partyColor(h.winner_party, partyMap) }}
+                                title={`${h.election_year}: ${h.winner_name} (${fmtPct(h.winner_vote_pct)})`}
+                              >
+                                {String(h.election_year).slice(2)} {h.winner_party}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {[...history].reverse().map((h, i) => (
                     <div
                       key={`${h.election_year}-${h.election_type}-${i}`}
-                      className="flex items-center justify-between rounded-md border border-[#E2E8F0] px-2.5 py-2 text-[12px]"
+                      onClick={() => h.election_type === 'General' && onSelectYear?.(h.election_year)}
+                      className={`flex items-center justify-between rounded-md border px-2.5 py-2 text-[12px] ${
+                        h.election_year === seat.election_year && h.election_type === seat.election_type
+                          ? 'border-[#171916] bg-white'
+                          : 'border-[#E2DFD7] bg-white/70'
+                      } ${h.election_type === 'General' && onSelectYear ? 'cursor-pointer hover:border-[#171916]' : ''}`}
                     >
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-1.5">
@@ -469,6 +558,71 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                 Sugar factory counts are shown at their true <strong>district</strong> level (never copied down to individual seats).
               </p>
             </div>
+          </div>
+        )}
+
+        {subTab === 'sources' && (
+          <div className="space-y-3">
+            <div className="rounded-md border border-[#D6D3CB] bg-white p-3 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#52504A]">Primary Record Provenance</span>
+                <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  seat.verification_status === 'Verified'
+                    ? 'bg-[#496B58]/15 text-[#283E32]'
+                    : 'bg-amber-100 text-amber-900'
+                }`}>
+                  {seat.verification_status || 'Unverified'}
+                </span>
+              </div>
+              <div className="text-[12px] font-medium text-[#171916]">{seat.source_name}</div>
+              <a
+                href={seat.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#496B58] hover:underline"
+              >
+                Verify upstream source <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="rounded-md border border-[#D6D3CB] bg-white p-3 space-y-2">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#52504A]">
+                Field Completeness &amp; Verification States
+              </h3>
+              <ul className="divide-y divide-[#EFECE4] text-[11.5px]">
+                {[
+                  ['Official Election Result', seat.winner_votes != null ? 'Complete' : 'Incomplete'],
+                  ['Turnout & ENP', seat.turnout_pct != null && seat.enp != null ? 'Complete' : 'Incomplete'],
+                  ['Female Turnout %', seat.female_turnout_pct != null ? 'Complete' : 'Unavailable'],
+                  ['ADR / MyNeta Affidavit', latestTcpd?.declared_assets_inr != null ? 'Complete' : 'Unavailable'],
+                  ['Criminal Convictions', 'Unavailable'],
+                  ['District Census 2011 PCA', seat.district && censusPca?.districts.some((d) => d.district === seat.district) ? 'District-level' : 'Unavailable'],
+                  ['Pre-2008 Geo Offset', seat.delimitation_era === '1978-2004' ? 'Offset noted' : 'N/A (2009+)'],
+                  ['AC-level SHRUG v2.2', 'Unavailable'],
+                ].map(([field, status]) => {
+                  const badge =
+                    status === 'Complete'
+                      ? 'bg-[#496B58]/15 text-[#283E32]'
+                      : status === 'District-level'
+                      ? 'bg-slate-100 text-slate-700'
+                      : status === 'Offset noted' || status === 'Incomplete'
+                      ? 'bg-amber-100 text-amber-900'
+                      : status === 'N/A (2009+)'
+                      ? 'bg-slate-50 text-slate-400'
+                      : 'bg-[#A94332]/10 text-[#6E2318]';
+                  return (
+                    <li key={field} className="flex items-center justify-between py-1.5">
+                      <span className="text-[#171916]">{field}</span>
+                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${badge}`}>{status}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <p className="text-[11px] text-[#52504A] leading-relaxed">
+              Pending criminal cases are self-declared affidavit counts and do <strong>not</strong> indicate guilt. Caste is displayed only where a citable public source states it. Pre-2008 and post-2008 constituency keys are never joined on <code>AC_NO</code> alone.
+            </p>
           </div>
         )}
       </div>
