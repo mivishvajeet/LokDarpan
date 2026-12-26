@@ -16,6 +16,7 @@ import { Download, ExternalLink, RotateCcw } from 'lucide-react';
 import { AnalyticsBundle, Bombay1957Bundle, ByElectionRow, DepositRow, PartiesBundle, PartyInfo, StrongholdsBundle, SwingExtremesBundle } from '../types';
 import { ELECTION_YEARS, REGIONS, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
+import { InteractiveChartTooltip } from './InteractiveChartTooltip';
 import { Hemicycle } from './Hemicycle';
 import { PartyFlowChart } from './PartyFlowChart';
 
@@ -246,13 +247,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
               <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#52504A' }} />
               <YAxis unit={metric === 'won' ? '' : '%'} tick={{ fontSize: 11, fill: '#52504A' }} />
-              <Tooltip
-                contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', borderRadius: 6, fontSize: 12 }}
-                formatter={(value: any, name: string) => [
-                  metric === 'won' ? `${value} seats` : `${value}%`,
-                  name,
-                ]}
-              />
+              <Tooltip content={<InteractiveChartTooltip suffix={metric === 'won' ? ' seats' : '%'} precision={2} />} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               {era.min <= 2009 && era.max >= 2009 && (
                 <ReferenceLine x={2009} stroke="#78716C" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
