@@ -6676,7 +6676,7 @@ hist_id,person_id,candidate_name,election_year,house,ac_key,party,result,vote_sh
 6675,AEMH86593,Dr. Ram Barot,2014,MLA,2009+_162,BJP,Lost,35.76,1,,0.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
 6676,AEMH86605,Vidya Thakur,2014,MLA,2009+_163,BJP,Won,38.85,2014,,1.0,,0.0,102472268.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 6677,AEMH101916,Subhash Desai,2014,MLA,2009+_163,SHS,Lost,35.95,1,GOREGAON,3.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
-6678,AEMH86623,Dr. Bharati Hemant Lavekar,2014,MLA,2009+_164,BJP,Won,41.94,2014,,1.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
+6678,AEMH86623,Dr. Bharati Hemant Lavekar,2014,MLA,2009+_164,BJP,Won,41.94,2014,,1.0,,0.0,15688280.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 6679,AEMH105667,Baldev Khosa,2014,MLA,2009+_164,INC,Lost,19.43,1,VERSOVA,3.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
 6680,AEMH86636,Ameet Bhaskar Satam,2014,MLA,2009+_165,BJP,Won,41.07,2014,,1.0,,0.0,20280333.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 6681,AEMH94917,Ashok Bhau Jadhav,2014,MLA,2009+_165,INC,Lost,24.34,1,ANDHERI WEST,2.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
@@ -7197,7 +7197,7 @@ hist_id,person_id,candidate_name,election_year,house,ac_key,party,result,vote_sh
 7196,AEMH86148,Nirmala Ramesh Gavit,2019,MLA,2009+_127,SHS,Lost,32.88,1,IGATPURI,2.0,,1.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
 7197,AEMH116660,Nikole Vinod Bhiva,2019,MLA,2009+_128,OTH,Won,43.45,2019,,1.0,,0.0,51082.0,,6.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 7198,AEMH86160,Dhanare Paskal Janya,2019,MLA,2009+_128,BJP,Lost,40.61,1,DAHANU,1.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
-7199,AEMH90067,Bhusara Sunil Chandrakant,2019,MLA,2009+_129,NCP,Won,48.36,2019,VIKRAMGAD,1.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
+7199,AEMH90067,Bhusara Sunil Chandrakant,2019,MLA,2009+_129,NCP,Won,48.36,2019,VIKRAMGAD,1.0,,0.0,8218721.0,,2.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 7200,AEMH116669,Dr.Hemant Vishnu Savara,2019,MLA,2009+_129,BJP,Lost,36.66,1,,0.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
 7201,GEMH84063,Shrinivas Chintaman Vanga,2019,MLA,2009+_130,SHS,Won,52.58,2019,,1.0,,0.0,7285686.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 7202,AEMH116678,Yogesh Shankar Nam,2019,MLA,2009+_130,INC,Lost,21.43,1,,0.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
@@ -7267,7 +7267,7 @@ hist_id,person_id,candidate_name,election_year,house,ac_key,party,result,vote_sh
 7266,AEMH90438,Thakur Ramesh Singh,2019,MLA,2009+_162,BJP,Lost,44.22,1,KANDIVALI EAST,1.0,,1.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
 7267,AEMH116962,Vidya Jaiprakash Thakur,2019,MLA,2009+_163,BJP,Won,53.34,2019,,1.0,,0.0,172450031.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 7268,AEMH116963,Mohite Yuvraj Ganesh,2019,MLA,2009+_163,INC,Lost,21.23,1,,0.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
-7269,AEMH86623,Dr. Bharati Lavekar,2019,MLA,2009+_164,BJP,Won,33.98,2019,VERSOVA,2.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
+7269,AEMH86623,Dr. Bharati Lavekar,2019,MLA,2009+_164,BJP,Won,33.98,2019,VERSOVA,2.0,,0.0,45637811.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 7270,AEMH105667,Baldev Khosa,2019,MLA,2009+_164,INC,Lost,29.69,1,VERSOVA,3.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified
 7271,AEMH86636,Ameet Bhaskar Satam,2019,MLA,2009+_165,BJP,Won,49.23,2019,ANDHERI WEST,2.0,,0.0,64506983.0,,0.0,,ADR / Maharashtra Election Watch / MyNeta,https://www.myneta.info/,2026-12-26,Verified
 7272,AEMH94917,Ashok Bhau Jadhav,2019,MLA,2009+_165,INC,Lost,35.0,1,ANDHERI WEST,2.0,,0.0,,,,,TCPD Lok Dhaba (via OpenCity / avkad3 archive),https://lokdhaba.ashoka.edu.in/,2026-12-26,Verified

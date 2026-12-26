@@ -74,6 +74,8 @@ def norm_ac_key_name(s: str) -> str:
         "SINDHKHED RAJA": "SINDKHED RAJA",
         "GONDIA": "GONDIYA",
         "GONDIYA": "GONDIYA",
+        "VARSOVA": "VERSOVA",
+        "VEKRAMGRTH": "VIKRAMGAD",
     }
     return aliases.get(x, x)
 

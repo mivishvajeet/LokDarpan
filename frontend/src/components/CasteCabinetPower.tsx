@@ -700,7 +700,9 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
       })()}
 
       {/* Milestone 5: Cross-Dataset Visualisation Lab */}
-      <CrossDatasetLab matrix={districtMatrix} assetDist={assetDist} distGeoJson={distGeoJson} />
+      <div id="cross-dataset-lab">
+        <CrossDatasetLab matrix={districtMatrix} assetDist={assetDist} distGeoJson={distGeoJson} />
+      </div>
     </main>
   );
 };

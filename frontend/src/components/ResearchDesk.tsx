@@ -66,11 +66,11 @@ const BRIEFS: Brief[] = [
     dek: 'In nominal rupees, the share of matched winning legislators declaring under ₹5 crore fell by more than half across three elections.',
     period: '2014, 2019 & 2024 Assemblies',
     level: 'Matched winning candidates (self-declared)',
-    sample: '2014 n = 247 · 2019 n = 240 · 2024 n = 255',
+    sample: '2014 n = 248 · 2019 n = 242 · 2024 n = 255',
     evidence: [
-      'Winners declaring <₹5 Cr: 53.5% (2014) → 35.0% (2019) → 20.4% (2024).',
-      'Winners declaring ₹50 Cr+: 3.6% (2014) → 10.0% (2019) → 16.5% (2024).',
-      'Winners declaring >₹100 Cr: 1.6% (2014) → 3.8% (2019) → 6.7% (2024).',
+      'Winners declaring <₹5 Cr: 53.6% (2014) → 35.5% (2019) → 20.4% (2024).',
+      'Winners declaring ₹50 Cr+: 3.6% (2014) → 9.9% (2019) → 16.5% (2024).',
+      'Winners declaring >₹100 Cr: 1.6% (2014) → 3.7% (2019) → 6.7% (2024).',
       'Repeat-winner matched pairs: 84 (2014–19) and 136 (2019–24).',
     ],
     interpretation:

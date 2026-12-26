@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import React, { useMemo, useState } from 'react';
+import * as d3 from 'd3';
 import {
   Bar,
   BarChart,
@@ -16,7 +15,7 @@ import {
   ZAxis,
 } from 'recharts';
 import { AssetDistributionBundle, DistrictMatrixBundle, DistrictMatrixRow } from '../types';
-import { REGION_STYLE_PALETTE, createBaseStyle, ensureMapLibreWorker } from '../lib/maplibreLayers';
+import { REGION_STYLE_PALETTE } from '../lib/maplibreLayers';
 import { SourceTag } from './SourceTag';
 
 interface CrossDatasetLabProps {
@@ -106,9 +105,6 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
   const [xKey, setXKey] = useState<NumKey>('urban_pct');
   const [yKey, setYKey] = useState<NumKey>('avg_turnout_pct');
   const [bivarPair, setBivarPair] = useState<'urban_turnout' | 'sugar_mahayuti' | 'farm_assets'>('urban_turnout');
-  const mapElRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<maplibregl.Map | null>(null);
-  const [mapReady, setMapReady] = useState(false);
   const [mapTip, setMapTip] = useState<{ x: number; y: number; text: string } | null>(null);
 
   const xMeta = X_OPTS.find((o) => o.key === xKey) || X_OPTS[0];
@@ -152,79 +148,36 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
     return m;
   }, [matrix]);
 
-  // Init bivariate MapLibre map once
-  useEffect(() => {
-    if (!mapElRef.current || mapRef.current || !distGeoJson) return;
-    ensureMapLibreWorker();
-    const map = new maplibregl.Map({
-      container: mapElRef.current,
-      style: createBaseStyle('light'),
-      bounds: [
-        [72.4, 15.4],
-        [81.1, 22.2],
+  // Precompute crisp d3-geoMercator SVG paths for the 35-district bivariate map
+  // (zero extra WebGL context, instant paint, infinite-DPI print/retina clarity)
+  const bivarPaths = useMemo(() => {
+    if (!distGeoJson?.features?.length || !matrix) return [];
+    const projection = d3.geoMercator().fitExtent(
+      [
+        [14, 12],
+        [496, 276],
       ],
-      fitBoundsOptions: { padding: 14 },
-      interactive: false,
-      attributionControl: false,
-    });
-    map.on('load', () => {
-      map.addSource('bv-src', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addLayer({
-        id: 'bv-fill',
-        type: 'fill',
-        source: 'bv-src',
-        paint: { 'fill-color': ['get', '_fill'], 'fill-opacity': 0.94 },
-      });
-      map.addLayer({
-        id: 'bv-line',
-        type: 'line',
-        source: 'bv-src',
-        paint: { 'line-color': '#F4F1E9', 'line-width': 0.9 },
-      });
-      map.on('mousemove', 'bv-fill', (e: maplibregl.MapLayerMouseEvent) => {
-        const props = e.features?.[0]?.properties;
-        if (!props) return;
-        setMapTip({ x: e.point.x, y: e.point.y, text: String(props._tip || '') });
-      });
-      map.on('mouseleave', 'bv-fill', () => setMapTip(null));
-      setMapReady(true);
-    });
-    mapRef.current = map;
-    return () => {
-      map.remove();
-      mapRef.current = null;
-      setMapReady(false);
-    };
-  }, [distGeoJson]);
-
-  // Update bivariate colors
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady || !matrix || !distGeoJson) return;
+      distGeoJson
+    );
+    const pathGen = d3.geoPath().projection(projection);
     const xs = matrix.districts.map((d) => d[bivarCfg.x]).filter((v): v is number => v != null).sort((a, b) => a - b);
     const ys = matrix.districts.map((d) => d[bivarCfg.y]).filter((v): v is number => v != null).sort((a, b) => a - b);
-    const fc = {
-      type: 'FeatureCollection',
-      features: distGeoJson.features.map((f: any) => {
-        const dname = String(f.properties?.district || '');
-        const row = districtLookup.get(dname);
-        const xv = row ? row[bivarCfg.x] : null;
-        const yv = row ? row[bivarCfg.y] : null;
-        const cx = tertile(xv, xs);
-        const cy = tertile(yv, ys);
-        const fill = xv != null && yv != null ? BIVAR_COLORS[cy][cx] : '#DFDCD3';
-        return {
-          ...f,
-          properties: {
-            ...f.properties,
-            _fill: fill,
-            _tip: `${dname}: ${bivarCfg.xLbl} = ${xv ?? 'N/A'} | ${bivarCfg.yLbl} = ${yv ?? 'N/A'}`,
-          },
-        };
-      }),
-    };
-    (map.getSource('bv-src') as maplibregl.GeoJSONSource | undefined)?.setData(fc as any);
-  }, [mapReady, matrix, distGeoJson, bivarCfg, districtLookup]);
+    return distGeoJson.features.map((f: any) => {
+      const dname = String(f.properties?.district || '');
+      const row = districtLookup.get(dname);
+      const xv = row ? row[bivarCfg.x] : null;
+      const yv = row ? row[bivarCfg.y] : null;
+      const cx = tertile(xv, xs);
+      const cy = tertile(yv, ys);
+      const fill = xv != null && yv != null ? BIVAR_COLORS[cy][cx] : '#DFDCD3';
+      return {
+        district: dname,
+        d: pathGen(f) || '',
+        fill,
+        tip: `${dname}: ${bivarCfg.xLbl} = ${xv ?? 'N/A'} | ${bivarCfg.yLbl} = ${yv ?? 'N/A'}`,
+      };
+    });
+  }, [distGeoJson, matrix, bivarCfg, districtLookup]);
 
   if (!matrix && !assetDist) return null;
 
@@ -358,7 +311,30 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
             </div>
 
             <div className="relative h-[290px] w-full overflow-hidden rounded border border-[#E7E4DC] bg-[#F4F1E9]">
-              <div ref={mapElRef} className="h-full w-full" aria-label="Bivariate district choropleth" />
+              <svg
+                viewBox="0 0 510 288"
+                preserveAspectRatio="xMidYMid meet"
+                className="h-full w-full"
+                role="img"
+                aria-label="Bivariate district choropleth"
+                onMouseLeave={() => setMapTip(null)}
+              >
+                {bivarPaths.map((bp: { district: string; d: string; fill: string; tip: string }) => (
+                  <path
+                    key={bp.district}
+                    d={bp.d}
+                    fill={bp.fill}
+                    stroke="#F4F1E9"
+                    strokeWidth={1.0}
+                    className="cursor-pointer transition-opacity hover:opacity-80"
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
+                      if (!rect) return;
+                      setMapTip({ x: e.clientX - rect.left, y: e.clientY - rect.top, text: bp.tip });
+                    }}
+                  />
+                ))}
+              </svg>
               {/* 3x3 Legend Matrix */}
               <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 p-2 text-[9px] text-[#171916] ">
                 <div className="mb-1 text-center font-semibold">{bivarCfg.yLbl} ↑</div>
