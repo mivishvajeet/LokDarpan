@@ -65,6 +65,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [eraId, setEraId] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2024);
   const [selectedParty, setSelectedParty] = useState<string>('BJP');
+  const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
   const [partyDrillYear, setPartyDrillYear] = useState<2009 | 2014 | 2019 | 2024>(2024);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
@@ -479,22 +480,43 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-semibold text-[#171916]">Pedersen Volatility (%)</h2>
-              <p className="text-[11px] text-[#52504A]">Raw vs lineage-harmonized. Hover for values.</p>
+              <p className="text-[11px] text-[#52504A]">Raw vs lineage-harmonized. Click a period to inspect both measures.</p>
             </div>
             <SourceTag label="Derived" kind="derived" />
           </div>
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={volData} margin={{ top: 5, right: 6, left: -16, bottom: 5 }}>
+              <BarChart data={volData} margin={{ top: 5, right: 6, left: -16, bottom: 5 }} onClick={(event) => { const pair = event?.activeLabel; if (typeof pair === 'string') setSelectedVolPair(pair); }} style={{ cursor: 'pointer' }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                 <XAxis dataKey="pair" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <Tooltip content={<InteractiveChartTooltip suffix="%" precision={2} />} />
-                <Bar isAnimationActive={false} dataKey="Raw" fill="#D97706" radius={[2, 2, 0, 0]} />
-                <Bar isAnimationActive={false} dataKey="Lineage" fill="#0F766E" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Raw" name="Raw volatility" fill="#D97706" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Lineage" name="Lineage-harmonized volatility" fill="#0F766E" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
+          {selectedVolPair && (() => {
+            const row = volData.find((item) => item.pair === selectedVolPair);
+            const sourceRow = bundle.pedersen_volatility.find((item) => `${item.from_year}–${String(item.to_year).slice(2)}` === selectedVolPair);
+            if (!row || !sourceRow) return null;
+            return (
+              <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2" aria-live="polite">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Selected election interval</div>
+                    <div className="text-[14px] font-semibold text-[#171916]">{sourceRow.from_year}–{sourceRow.to_year}</div>
+                  </div>
+                  <button type="button" onClick={() => setSelectedVolPair(null)} className="text-[10px] font-semibold text-[#52504A] underline underline-offset-2">Clear</button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Raw volatility</div><strong className="mt-0.5 block tabular text-[17px] text-[#171916]">{row.Raw.toFixed(2)}%</strong></div>
+                  <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Lineage-harmonized</div><strong className="mt-0.5 block tabular text-[17px] text-[#171916]">{row.Lineage.toFixed(2)}%</strong></div>
+                </div>
+                <p className="text-[10px] text-[#68645C]">{sourceRow.boundary_break ? 'This interval crosses a constituency boundary change; the lineage-harmonized series accounts for tracked party lineage.' : 'No boundary-break flag is recorded for this interval.'}</p>
+              </div>
+            );
+          })()}
         </div>
 
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
