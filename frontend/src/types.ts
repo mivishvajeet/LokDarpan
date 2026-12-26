@@ -633,6 +633,55 @@ export interface ByElectionRow {
   source_url: string;
 }
 
+export interface DistrictMatrixRow {
+  district: string;
+  region: string;
+  seats: number;
+  mahayuti_seats: number;
+  mahayuti_seat_share_pct: number;
+  avg_turnout_pct: number;
+  avg_margin_pct: number;
+  avg_enp: number;
+  n_affidavits: number | null;
+  median_assets_cr: number | null;
+  literacy_pct: number | null;
+  urban_pct: number | null;
+  sex_ratio: number | null;
+  sc_pct: number | null;
+  st_pct: number | null;
+  muslim_pct: number | null;
+  buddhist_pct: number | null;
+  farm_worker_pct_workers: number | null;
+  lpg_png_hh_pct: number | null;
+  factories: number;
+  total_tcd: number;
+}
+
+export interface DistrictMatrixBundle {
+  level: string;
+  period: string;
+  disclaimer: string;
+  sources: string;
+  districts: DistrictMatrixRow[];
+}
+
+export interface AssetDistributionBundle {
+  unit: string;
+  period: string;
+  sample_sizes: Record<string, number>;
+  source: string;
+  limitation: string;
+  bins: {
+    bin: string;
+    n_2014: number;
+    pct_2014: number;
+    n_2019: number;
+    pct_2019: number;
+    n_2024: number;
+    pct_2024: number;
+  }[];
+}
+
 export interface StrongholdSeatRow {
   ac_key: string;
   ac_no: number;

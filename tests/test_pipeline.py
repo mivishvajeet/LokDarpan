@@ -225,3 +225,9 @@ def test_v25_extended_analytics_bundles():
     assert sum(x["seats"] for x in sth["flip_distribution"]) == 288
     assert sth["flip_distribution"][0]["seats"] == 47
     assert sth["flip_distribution"][3]["seats"] == 36
+
+    dmtx = json.loads((FE_DATA / "district_matrix.json").read_text())
+    assert len(dmtx["districts"]) == 35
+    adist = json.loads((FE_DATA / "asset_distribution.json").read_text())
+    assert len(adist["bins"]) == 7
+    assert adist["sample_sizes"]["2024"] >= 240

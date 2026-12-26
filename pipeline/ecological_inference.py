@@ -226,3 +226,120 @@ def compute_strongholds_and_flips(conn: sqlite3.Connection) -> dict[str, Any]:
         json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
     )
     return payload
+
+
+def export_cross_dataset_profiles(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Export district-level cross-dataset matrix (35 districts) and multi-year
+    declared winner asset distribution bins (2014, 2019, 2024).
+    """
+    demo_p = PROCESSED_DIR / "district_demographics.json"
+    pca_p = PROCESSED_DIR / "census_2011_pca.json"
+    sugar_p = PROCESSED_DIR / "sugar_economy.json"
+
+    demo = pd.DataFrame(json.loads(demo_p.read_text(encoding="utf-8"))) if demo_p.exists() else pd.DataFrame()
+    pca = pd.DataFrame(json.loads(pca_p.read_text(encoding="utf-8")).get("districts", [])) if pca_p.exists() else pd.DataFrame()
+    sugar = pd.DataFrame(json.loads(sugar_p.read_text(encoding="utf-8")).get("by_district", [])) if sugar_p.exists() else pd.DataFrame()
+
+    res24 = pd.read_sql_query(
+        """SELECT g.district, g.region,
+                  COUNT(*) AS seats,
+                  SUM(CASE WHEN e.winner_party IN ('BJP','SHS','NCP') THEN 1 ELSE 0 END) AS mahayuti_seats,
+                  AVG(e.turnout_pct) AS avg_turnout_pct,
+                  AVG(e.margin_pct) AS avg_margin_pct,
+                  AVG(e.enp) AS avg_enp
+           FROM election_results_ac e
+           JOIN geo_constituencies g ON e.ac_key = g.ac_key
+           WHERE e.election_year = 2024 AND e.election_type = 'General'
+           GROUP BY g.district, g.region""",
+        conn,
+    )
+    aff24 = pd.read_sql_query(
+        """SELECT g.district, h.declared_assets_inr
+           FROM politician_electoral_history h
+           JOIN geo_constituencies g ON h.ac_key = g.ac_key
+           WHERE h.election_year = 2024 AND h.result = 'Won' AND h.declared_assets_inr IS NOT NULL""",
+        conn,
+    )
+    aff_dist = (
+        aff24.groupby("district")["declared_assets_inr"]
+        .agg(n_affidavits="count", median_assets_inr="median")
+        .reset_index()
+    )
+    aff_dist["median_assets_cr"] = (aff_dist["median_assets_inr"] / 1e7).round(2)
+
+    df = res24.merge(aff_dist[["district", "n_affidavits", "median_assets_cr"]], on="district", how="left")
+    if len(demo):
+        df = df.merge(demo[["district", "literacy_pct", "urban_pct", "sex_ratio"]], on="district", how="left")
+    if len(pca):
+        df = df.merge(
+            pca[["district", "sc_pct", "st_pct", "muslim_pct", "buddhist_pct", "farm_worker_pct_workers", "lpg_png_hh_pct"]],
+            on="district",
+            how="left",
+        )
+    if len(sugar):
+        df = df.merge(sugar[["district", "factories", "total_tcd"]], on="district", how="left")
+    else:
+        df["factories"] = 0
+        df["total_tcd"] = 0
+
+    df["factories"] = df["factories"].fillna(0).astype(int)
+    df["total_tcd"] = df["total_tcd"].fillna(0).astype(int)
+    df["mahayuti_seat_share_pct"] = (df["mahayuti_seats"] / df["seats"] * 100.0).round(2)
+    df["avg_turnout_pct"] = df["avg_turnout_pct"].round(2)
+    df["avg_margin_pct"] = df["avg_margin_pct"].round(2)
+    df["avg_enp"] = df["avg_enp"].round(2)
+
+    records = json.loads(df.sort_values("district").to_json(orient="records"))
+    matrix_payload = {
+        "level": "District (n=35 Census 2011 / DataMeet districts; Palghar grouped within Thane)",
+        "period": "2024 Assembly vs Census 2011 PCA & mahasugar.in",
+        "disclaimer": "All relationships are district-level ecological associations — NOT individual voter behaviour or causal effects.",
+        "sources": "ECI/TCPD (2024), Census 2011 PCA, ADR/MyNeta (2024), mahasugar.in",
+        "districts": records,
+    }
+    (PROCESSED_DIR / "district_matrix.json").write_text(
+        json.dumps(matrix_payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
+    )
+
+    # Asset distribution histogram (2014, 2019, 2024 winners)
+    all_aff = pd.read_sql_query(
+        """SELECT election_year, declared_assets_inr
+           FROM politician_electoral_history
+           WHERE result = 'Won' AND election_year IN (2014, 2019, 2024) AND declared_assets_inr IS NOT NULL""",
+        conn,
+    )
+    bins = [
+        ("<₹1 Cr", 0.0, 1.0),
+        ("₹1–5 Cr", 1.0, 5.0),
+        ("₹5–10 Cr", 5.0, 10.0),
+        ("₹10–25 Cr", 10.0, 25.0),
+        ("₹25–50 Cr", 25.0, 50.0),
+        ("₹50–100 Cr", 50.0, 100.0),
+        (">₹100 Cr", 100.0, 1e9),
+    ]
+    dist_rows = []
+    totals: dict[str, int] = {}
+    for yr in (2014, 2019, 2024):
+        sub = all_aff[all_aff["election_year"] == yr]["declared_assets_inr"] / 1e7
+        totals[str(yr)] = int(len(sub))
+    for lbl, lo, hi in bins:
+        row: dict[str, Any] = {"bin": lbl}
+        for yr in (2014, 2019, 2024):
+            sub = all_aff[all_aff["election_year"] == yr]["declared_assets_inr"] / 1e7
+            cnt = int(((sub >= lo) & (sub < hi)).sum())
+            row[f"n_{yr}"] = cnt
+            row[f"pct_{yr}"] = round((cnt / totals[str(yr)]) * 100.0, 1) if totals[str(yr)] else 0.0
+        dist_rows.append(row)
+
+    asset_dist_payload = {
+        "unit": "Share of matched winning candidates (%)",
+        "period": "2014, 2019 & 2024 Assembly Elections",
+        "sample_sizes": totals,
+        "source": "ADR / MyNeta self-declared affidavits (nominal INR, not inflation-adjusted)",
+        "limitation": f"Covers matched winners with non-null assets only (2014: {totals['2014']}, 2019: {totals['2019']}, 2024: {totals['2024']}); excludes losers & unlinked records.",
+        "bins": dist_rows,
+    }
+    (PROCESSED_DIR / "asset_distribution.json").write_text(
+        json.dumps(asset_dist_payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
+    )
+    return {"districts": len(records), "asset_totals": totals}

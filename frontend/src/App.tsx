@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AffidavitsBundle,
   AnalyticsBundle,
+  AssetDistributionBundle,
   AssetGrowthBundle,
   Bombay1957Bundle,
   ByElectionRow,
@@ -14,6 +15,7 @@ import {
   DepositRow,
   DistrictCorrelationsBundle,
   DistrictDemoRow,
+  DistrictMatrixBundle,
   Fadnavis3FullBundle,
   MapLayerId,
   MetaBundle,
@@ -88,6 +90,8 @@ export const App: React.FC = () => {
   const [reservedSeats, setReservedSeats] = useState<ReservedSeatsBundle | null>(null);
   const [mlaCareers, setMlaCareers] = useState<MlaCareersBundle | null>(null);
   const [strongholds, setStrongholds] = useState<StrongholdsBundle | null>(null);
+  const [districtMatrix, setDistrictMatrix] = useState<DistrictMatrixBundle | null>(null);
+  const [assetDist, setAssetDist] = useState<AssetDistributionBundle | null>(null);
   const [byelections, setByelections] = useState<ByElectionRow[]>([]);
   const [bombay1957, setBombay1957] = useState<Bombay1957Bundle | null>(null);
   const [dataGaps, setDataGaps] = useState<DataGapItem[]>([]);
@@ -165,12 +169,14 @@ export const App: React.FC = () => {
       fetch('/data/reserved_seats.json').then((r) => r.json()),
       fetch('/data/mla_careers.json').then((r) => r.json()),
       fetch('/data/strongholds.json').then((r) => r.json()),
+      fetch('/data/district_matrix.json').then((r) => r.json()),
+      fetch('/data/asset_distribution.json').then((r) => r.json()),
       fetch('/data/byelections.json').then((r) => r.json()),
       fetch('/data/bombay_1957.json').then((r) => r.json()),
       fetch('/data/data_gaps.json').then((r) => r.json()),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, byel, bm57, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -199,6 +205,8 @@ export const App: React.FC = () => {
           setReservedSeats(resv);
           setMlaCareers(mc);
           setStrongholds(sth);
+          setDistrictMatrix(dmtx);
+          setAssetDist(adist);
           setByelections(byel);
           setBombay1957(bm57);
           setDataGaps(gaps);
@@ -367,6 +375,9 @@ export const App: React.FC = () => {
           districtCorrelations={districtCorrelations}
           censusPca={censusPca}
           reservedSeats={reservedSeats}
+          districtMatrix={districtMatrix}
+          assetDist={assetDist}
+          distGeoJson={distGeoJson}
           partyMap={partyMap}
         />
       )}

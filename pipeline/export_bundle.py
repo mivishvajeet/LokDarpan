@@ -102,6 +102,8 @@ def export_all(
         "reserved_seats.json",
         "mla_careers.json",
         "strongholds.json",
+        "district_matrix.json",
+        "asset_distribution.json",
     ):
         p_opt = PROCESSED_DIR / opt_file
         if p_opt.exists():

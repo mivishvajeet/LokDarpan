@@ -12,9 +12,10 @@ import {
   YAxis,
 } from 'recharts';
 import { AlertCircle } from 'lucide-react';
-import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, CensusPcaBundle, DistrictCorrelationsBundle, PartyInfo, ReservedSeatsBundle, SugarEconomyBundle } from '../types';
+import { AffidavitsBundle, AssetDistributionBundle, AssetGrowthBundle, CasteBundle, CensusPcaBundle, DistrictCorrelationsBundle, DistrictMatrixBundle, PartyInfo, ReservedSeatsBundle, SugarEconomyBundle } from '../types';
 import { fmtNum, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
+import { CrossDatasetLab } from './CrossDatasetLab';
 
 interface CasteCabinetPowerProps {
   bundle: CasteBundle;
@@ -24,6 +25,9 @@ interface CasteCabinetPowerProps {
   districtCorrelations?: DistrictCorrelationsBundle | null;
   censusPca?: CensusPcaBundle | null;
   reservedSeats?: ReservedSeatsBundle | null;
+  districtMatrix?: DistrictMatrixBundle | null;
+  assetDist?: AssetDistributionBundle | null;
+  distGeoJson?: any;
   partyMap: Map<string, PartyInfo>;
 }
 
@@ -35,6 +39,9 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   districtCorrelations,
   censusPca,
   reservedSeats,
+  districtMatrix = null,
+  assetDist = null,
+  distGeoJson = null,
   partyMap,
 }) => {
   const [growthPair, setGrowthPair] = useState<'2019-2024' | '2014-2019'>('2019-2024');
@@ -691,6 +698,9 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           </section>
         );
       })()}
+
+      {/* Milestone 5: Cross-Dataset Visualisation Lab */}
+      <CrossDatasetLab matrix={districtMatrix} assetDist={assetDist} distGeoJson={distGeoJson} />
     </main>
   );
 };

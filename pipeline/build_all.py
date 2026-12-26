@@ -18,7 +18,7 @@ from pipeline.analytics import (
 )
 from pipeline.db_schema import SCHEMA_SQL_SQLITE
 from pipeline.export_bundle import export_all
-from pipeline.ecological_inference import compute_district_correlations, compute_reserved_seats_series, compute_strongholds_and_flips
+from pipeline.ecological_inference import compute_district_correlations, compute_reserved_seats_series, compute_strongholds_and_flips, export_cross_dataset_profiles
 from pipeline.extract_census_pca import extract_census_pca
 from pipeline.extract_mla_careers import extract_mla_careers
 from pipeline.extract_deep_analytics import (
@@ -80,6 +80,8 @@ def main() -> None:
     dc = compute_district_correlations(conn)
     rs = compute_reserved_seats_series(conn)
     sh = compute_strongholds_and_flips(conn)
+    cdx = export_cross_dataset_profiles(conn)
+    print(f"    -> District matrix: {cdx['districts']} | Asset bins totals: {cdx['asset_totals']}")
     print(f"    -> District ecological correlations: {len(dc['correlations'])} | Reserved: SC={len(rs['series']['SC'])}, ST={len(rs['series']['ST'])} | Strongholds (0-flip): {sh['flip_distribution'][0]['seats']}, 3-flip: {sh['flip_distribution'][3]['seats']}")
     print(f"    -> Gallagher Index computed for {len(gal)} elections (1962={gal[0]['gallagher']}, 1978={next(x['gallagher'] for x in gal if x['year']==1978)}, 2024={gal[-1]['gallagher']})")
 
