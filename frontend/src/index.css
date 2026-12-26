@@ -195,3 +195,9 @@ input[type='range'].sg-slider::-moz-range-thumb {
   box-shadow: 0 1px 4px rgba(20, 20, 20, 0.35);
   cursor: pointer;
 }
+
+@media (min-width: 640px) {
+  .sg-drawer-open .maplibregl-ctrl-bottom-right {
+    right: 468px;
+  }
+}

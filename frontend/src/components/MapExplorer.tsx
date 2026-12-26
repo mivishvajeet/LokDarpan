@@ -89,6 +89,16 @@ const MH_BOUNDS: [[number, number], [number, number]] = [
   [81.1, 22.2],
 ];
 
+function getMapPadding(width: number, hasDrawer: boolean) {
+  if (width < 768) {
+    return { top: 96, bottom: 78, left: 16, right: 16 };
+  }
+  if (width < 1180) {
+    return { top: 82, bottom: 86, left: 262, right: hasDrawer ? 476 : 44 };
+  }
+  return { top: 72, bottom: 86, left: 264, right: hasDrawer ? 488 : 112 };
+}
+
 export const MapExplorer: React.FC<MapExplorerProps> = ({
   selectedYear,
   onYearChange,
@@ -316,23 +326,23 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
     ensureMapLibreWorker();
-    const isMobile = window.innerWidth < 768;
     const map = new maplibregl.Map({
       container: mapElRef.current,
       style: createBaseStyle('light'),
       bounds: MH_BOUNDS,
       fitBoundsOptions: {
-        padding: isMobile ? { top: 120, bottom: 110, left: 16, right: 16 } : { top: 56, bottom: 100, left: 260, right: 64 },
+        padding: getMapPadding(window.innerWidth, Boolean(selectedSeatKey)),
       },
       maxBounds: [
         [69.5, 13.0],
         [84.0, 24.8],
       ],
-      minZoom: 4.5,
+      minZoom: 4.0,
       maxZoom: 12,
       attributionControl: false,
       pitchWithRotate: false,
       dragRotate: false,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
     });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -510,16 +520,21 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
     mapRef.current = map;
 
-    // MapLibre listens for window resizes, but its container can also change
-    // size independently (responsive panels, orientation, browser chrome and
-    // the compare view). Observe the actual map element so the WebGL canvas
-    // always tracks its available layout box.
+    // Only call resize when the container's pixel dimensions actually change,
+    // so spurious observer callbacks never blank the WebGL framebuffer.
     const mapContainer = mapElRef.current;
+    let lastW = mapContainer?.clientWidth ?? 0;
+    let lastH = mapContainer?.clientHeight ?? 0;
     const resizeObserver =
       typeof ResizeObserver !== 'undefined' && mapContainer
         ? new ResizeObserver(() => {
-            if (mapContainer.clientWidth > 0 && mapContainer.clientHeight > 0) {
+            const w = mapContainer.clientWidth;
+            const h = mapContainer.clientHeight;
+            if (w > 0 && h > 0 && (w !== lastW || h !== lastH)) {
+              lastW = w;
+              lastH = h;
               map.resize();
+              map.triggerRepaint();
             }
           })
         : null;
@@ -603,6 +618,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     if (regionGeoJson) {
       (map.getSource('reg-src') as maplibregl.GeoJSONSource | undefined)?.setData(regionGeoJson);
     }
+    map.triggerRepaint();
   }, [
     mapReady,
     activeGeoJson,
@@ -755,7 +771,13 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
       <div
-        className={compareMode ? 'hidden' : 'relative h-[calc(100dvh-56px)] min-h-[480px] w-full max-w-full overflow-hidden transition-colors md:h-[calc(100vh-56px)] md:min-h-[560px]'}
+        className={
+          compareMode
+            ? 'hidden'
+            : `relative h-[calc(100dvh-56px)] min-h-[480px] w-full max-w-full overflow-hidden transition-colors md:h-[calc(100vh-56px)] md:min-h-[560px] ${
+                selectedSeatKey ? 'sg-drawer-open' : ''
+              }`
+        }
         style={{ backgroundColor: theme.bg }}
       >
       {/* MapLibre WebGL Canvas */}
@@ -815,7 +837,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       )}
 
       {/* Top-Left: Compact Layers, Story Views, Tools & Legend (collapsible on mobile!) */}
-      <div className="absolute left-3 top-[68px] md:top-3 z-[700] flex max-h-[calc(100vh-210px)] md:max-h-[calc(100vh-158px)] w-[232px] md:w-[248px] flex-col gap-2 overflow-y-auto pr-0.5">
+      <div className="absolute left-3 top-[68px] md:top-3 z-[700] flex max-h-[calc(100vh-146px)] w-[212px] lg:w-[234px] flex-col gap-1.5 overflow-y-auto pr-0.5">
         {!layersOpen ? (
           <button
             onClick={() => setLayersOpen(true)}
@@ -825,63 +847,65 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           </button>
         ) : (
         <>
-        <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/96 p-2 shadow-sm backdrop-blur-md">
-          <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#D6D3CB] px-1 pb-2">
-            <div>
-              <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8B3A2B]">
-                <Layers className="h-3 w-3" /> Map controls
+        <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/96 p-1.5 shadow-sm backdrop-blur-md">
+          <div className="mb-1.5 border-b border-[#D6D3CB] px-1 pb-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B3A2B] whitespace-nowrap">
+                <Layers className="h-3 w-3 shrink-0" /> Map controls
               </div>
-              <div className="mt-0.5 text-[10px] text-[#52504A]">Choose a research lens</div>
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button
+                  onClick={() => setCompareMode(true)}
+                  title="Open synchronized split-screen election comparison"
+                  aria-label="Compare two elections side by side"
+                  className="inline-flex items-center gap-1 rounded border border-[#171916] bg-[#171916] px-1.5 py-0.5 text-[8.5px] font-semibold text-[#F4F1E9] hover:opacity-90"
+                >
+                  <Columns2 className="h-2.5 w-2.5" /> Compare
+                </button>
+                <button
+                  onClick={() => setMapTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                  title="Toggle light / dark cartographic theme"
+                  aria-label="Toggle map theme"
+                  className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
+                >
+                  {mapTheme === 'light' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
+                </button>
+                <button
+                  onClick={() =>
+                    mapRef.current?.fitBounds(MH_BOUNDS, {
+                      padding: getMapPadding(window.innerWidth, Boolean(selectedSeatKey)),
+                      duration: 450,
+                    })
+                  }
+                  title="Reset map extent"
+                  aria-label="Reset map extent"
+                  className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                </button>
+              </div>
             </div>
-            <button
-              onClick={() => setLayersOpen(false)}
-              className="rounded px-1.5 py-1 text-[10px] font-medium text-[#52504A] hover:bg-[#EFECE4] md:hidden"
-              title="Collapse layers panel"
-              aria-label="Collapse map controls"
-            >
-              Hide
-            </button>
-            <div className="flex items-center gap-0.5">
+            <div className="mt-0.5 flex items-center justify-between">
+              <span className="text-[9.5px] text-[#52504A]">Choose a research lens</span>
               <button
-                onClick={() => setCompareMode(true)}
-                title="Open synchronized split-screen election comparison"
-                aria-label="Compare two elections side by side"
-                className="inline-flex items-center gap-1 rounded border border-[#171916] bg-[#171916] px-1.5 py-0.5 text-[9px] font-semibold text-[#F4F1E9] hover:opacity-90"
+                onClick={() => setLayersOpen(false)}
+                className="rounded px-1.5 py-0.5 text-[9.5px] font-medium text-[#52504A] hover:bg-[#EFECE4] md:hidden"
+                title="Collapse layers panel"
+                aria-label="Collapse map controls"
               >
-                <Columns2 className="h-2.5 w-2.5" /> Compare
-              </button>
-              <button
-                onClick={() => setMapTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-                title="Toggle light / dark cartographic theme"
-                aria-label="Toggle map theme"
-                className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
-              >
-                {mapTheme === 'light' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
-              </button>
-              <button
-                onClick={() =>
-                  mapRef.current?.fitBounds(MH_BOUNDS, {
-                    padding: window.innerWidth < 768 ? 20 : { top: 56, bottom: 100, left: 260, right: 64 },
-                    duration: 450,
-                  })
-                }
-                title="Reset map extent"
-                aria-label="Reset map extent"
-                className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
-              >
-                <RotateCcw className="h-3 w-3" />
+                Hide
               </button>
             </div>
           </div>
           <div className="flex flex-col gap-0.5">
             {(
               [
-                ['party', 'Party & Vote Share', 'Winning party and vote-share strength'],
-                ['swing', 'Swing & Close Seats', 'Shifts, margins and competitive seats'],
-                ['strongholds', 'Strongholds (2009–24)', 'Fortresses and seat flips across 2009–2024'],
-                ['cabinet', 'CM, Ministers & Hubs', 'Ministerial home-seat concentration'],
-                ['kingmakers', 'Regional Kingmakers', 'Coalition strength by macro-region'],
-                ['context', 'Census & Sugar Belt', 'District-level social and economic context'],
+                ['party', 'Party & Vote Share', 'Winner & vote-share strength'],
+                ['swing', 'Swing & Close Seats', 'Shifts, margins & close seats'],
+                ['strongholds', 'Strongholds (2009–24)', 'Fortresses & flips (2009–2024)'],
+                ['cabinet', 'CM, Ministers & Hubs', 'Ministerial home-seat hubs'],
+                ['kingmakers', 'Regional Kingmakers', 'Coalition seats by region'],
+                ['context', 'Census & Sugar Belt', 'District social & sugar data'],
               ] as [MapLayerId, string, string][]
             ).map(([id, label, description]) => (
               <button
@@ -889,14 +913,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                 onClick={() => onLayerChange(id)}
                 aria-pressed={layer === id}
                 title={description}
-                className={`rounded-md border-l-[3px] px-2.5 py-1.5 text-left transition-colors ${
+                className={`rounded-md border-l-[3px] px-2 py-1 text-left transition-colors ${
                   layer === id
                     ? 'border-[#A84632] bg-[#EAE5DA] text-[#171916]'
                     : 'border-transparent text-[#171916] hover:bg-[#EFECE4]'
                 }`}
               >
                 <span className="block text-[11px] font-semibold leading-tight">{label}</span>
-                <span className={`mt-0.5 block text-[9px] leading-tight ${
+                <span className={`mt-0.5 block text-[9px] leading-tight truncate ${
                   layer === id ? 'text-[#52504A]' : 'text-[#77736B]'
                 }`}>{description}</span>
               </button>
@@ -1130,7 +1154,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         )}
       </div>
 
-      {/* Top-Right: Compact 3-Item Scoreboard (shifts left when SeatDrawer is open!) */}
+      {/* Subtle bottom-left status caption on desktop only when drawer closed? No, keep clean! */}
+      {/* Ensure right padding of map keeps Sindhudurg clear on 1024-1280px */}
       <div
         className={`absolute left-3 right-3 md:left-auto top-2.5 md:top-3 z-[700] flex flex-col md:items-end gap-1.5 ${
           selectedSeatKey ? 'md:right-[472px] max-w-[calc(100vw-24px)] md:max-w-[calc(100vw-720px)]' : 'md:right-3 max-w-[calc(100vw-24px)]'
@@ -1174,8 +1199,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           kind="official"
         />
         </div>
-        {hemicycleCounts.length > 0 && (
-          <div className={`${selectedSeatKey ? 'hidden xl:block' : 'hidden lg:block'} w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5  backdrop-blur-sm`}>
+        {hemicycleCounts.length > 0 && !selectedSeatKey && (
+          <div className="hidden lg:block w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5 backdrop-blur-sm">
             <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A] text-center mb-0.5">
               {effectiveYear} Vidhan Sabha Composition
             </div>
