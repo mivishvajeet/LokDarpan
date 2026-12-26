@@ -64,6 +64,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [activeParties, setActiveParties] = useState<string[]>(DEFAULT_ON);
   const [eraId, setEraId] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2024);
+  const [selectedParty, setSelectedParty] = useState<string>('BJP');
+  const [partyDrillYear, setPartyDrillYear] = useState<2009 | 2014 | 2019 | 2024>(2024);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
   const [stMode, setStMode] = useState<'fortress' | 'flip3' | 'uniq4'>('fortress');
@@ -135,6 +137,31 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
       return row;
     });
   }, [bundle.regional_seats_2009_plus, selectedYear]);
+
+  const partyDrillSummary = useMemo(
+    () => bundle.series.find((row) => row.year === partyDrillYear && row.party === selectedParty) || null,
+    [bundle.series, partyDrillYear, selectedParty]
+  );
+
+  const partyDrillSeats = useMemo(() => {
+    if (!strongholds) return [];
+    const currentKey = `p${partyDrillYear}` as 'p2009' | 'p2014' | 'p2019' | 'p2024';
+    const previousYear = partyDrillYear === 2009 ? null : partyDrillYear === 2014 ? 2009 : partyDrillYear === 2019 ? 2014 : 2019;
+    const previousKey = previousYear ? (`p${previousYear}` as 'p2009' | 'p2014' | 'p2019') : null;
+    return strongholds.seats
+      .filter((seat) => seat[currentKey] === selectedParty)
+      .map((seat) => ({
+        ...seat,
+        previousParty: previousKey ? seat[previousKey] : null,
+        gained: previousKey ? seat[previousKey] !== selectedParty : false,
+      }))
+      .sort((a, b) => Number(b.gained) - Number(a.gained) || a.ac_no - b.ac_no);
+  }, [strongholds, partyDrillYear, selectedParty]);
+
+  const partyDrillGains = useMemo(
+    () => partyDrillSeats.filter((seat) => seat.gained),
+    [partyDrillSeats]
+  );
 
   const metricLabel: Record<ChartMetric, string> = {
     vote_share_pct: 'Vote Share (%)',
@@ -273,6 +300,83 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <p className="text-[11px] text-[#78716C]">
           Showing <strong>{metricLabel[metric]}</strong> · Tip: Click any year on the chart (or strip below) to update the Hemicycle & stats panel.
         </p>
+      </section>
+
+      {/* Party-to-constituency drill-down */}
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#78716C]">From statewide trend to constituency record</div>
+            <h2 className="font-editorial text-[22px] font-semibold text-[#171916]">Where did the party win — and where did it break through?</h2>
+            <p className="mt-1 text-[12px] text-[#52504A]">Choose a party and election. The seat list compares winners with the previous post-delimitation Assembly and opens the constituency on the map.</p>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {([2009, 2014, 2019, 2024] as const).map((year) => (
+              <button
+                key={year}
+                onClick={() => setPartyDrillYear(year)}
+                className={`rounded border px-2.5 py-1 text-[11px] font-semibold ${partyDrillYear === year ? 'border-[#171916] bg-[#171916] text-white' : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A]'}`}
+              >
+                {year}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {ALL_TRACKED.map((party) => (
+            <button
+              key={party}
+              onClick={() => setSelectedParty(party)}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${selectedParty === party ? 'border-transparent text-white' : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A]'}`}
+              style={selectedParty === party ? { backgroundColor: partyColor(party, partyMap) } : undefined}
+            >
+              {party}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <MiniKpi label={`${selectedParty} seats won · ${partyDrillYear}`} value={String(partyDrillSummary?.won ?? partyDrillSeats.length)} hint="Statewide party series" />
+          <MiniKpi label="Constituencies in seat archive" value={partyDrillSeats.length.toLocaleString('en-IN')} hint="Post-delimitation seat panel" />
+          <MiniKpi label={partyDrillYear === 2009 ? 'Baseline election' : 'Seats gained vs previous'} value={partyDrillYear === 2009 ? '—' : partyDrillGains.length.toLocaleString('en-IN')} hint={partyDrillYear === 2009 ? 'No prior comparable panel' : 'Different party won previously'} />
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[11px]">
+            <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+              <tr>
+                <th className="py-2 pr-2">Constituency</th>
+                <th className="py-2 px-2">District</th>
+                <th className="py-2 px-2">Previous winner</th>
+                <th className="py-2 px-2">Current winner</th>
+                <th className="py-2 pl-2 text-right">Map</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F1EFEA]">
+              {partyDrillSeats.length === 0 ? (
+                <tr><td colSpan={5} className="py-6 text-center text-[#78716C]">No matching constituency records for this party and year in the comparable seat archive.</td></tr>
+              ) : (
+                partyDrillSeats.slice(0, 12).map((seat) => (
+                  <tr key={seat.ac_key} className="hover:bg-[#FAF9F6]">
+                    <td className="py-2 pr-2 font-semibold text-[#171916]">{seat.ac_name}</td>
+                    <td className="py-2 px-2 text-[#52504A]">{seat.district || '—'}</td>
+                    <td className="py-2 px-2 text-[#52504A]">{seat.previousParty || 'Baseline'}</td>
+                    <td className="py-2 px-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(selectedParty, partyMap) }} />
+                        <strong>{selectedParty}</strong>
+                        {seat.gained && <span className="rounded bg-[#F3E8D5] px-1.5 py-0.5 text-[9px] font-semibold text-[#7C4A16]">GAIN</span>}
+                      </span>
+                    </td>
+                    <td className="py-2 pl-2 text-right">
+                      <button onClick={() => onJumpToSeat?.(partyDrillYear, seat.ac_key)} className="font-semibold text-teal-800 hover:underline">Open map ↗</button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+          {partyDrillSeats.length > 12 && <p className="pt-2 text-[10px] text-[#78716C]">Showing 12 of {partyDrillSeats.length} seats. Use the map to inspect the full constituency set.</p>}
+        </div>
+        {partyDrillYear > 2009 && <p className="border-t border-[#EFECE4] pt-2 text-[10px] text-[#78716C]">“Gain” means the previous Assembly seat winner belonged to a different party. It is a seat-winner comparison, not a measure of vote swing or a causal explanation. The archive covers comparable 2009–2024 constituencies.</p>}
       </section>
 
       {/* Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
