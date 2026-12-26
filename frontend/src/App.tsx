@@ -75,7 +75,7 @@ function parseInitialParams() {
   };
 }
 
-async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
+async function fetchJson<T = any>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal });
   if (!response.ok) {
     throw new Error(`Unable to load ${path} (HTTP ${response.status})`);
