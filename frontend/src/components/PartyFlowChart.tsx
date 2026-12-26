@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PartyInfo, PartyLineageEdge } from '../types';
 import { partyColor } from '../lib/constants';
 
@@ -12,6 +12,7 @@ interface PartyFlowChartProps {
  * Editorial SVG lineage river diagram showing Maharashtra's key party splits and mergers (1960–2024).
  */
 export const PartyFlowChart: React.FC<PartyFlowChartProps> = ({ partyMap, onSelectParty }) => {
+  const [activeLane, setActiveLane] = useState<{ label: string; code: string; start: number; end: number } | null>(null);
   const x = (yr: number) => 60 + ((yr - 1960) / (2026 - 1960)) * 780;
 
   const lanes: { label: string; color: string; y: number; start: number; end: number; code: string }[] = [
@@ -75,16 +76,35 @@ export const PartyFlowChart: React.FC<PartyFlowChartProps> = ({ partyMap, onSele
 
         {/* Main horizontal party lanes */}
         {lanes.map((l) => (
-          <g key={l.label} style={{ cursor: 'pointer' }} onClick={() => onSelectParty(l.code)}>
+          <g
+            key={l.label}
+            role="button"
+            tabIndex={0}
+            aria-label={`Select ${l.label}, active ${l.start} to ${l.end}`}
+            aria-pressed={activeLane?.code === l.code}
+            style={{ cursor: 'pointer', outline: 'none' }}
+            onMouseEnter={() => setActiveLane(l)}
+            onFocus={() => setActiveLane(l)}
+            onMouseLeave={() => setActiveLane((current) => current?.code === l.code ? null : current)}
+            onBlur={() => setActiveLane((current) => current?.code === l.code ? null : current)}
+            onClick={() => { setActiveLane(l); onSelectParty(l.code); }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setActiveLane(l);
+                onSelectParty(l.code);
+              }
+            }}
+          >
             <line
               x1={x(l.start)}
               y1={l.y}
               x2={x(l.end)}
               y2={l.y}
               stroke={l.color}
-              strokeWidth="8"
               strokeLinecap="round"
-              opacity="0.92"
+              opacity={activeLane?.code === l.code ? 1 : 0.78}
+              strokeWidth={activeLane?.code === l.code ? 11 : 8}
             />
             <text
               x={l.end >= 2025 ? x(l.start) + 6 : x(l.start) + 4}
@@ -102,6 +122,16 @@ export const PartyFlowChart: React.FC<PartyFlowChartProps> = ({ partyMap, onSele
           Click any party stream to filter its seats on the Map Explorer · Splits/mergers sourced from ECI Orders & Maharashtra Legislature.
         </text>
       </svg>
+      {activeLane && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D6D3CB] bg-[#F7F5F0] px-3 py-2 text-[11px]" aria-live="polite">
+          <div>
+            <span className="font-semibold text-[#171916]">{activeLane.label}</span>
+            <span className="ml-2 font-mono text-[#52504A]">{activeLane.start}–{activeLane.end}</span>
+            <span className="ml-2 text-[#77736B]">{activeLane.end >= 2025 ? 'Shown as continuing through the current timeline' : 'Historical period shown in this lineage'}</span>
+          </div>
+          <span className="font-mono text-[10px] text-[#A94332]">Select to filter seats · {activeLane.code}</span>
+        </div>
+      )}
     </div>
   );
 };
