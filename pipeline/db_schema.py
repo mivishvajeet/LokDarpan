@@ -133,6 +133,8 @@ CREATE TABLE IF NOT EXISTS election_results_ac (
     election_month INTEGER,
     election_type TEXT NOT NULL,
     ac_key TEXT NOT NULL REFERENCES geo_constituencies(ac_key),
+    contest_status TEXT,
+    contest_status_source_url TEXT,
     winner_name TEXT,
     person_id TEXT,
     winner_party TEXT NOT NULL REFERENCES parties(party_code),
