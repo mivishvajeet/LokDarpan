@@ -66,6 +66,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [selectedYear, setSelectedYear] = useState<number>(2024);
   const [selectedParty, setSelectedParty] = useState<string>('BJP');
   const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
+  const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
   const [partyDrillYear, setPartyDrillYear] = useState<2009 | 2014 | 2019 | 2024>(2024);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
@@ -684,6 +685,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                     I: m.global_morans_i,
                   }))}
                   margin={{ top: 5, right: 12, left: -12, bottom: 5 }}
+                  onClick={(event) => { const pair = event?.activeLabel; if (typeof pair === 'string') setSelectedMoranPair(pair); }}
+                  style={{ cursor: 'pointer' }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                   <XAxis dataKey="pair" tick={{ fontSize: 10, fill: '#52504A' }} />
@@ -694,6 +697,24 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            {selectedMoranPair && (() => {
+              const row = analytics.spatial.morans_i.find((item) => `${item.from_year}–${String(item.to_year).slice(2)}` === selectedMoranPair);
+              if (!row) return null;
+              return (
+                <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2" aria-live="polite">
+                  <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Selected transition</div><div className="text-[14px] font-semibold text-[#171916]">{row.from_year} → {row.to_year} · {row.variable}</div></div><button type="button" onClick={() => setSelectedMoranPair(null)} className="text-[10px] font-semibold text-[#52504A] underline underline-offset-2">Clear</button></div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-3">
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Observed Moran’s I</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.global_morans_i.toFixed(3)}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Expected I</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.expected_i.toFixed(3)}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Z-score</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.z_score.toFixed(2)}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Permutation p-value</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.p_perm.toFixed(4)}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">FDR 5% significant</div><strong className="mt-0.5 block text-[16px] text-[#171916]">{row.significant_fdr_05 ? 'Yes' : 'No'}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Polygons / islands</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.n_polygons} / {row.n_islands}</strong></div>
+                  </div>
+                  <p className="text-[10px] text-[#68645C]">{row.permutations.toLocaleString('en-IN')} permutations · {row.island_rule} · {row.multiple_testing}</p>
+                </div>
+              );
+            })()}
           </div>
 
           <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
