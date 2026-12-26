@@ -356,6 +356,13 @@ export const App: React.FC = () => {
           fadnavis3Full={fadnavis3Full}
           cabinetsTimeline={cabinetsTimeline}
           strongholds={strongholds}
+          byelections={byelections}
+          onByElectionSelect={(row, contextYear) => {
+            setSelectedYear(contextYear);
+            setLayer('party');
+            setFilterParty(null);
+            setSelectedSeatKey(row.ac_key);
+          }}
           yearData={yearData}
           loading={yearLoading}
           error={yearError}
