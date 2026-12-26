@@ -25,11 +25,11 @@ test('supports the current election year sentinel', () => {
 });
 
 test('quotes commas, line breaks, and embedded quotes in CSV cells', () => {
-  assert.equal(csvCell('Ward 1, "North"\\nBlock'), '"Ward 1, ""North""\\nBlock"');
+  assert.equal(csvCell('Ward 1, "North"\nBlock'), '"Ward 1, ""North""\nBlock"');
 });
 
 test('neutralizes spreadsheet formula prefixes in untrusted strings', () => {
-  for (const value of ['=1+1', ' +SUM(A1:A2)', '\\t@cmd', '-2+3']) {
+  for (const value of ['=1+1', ' +SUM(A1:A2)', '\t@cmd', '-2+3']) {
     assert.equal(csvCell(value).startsWith('"\''), true);
   }
   assert.equal(csvCell(-42), '"-42"');
@@ -38,6 +38,6 @@ test('neutralizes spreadsheet formula prefixes in untrusted strings', () => {
 test('serializes headers and rows with CRLF and stable empty values', () => {
   assert.equal(
     serializeCsv(['name', 'note', 'value'], [['Asha', 'safe', null], ['Ravi', 'x,y', 4]]),
-    '"name","note","value"\\r\\n"Asha","safe",""\\r\\n"Ravi","x,y","4"'
+    '"name","note","value"\r\n"Asha","safe",""\r\n"Ravi","x,y","4"'
   );
 });
