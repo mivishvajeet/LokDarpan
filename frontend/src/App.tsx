@@ -107,9 +107,13 @@ export const App: React.FC = () => {
   const [yearLoading, setYearLoading] = useState(false);
   const [yearError, setYearError] = useState<string | null>(null);
   const yearCacheRef = useRef<Map<number, YearBundle>>(new Map());
+  const loadedYearRef = useRef<number | null>(null);
   const [yearData, setYearData] = useState<YearBundle | null>(null);
 
-  // Shareable URL sync
+  // Keep one canonical shareable URL for app navigation state.
+  const lastUrlStateRef = useRef<{ tab: TabId; year: number | 'current'; layer: MapLayerId; seat: string | null } | null>(null);
+  const replaceNextHistoryRef = useRef(false);
+
   useEffect(() => {
     const cur = new URLSearchParams(window.location.search);
     const p = new URLSearchParams();
@@ -120,8 +124,37 @@ export const App: React.FC = () => {
     if (cur.get('theme')) p.set('theme', cur.get('theme')!);
     if (cur.get('compare')) p.set('compare', cur.get('compare')!);
     const nextUrl = `${window.location.pathname}?${p.toString()}`;
-    window.history.replaceState(null, '', nextUrl);
+
+    const previous = lastUrlStateRef.current;
+    const shouldPush =
+      previous !== null &&
+      !replaceNextHistoryRef.current &&
+      (previous.tab !== activeTab || previous.seat !== selectedSeatKey);
+    if (shouldPush) window.history.pushState({ sattagraph: true }, '', nextUrl);
+    else window.history.replaceState({ sattagraph: true }, '', nextUrl);
+
+    lastUrlStateRef.current = { tab: activeTab, year: selectedYear, layer, seat: selectedSeatKey };
+    replaceNextHistoryRef.current = false;
   }, [activeTab, selectedYear, layer, selectedSeatKey]);
+
+  // Restore app state when a shared URL is revisited with browser Back/Forward.
+  useEffect(() => {
+    const onPopState = () => {
+      const restored = parseInitialParams(window.location.search, VALID_TABS, ELECTION_YEARS, VALID_LAYERS);
+      lastUrlStateRef.current = {
+        tab: restored.tab,
+        year: restored.year,
+        layer: restored.layer,
+        seat: restored.seat,
+      };
+      setActiveTab(restored.tab);
+      setSelectedYear(restored.year);
+      setLayer(restored.layer);
+      setSelectedSeatKey(restored.seat);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Keyboard navigation: 1-4 switch tabs, Left/Right step year on Map Explorer, / focuses search
   useEffect(() => {
@@ -241,6 +274,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const cached = yearCacheRef.current.get(effectiveYear);
     if (cached) {
+      loadedYearRef.current = effectiveYear;
       setYearData(cached);
       setYearError(null);
       setYearLoading(false);
@@ -248,6 +282,7 @@ export const App: React.FC = () => {
     }
 
     const controller = new AbortController();
+    loadedYearRef.current = null;
     setYearLoading(true);
     setYearError(null);
     setYearData(null);
@@ -260,6 +295,7 @@ export const App: React.FC = () => {
       .then((data: YearBundle) => {
         if (controller.signal.aborted) return;
         yearCacheRef.current.set(effectiveYear, data);
+        loadedYearRef.current = effectiveYear;
         setYearData(data);
         setYearLoading(false);
       })
@@ -282,6 +318,19 @@ export const App: React.FC = () => {
     if (!selectedSeatKey || !yearData) return null;
     return yearData.seats.find((s) => s.ac_key === selectedSeatKey) || null;
   }, [selectedSeatKey, yearData]);
+
+  // A constituency key is only valid within its own delimitation/election data.
+  // Clear it after the newly selected year's bundle has loaded if it is absent.
+  useEffect(() => {
+    if (!selectedSeatKey || !yearData || loadedYearRef.current !== effectiveYear || yearLoading) return;
+    const existsInSelectedYear = yearData.seats.some((seat) => seat.ac_key === selectedSeatKey);
+    if (!existsInSelectedYear) {
+      // This is reconciliation, not a new navigation step: replace the stale
+      // deep link rather than adding an invalid seat back into browser history.
+      replaceNextHistoryRef.current = true;
+      setSelectedSeatKey(null);
+    }
+  }, [selectedSeatKey, yearData, yearLoading, effectiveYear]);
 
   const handleSelectSearch = useCallback(
     (item: SearchItem) => {

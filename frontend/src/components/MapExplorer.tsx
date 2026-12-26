@@ -163,25 +163,49 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     return Array.from(c.entries()).map(([party, seats]) => ({ party, seats }));
   }, [yearData]);
 
-  const [compareYears] = useState<[number, number] | null>(() => {
+  const [compareYears, setCompareYears] = useState<[number, number] | null>(() => {
     if (typeof window === 'undefined') return null;
     const raw = new URLSearchParams(window.location.search).get('compare');
     if (!raw) return null;
     const parts = raw.split(',').map((x) => Number(x.trim()));
-    if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+    if (parts.length === 2 && parts.every((value) => Number.isInteger(value))) {
       return [parts[0], parts[1]];
     }
     return null;
   });
 
-  // Sync theme/compare back into URL for shareable links
+  // Restore map-only URL state alongside the app-level navigation state.
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      setMapTheme(params.get('theme') === 'dark' ? 'dark' : 'light');
+      const rawCompare = params.get('compare');
+      if (!rawCompare) {
+        setCompareMode(false);
+        setCompareYears(null);
+        return;
+      }
+      const parts = rawCompare.split(',').map((value) => Number(value.trim()));
+      if (parts.length === 2 && parts.every((value) => Number.isInteger(value))) {
+        setCompareYears([parts[0], parts[1]]);
+        setCompareMode(true);
+      } else {
+        setCompareMode(false);
+        setCompareYears(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Sync theme/compare back into URL for shareable links.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (mapTheme === 'dark') p.set('theme', 'dark');
     else p.delete('theme');
     if (compareMode) p.set('compare', compareYears ? `${compareYears[0]},${compareYears[1]}` : `${effectiveYear === 2024 ? 2019 : 2009},${effectiveYear}`);
     else p.delete('compare');
-    window.history.replaceState(null, '', `${window.location.pathname}?${p.toString()}`);
+    window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
   }, [mapTheme, compareMode, compareYears, effectiveYear]);
 
   // Auto-play slider (respects prefers-reduced-motion + configurable speed)
@@ -602,26 +626,39 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     theme,
   ]);
 
-  // 4. GPU feature-state for selected constituency
+  // 4. GPU feature-state for selected constituency. Re-apply after GeoJSON
+  // source updates so selection survives year changes and asynchronous tile work.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    if (prevSelectedIdRef.current) {
-      try {
-        map.setFeatureState({ source: 'ac-src', id: prevSelectedIdRef.current }, { selected: false });
-      } catch {
-        // ignore if source swapped era
+
+    const activeSelectedKey = selectedSeatKey && seatsByKey.has(selectedSeatKey) ? selectedSeatKey : null;
+    const previousSelectedKey = prevSelectedIdRef.current;
+    const applySelection = () => {
+      if (!map.isSourceLoaded('ac-src')) return;
+      if (previousSelectedKey) {
+        try {
+          map.setFeatureState({ source: 'ac-src', id: previousSelectedKey }, { selected: false });
+        } catch {
+          // The previous feature may not exist in the newly loaded historical geometry.
+        }
       }
-    }
-    if (selectedSeatKey) {
-      try {
-        map.setFeatureState({ source: 'ac-src', id: selectedSeatKey }, { selected: true });
-      } catch {
-        // ignore if seat not in current era
+      if (activeSelectedKey) {
+        try {
+          map.setFeatureState({ source: 'ac-src', id: activeSelectedKey }, { selected: true });
+        } catch {
+          // Ignore features absent from the active geometry.
+        }
       }
-    }
-    prevSelectedIdRef.current = selectedSeatKey;
-  }, [mapReady, selectedSeatKey, effectiveYear]);
+      prevSelectedIdRef.current = activeSelectedKey;
+    };
+
+    if (map.isSourceLoaded('ac-src')) applySelection();
+    else map.once('idle', applySelection);
+    return () => {
+      map.off('idle', applySelection);
+    };
+  }, [mapReady, selectedSeatKey, effectiveYear, seatsByKey]);
 
   // 5. Crisp HTML overlay markers (city labels, CM ★ / minister pins, region callouts)
   useEffect(() => {
