@@ -325,8 +325,6 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
                     key={bp.district}
                     d={bp.d}
                     fill={bp.fill}
-                    stroke="#F4F1E9"
-                    strokeWidth={1.0}
                     className="cursor-pointer transition-opacity hover:opacity-80"
                     stroke={selectedDistrict === bp.district ? "#171916" : "#F4F1E9"}
                     strokeWidth={selectedDistrict === bp.district ? 2.5 : 1}
