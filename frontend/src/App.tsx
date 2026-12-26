@@ -107,6 +107,7 @@ export const App: React.FC = () => {
   const [yearLoading, setYearLoading] = useState(false);
   const [yearError, setYearError] = useState<string | null>(null);
   const yearCacheRef = useRef<Map<number, YearBundle>>(new Map());
+  const loadedYearRef = useRef<number | null>(null);
   const [yearData, setYearData] = useState<YearBundle | null>(null);
 
   // Keep one canonical shareable URL for app navigation state.
@@ -268,6 +269,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const cached = yearCacheRef.current.get(effectiveYear);
     if (cached) {
+      loadedYearRef.current = effectiveYear;
       setYearData(cached);
       setYearError(null);
       setYearLoading(false);
@@ -275,6 +277,7 @@ export const App: React.FC = () => {
     }
 
     const controller = new AbortController();
+    loadedYearRef.current = null;
     setYearLoading(true);
     setYearError(null);
     setYearData(null);
@@ -287,6 +290,7 @@ export const App: React.FC = () => {
       .then((data: YearBundle) => {
         if (controller.signal.aborted) return;
         yearCacheRef.current.set(effectiveYear, data);
+        loadedYearRef.current = effectiveYear;
         setYearData(data);
         setYearLoading(false);
       })
@@ -313,10 +317,10 @@ export const App: React.FC = () => {
   // A constituency key is only valid within its own delimitation/election data.
   // Clear it after the newly selected year's bundle has loaded if it is absent.
   useEffect(() => {
-    if (!selectedSeatKey || !yearData || yearLoading) return;
+    if (!selectedSeatKey || !yearData || loadedYearRef.current !== effectiveYear || yearLoading) return;
     const existsInSelectedYear = yearData.seats.some((seat) => seat.ac_key === selectedSeatKey);
     if (!existsInSelectedYear) setSelectedSeatKey(null);
-  }, [selectedSeatKey, yearData, yearLoading]);
+  }, [selectedSeatKey, yearData, yearLoading, effectiveYear]);
 
   const handleSelectSearch = useCallback(
     (item: SearchItem) => {
