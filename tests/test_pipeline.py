@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from pipeline.ingest_elections import _safe_int
+from pipeline.ingest_elections import UNOPPOSED_CONTESTS, _safe_int
 
 DB_PATH = Path("data/exports/sattagraph.sqlite")
 FE_DATA = Path("frontend/public/data")
@@ -345,21 +345,27 @@ def test_candidate_rows_reconcile_with_election_result_counts(conn):
 
 def test_result_winners_reconcile_with_candidate_rows(conn):
     """The summarized winner must exist in the candidate-level contest with matching votes and party."""
+    result_columns = {row[1] for row in conn.execute("PRAGMA table_info(election_results_ac)")}
+    vote_match = (
+        "AND (r.contest_status = 'Unopposed' OR c.votes = r.winner_votes)"
+        if "contest_status" in result_columns
+        else "AND c.votes = r.winner_votes"
+    )
     missing_winners = conn.execute(
-        """SELECT r.election_year, r.election_month, r.election_type, r.ac_key,
-                  r.winner_name, r.winner_party, r.winner_votes
-           FROM election_results_ac AS r
-           WHERE NOT EXISTS (
-               SELECT 1
-               FROM candidates AS c
-               WHERE c.election_year = r.election_year
-                 AND c.election_month IS r.election_month
-                 AND c.election_type = r.election_type
-                 AND c.ac_key = r.ac_key
-                 AND UPPER(TRIM(c.candidate_name)) = UPPER(TRIM(r.winner_name))
-                 AND c.party_code = r.winner_party
-                 AND c.votes = r.winner_votes
-           )"""
+        f"""SELECT r.election_year, r.election_month, r.election_type, r.ac_key,
+                   r.winner_name, r.winner_party, r.winner_votes
+            FROM election_results_ac AS r
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM candidates AS c
+                WHERE c.election_year = r.election_year
+                  AND c.election_month IS r.election_month
+                  AND c.election_type = r.election_type
+                  AND c.ac_key = r.ac_key
+                  AND UPPER(TRIM(c.candidate_name)) = UPPER(TRIM(r.winner_name))
+                  AND c.party_code = r.winner_party
+                  {vote_match}
+            )"""
     ).fetchall()
     assert not missing_winners, f"Result winners not found in candidate rows: {missing_winners[:10]}"
 
@@ -382,3 +388,11 @@ def test_safe_int_distinguishes_missing_votes_from_zero():
     assert _safe_int(float("nan")) is None
     assert _safe_int(0) == 0
     assert _safe_int("0") == 0
+
+
+def test_unopposed_contests_are_explicitly_source_backed():
+    """Only individually verified contests are classified as unopposed."""
+    assert UNOPPOSED_CONTESTS[(1967, "1967-1972_249", "General")].startswith("https://")
+    assert UNOPPOSED_CONTESTS[(1980, "1978-2004_153", "General")].startswith("https://")
+    assert UNOPPOSED_CONTESTS[(2018, "2009+_285", "By-election")].startswith("https://")
+    assert len(UNOPPOSED_CONTESTS) == 3

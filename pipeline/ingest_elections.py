@@ -72,6 +72,13 @@ def _safe_int(v: Any) -> int | None:
         return None
 
 
+UNOPPOSED_CONTESTS: dict[tuple[int, str, str], str] = {
+    (1967, "1967-1972_249", "General"): "https://www.eci.gov.in/statistical-reports/",
+    (1980, "1978-2004_153", "General"): "https://www.elections.in/maharashtra/assembly-constituencies/1980-election-results.html",
+    (2018, "2009+_285", "By-election"): "https://ceoelection.maharashtra.gov.in/Downloads/PDF/21_B_285-Palus_Kadegaon_AC.pdf",
+}
+
+
 def _safe_float(v: Any) -> float | None:
     if v is None or pd.isna(v):
         return None
@@ -356,6 +363,8 @@ def ingest_all_elections(
         turnout_override: float | None = None,
     ) -> None:
         nonlocal myneta_matched
+        contest_source_url = UNOPPOSED_CONTESTS.get((year, ac_key, etype))
+        is_unopposed = contest_source_url is not None
         group.sort(key=lambda r: (-(r["votes"] or 0), r["position"] or 999))
         total_valid = valid_votes_override if (valid_votes_override and valid_votes_override > 0) else sum(r["votes"] or 0 for r in group)
         if total_valid <= 0:
@@ -363,8 +372,11 @@ def ingest_all_elections(
 
         enp = _compute_enp([r["votes"] or 0 for r in group], total_valid or 0)
         winner = group[0] if group else None
-        runner = group[1] if len(group) > 1 else None
-        third = group[2] if len(group) > 2 else None
+        runner = group[1] if len(group) > 1 and not is_unopposed else None
+        third = group[2] if len(group) > 2 and not is_unopposed else None
+        if is_unopposed:
+            total_valid = None
+            enp = None
 
         mn_row = None
         if etype == "General" and year in (2014, 2019, 2024):
@@ -373,7 +385,7 @@ def ingest_all_elections(
                 myneta_matched += 1
 
         for idx, r in enumerate(group, start=1):
-            vs = round(100.0 * r["votes"] / total_valid, 2) if (r["votes"] is not None and total_valid) else r.get("vote_share_pct")
+            vs = None if is_unopposed else (round(100.0 * r["votes"] / total_valid, 2) if (r["votes"] is not None and total_valid) else r.get("vote_share_pct"))
             pos = r["position"] if r["position"] is not None else idx
             edu = r["education"] or (mn_row["education"] if (idx == 1 and mn_row) else None)
             cand_rows.append((
@@ -399,19 +411,20 @@ def ingest_all_elections(
                 ))
 
         if winner:
-            w_votes = winner["votes"]
+            w_votes = None if is_unopposed else winner["votes"]
             r_votes = runner["votes"] if runner else None
             t_votes = third["votes"] if third else None
             margin_v = (w_votes - r_votes) if (w_votes is not None and r_votes is not None) else None
             margin_p = round(100.0 * margin_v / total_valid, 2) if (margin_v is not None and total_valid) else None
-            w_pct = round(100.0 * w_votes / total_valid, 2) if (w_votes is not None and total_valid) else winner.get("vote_share_pct")
+            w_pct = None if is_unopposed else (round(100.0 * w_votes / total_valid, 2) if (w_votes is not None and total_valid) else winner.get("vote_share_pct"))
             spoiler = 1 if (t_votes is not None and margin_v is not None and t_votes > margin_v) else 0
-            turnout = turnout_override
-            if turnout is None and total_valid and electors_override and electors_override > 0:
+            turnout = None if is_unopposed else turnout_override
+            if not is_unopposed and turnout is None and total_valid and electors_override and electors_override > 0:
                 turnout = round(100.0 * total_valid / electors_override, 2)
 
             res_rows.append((
-                year, month, etype, ac_key, winner["name"], winner["tcpd_pid"],
+                year, month, etype, ac_key, "Unopposed" if is_unopposed else None, contest_source_url,
+                winner["name"], winner["tcpd_pid"],
                 winner["party_code"], winner["raw_party"],
                 party_alliance_for_year(winner["party_code"], year),
                 w_votes, w_pct,
@@ -544,12 +557,12 @@ def ingest_all_elections(
     )
     conn.executemany(
         """INSERT INTO election_results_ac
-           (election_year, election_month, election_type, ac_key, winner_name, person_id,
+           (election_year, election_month, election_type, ac_key, contest_status, contest_status_source_url, winner_name, person_id,
             winner_party, winner_raw_party, winner_alliance, winner_votes, winner_vote_pct,
             runnerup_name, runnerup_party, runnerup_votes, third_votes, margin_votes, margin_pct,
             total_valid_votes, electors, n_candidates, turnout_pct, female_turnout_pct,
             enp, spoiler_gap_flag, source_name, source_url, retrieved_on, verification_status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         res_rows,
     )
     conn.executemany(
