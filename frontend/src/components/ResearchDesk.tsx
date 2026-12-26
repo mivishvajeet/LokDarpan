@@ -172,7 +172,7 @@ function csvCell(value: unknown): string {
     value === null || value === undefined
       ? ''
       : typeof value === 'object'
-        ? JSON.stringify(value)
+        ? JSON.stringify(value) ?? String(value)
         : String(value);
   // Prevent spreadsheet formula execution for untrusted text cells.
   const safe = typeof value === 'string' && /^[\t\r ]*[=+@-]/.test(raw) ? "'" + raw : raw;
@@ -203,7 +203,7 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
   const handleDownloadDistrictCsv = () => {
     if (!districtMatrix) return;
     const cols = Object.keys(districtMatrix.districts[0] || {});
-    const rows = districtMatrix.districts.map((row) => cols.map((key) => (row as Record<string, unknown>)[key]));
+    const rows = districtMatrix.districts.map((row) => cols.map((key) => (row as unknown as Record<string, unknown>)[key]));
     downloadText(
       'maharashtra_district_matrix_2024.csv',
       '\uFEFF' + serializeCsv(cols, rows),
