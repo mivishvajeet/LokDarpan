@@ -148,7 +148,7 @@ const BRIEFS: Brief[] = [
     hypothesis:
       'Digitised/georeferenced ECI 1978–2004 sheets or SHRUG ac07_id boundaries should replace the offset pre-2008 file once verified.',
     sourceLabel: 'Milestone 1 Geometry QA',
-    sourceUrl: 'https://github.com/mivishvajeet/SattaGraph/tree/milestone-1/geometry-qa',
+    sourceUrl: 'https://github.com/mivishvajeet/SattaGraph/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md',
     ctaLabel: 'Compare 2004 vs 2009 boundaries',
     target: { tab: 'map', year: 2009, layer: 'party' },
   },
@@ -301,6 +301,56 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
             </div>
           </article>
         ))}
+      </section>
+
+      {/* Historical geography exceptions */}
+      <section className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6] p-6 space-y-5">
+        <div className="max-w-3xl space-y-1">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A94332]">Historical geography · unresolved registration cases</div>
+          <h2 className="font-editorial text-[25px] font-semibold text-[#171916]">Two boundaries that should not be force-fitted</h2>
+          <p className="text-[13px] leading-relaxed text-[#52504A]">
+            These are diagnostics from intersecting the TCPD 1978–2004 constituency polygons with Census 2011 district boundaries. They are not historical district assignments. Both constituency records remain unresolved until their source geometry is independently reconciled.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="rounded border border-[#D6D3CB] bg-white p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A94332]">1978–2004 · AC 148</div>
+                <h3 className="font-editorial text-[21px] font-semibold text-[#171916]">Amgaon</h3>
+              </div>
+              <span className="font-mono text-[10px] text-[#706B62]">1978-2004_148</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-[#FAF9F6] p-3"><div className="text-[10px] uppercase tracking-wide text-[#706B62]">Largest overlap · Gondia</div><div className="font-editorial text-[27px] tabular-nums text-[#171916]">59.27%</div></div>
+              <div className="bg-[#FAF9F6] p-3"><div className="text-[10px] uppercase tracking-wide text-[#706B62]">Total district coverage</div><div className="font-editorial text-[27px] tabular-nums text-[#171916]">76.91%</div></div>
+            </div>
+            <p className="text-[12px] leading-relaxed text-[#52504A]">Gadchiroli is the next-largest overlap at 17.64%. The centroid falls outside every 2011 district polygon; 23.09% of the constituency polygon is uncovered.</p>
+            <p className="border-l-2 border-[#A94332] pl-3 text-[11.5px] font-medium leading-relaxed text-[#6E2318]">Do not assign Gondia from the majority overlap. Gondia district was created in 1999; the historical district context also changes across this constituency’s election period.</p>
+          </article>
+
+          <article className="rounded border border-[#D6D3CB] bg-white p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A94332]">1978–2004 · AC 278</div>
+                <h3 className="font-editorial text-[21px] font-semibold text-[#171916]">Ichalkaranji</h3>
+              </div>
+              <span className="font-mono text-[10px] text-[#706B62]">1978-2004_278</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-[#FAF9F6] p-3"><div className="text-[10px] uppercase tracking-wide text-[#706B62]">Largest overlap · Kolhapur</div><div className="font-editorial text-[27px] tabular-nums text-[#171916]">3.24%</div></div>
+              <div className="bg-[#FAF9F6] p-3"><div className="text-[10px] uppercase tracking-wide text-[#706B62]">Total district coverage</div><div className="font-editorial text-[27px] tabular-nums text-[#171916]">3.24%</div></div>
+            </div>
+            <p className="text-[12px] leading-relaxed text-[#52504A]">The centroid also falls outside every 2011 district polygon. The tiny intersection is a registration warning, not evidence that the constituency belongs to a different district.</p>
+            <p className="border-l-2 border-[#A94332] pl-3 text-[11.5px] font-medium leading-relaxed text-[#6E2318]">Do not assign Kolhapur from the constituency or town name. Reconcile the historical polygon against the 1976 delimitation schedule and independent geometry.</p>
+          </article>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D6D3CB] pt-4">
+          <p className="max-w-2xl text-[11.5px] leading-relaxed text-[#52504A]">Both district fields remain blank in the data. Overlap percentages describe geometric intersection only; they are not legal, historical, or administrative classifications.</p>
+          <a href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#171916] underline-offset-4 hover:underline">Read the source and methodology audit <ArrowUpRight className="h-3.5 w-3.5" /></a>
+        </div>
       </section>
 
       {/* Downloadable Research Outputs */}
