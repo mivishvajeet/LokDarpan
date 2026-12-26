@@ -243,6 +243,15 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   </span>
                 </div>
                 <div className="mt-2 font-serif text-[21px] font-semibold leading-tight tracking-[-0.02em] text-[#171916]">{seat.winner_name}</div>
+                {seat.contest_status === 'Unopposed' ? (
+                  <div className="mt-3 rounded-md border border-[#D8C9A5] bg-[#F7F2E7] p-2.5 text-[11px] text-[#5B4825]">
+                    <div className="font-bold uppercase tracking-[0.12em]">Elected unopposed</div>
+                    <div className="mt-1">No poll was held; vote totals, margin and turnout are not applicable.</div>
+                    {seat.contest_status_source_url && (
+                      <a className="mt-1.5 inline-block underline underline-offset-2" href={seat.contest_status_source_url} target="_blank" rel="noreferrer">Verification source</a>
+                    )}
+                  </div>
+                ) : (
                 <div className="mt-2.5 grid grid-cols-2 gap-3 border-t border-[#E8E5DE] pt-2.5">
                   <div>
                     <div className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B]">Votes secured</div>
@@ -263,18 +272,19 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                     <div className="shrink-0 pt-3 text-right font-semibold tabular text-[#52504A]">{fmtNum(seat.runnerup_votes)} votes</div>
                   </div>
                 )}
+                )}
               </div>
             </section>
 
             {/* Key Stats Grid */}
-            <div className="grid grid-cols-2 gap-2.5">
+            {seat.contest_status !== 'Unopposed' && <div className="grid grid-cols-2 gap-2.5">
               <Stat label="Margin" value={seat.margin_pct != null ? `${fmtPct(seat.margin_pct)} (${fmtNum(seat.margin_votes)})` : 'Not available'} />
               <Stat label="Turnout" value={fmtPct(seat.turnout_pct)} />
               <Stat label="Female Turnout" value={fmtPct(seat.female_turnout_pct)} hint="Seat-level ECI PDF not bundled" />
               <Stat label="Effective Parties (ENP)" value={seat.enp != null ? seat.enp.toFixed(2) : 'Not available'} />
-            </div>
+            </div>}
 
-            {seat.spoiler_gap_flag === 1 && (
+            {seat.contest_status !== 'Unopposed' && seat.spoiler_gap_flag === 1 && (
               <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[12px] text-amber-900">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
                 <div>
