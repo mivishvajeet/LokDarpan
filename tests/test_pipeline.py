@@ -399,8 +399,6 @@ def test_unopposed_contests_are_explicitly_source_backed():
         (1980, "1978-2004_153", "General"): "elections.in/maharashtra/assembly-constituencies/1980-election-results.html",
         (2018, "2009+_285", "By-election"): "ceoelection.maharashtra.gov.in/Downloads/PDF/21_B_285-Palus_Kadegaon_AC.pdf",
     }
-    assert UNOPPOSED_CONTESTS == {
-        key: next(url for url in [UNOPPOSED_CONTESTS[key]] if expected[key] in url)
-        for key in expected
-    }
-    assert len(UNOPPOSED_CONTESTS) == 5
+    assert set(UNOPPOSED_CONTESTS) == set(expected)
+    for key, source_marker in expected.items():
+        assert source_marker in UNOPPOSED_CONTESTS[key]
