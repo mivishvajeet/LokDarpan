@@ -5,14 +5,18 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        editorial: ['Newsreader', 'Georgia', 'Times New Roman', 'serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        canvas: '#F8FAFC',
-        surface: '#FFFFFF',
-        hairline: '#E2E8F0',
-        ink: '#0F172A',
-        muted: '#475569',
+        paper: '#F4F1E9',
+        surface: '#FAF9F6',
+        ink: '#171916',
+        muted: '#68645C',
+        rule: '#D6D3CB',
+        vermilion: '#A94332',
+        forest: '#496B58',
+        brass: '#A58A52',
       },
     },
   },
