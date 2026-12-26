@@ -101,10 +101,11 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
   return (
     <aside
       aria-label={`Details for ${seat.ac_name}`}
-      className="fixed right-0 top-14 bottom-0 z-[1100] flex w-full sm:w-[460px] flex-col border-l border-[#D6D3CB] bg-[#FAF9F6] shadow-2xl"
+      className="fixed inset-x-0 top-[max(4.5rem,12dvh)] bottom-0 z-[1100] flex w-full flex-col overflow-hidden rounded-t-xl border-t border-[#D6D3CB] bg-[#FAF9F6] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:inset-y-14 sm:left-auto sm:right-0 sm:w-[460px] sm:rounded-none sm:border-l sm:border-t-0"
     >
+      <div className="mx-auto mt-2 mb-1 h-1 w-10 shrink-0 rounded-full bg-[#C9C3B8] sm:hidden" aria-hidden="true" />
       {/* Header */}
-      <div className="border-b border-[#D6D3CB] bg-[#F4F1E9] px-4 pt-3 pb-0">
+      <div className="shrink-0 border-b border-[#D6D3CB] bg-[#F4F1E9] px-4 pt-2 pb-0 sm:pt-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -240,7 +241,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
       </div>
 
       {/* Body */}
-      <div role="tabpanel" className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4">
         {subTab === 'history' && (
           <>
             {/* Winner Card */}
