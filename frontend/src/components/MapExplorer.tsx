@@ -17,6 +17,7 @@ import {
 import { ElectionCompare } from './ElectionCompare';
 import { ElectionChronicle } from './ElectionChronicle';
 import {
+  ByElectionRow,
   CabinetsBundle,
   CabinetsTimelineBundle,
   CensusPcaBundle,
@@ -75,6 +76,8 @@ interface MapExplorerProps {
   fadnavis3Full?: Fadnavis3FullBundle | null;
   cabinetsTimeline?: CabinetsTimelineBundle | null;
   strongholds?: StrongholdsBundle | null;
+  byelections: ByElectionRow[];
+  onByElectionSelect: (row: ByElectionRow, contextYear: number) => void;
   yearData: YearBundle | null;
   loading: boolean;
   error: string | null;
@@ -108,6 +111,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   fadnavis3Full = null,
   cabinetsTimeline = null,
   strongholds = null,
+  byelections,
+  onByElectionSelect,
   yearData,
   loading,
   error,
@@ -1165,6 +1170,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         playSpeed={playSpeed}
         setPlaySpeed={setPlaySpeed}
         hasSelectedSeat={Boolean(selectedSeatKey)}
+        byelections={byelections}
+        onByElectionSelect={onByElectionSelect}
       />
       </div>
     </>
