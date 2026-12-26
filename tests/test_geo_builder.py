@@ -1,5 +1,11 @@
 """Regression tests for consistent Maharashtra-wide metric centroid calculations."""
 
+import sys
+from pathlib import Path
+
+# Make the repository root importable when pytest is launched from a nested context.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import geopandas as gpd
 from shapely.geometry import box
 
