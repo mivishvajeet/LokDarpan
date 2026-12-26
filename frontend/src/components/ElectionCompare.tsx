@@ -467,7 +467,7 @@ export const ElectionCompare: React.FC<ElectionCompareProps> = ({
       {/* Split-Screen Maps */}
       <div className="grid flex-1 grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#D6D3CB] min-h-0">
         <div className="relative min-h-[280px]">
-          <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-1 text-[11px] shadow-sm">
+          <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-1 text-[11px] ">
             <strong className="tabular text-[#171916]">{yearA}</strong> · {metaA?.ruling_alliance} · Turnout {fmtPct(metaA?.statewide_turnout_pct, 1)}
           </div>
           <div ref={elARef} className="h-full w-full" aria-label={`Map A: ${yearA}`} />
@@ -475,7 +475,7 @@ export const ElectionCompare: React.FC<ElectionCompareProps> = ({
         </div>
 
         <div className="relative min-h-[280px]">
-          <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-1 text-[11px] shadow-sm">
+          <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-1 text-[11px] ">
             <strong className="tabular text-[#171916]">{yearB}</strong> · {metaB?.ruling_alliance} · Turnout {fmtPct(metaB?.statewide_turnout_pct, 1)}
           </div>
           <div ref={elBRef} className="h-full w-full" aria-label={`Map B: ${yearB}`} />

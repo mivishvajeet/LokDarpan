@@ -66,7 +66,7 @@ export const PartyFlowChart: React.FC<PartyFlowChartProps> = ({ partyMap, onSele
             <g key={idx}>
               <path d={path} fill="none" stroke={c.color} strokeWidth="2.4" opacity="0.65" />
               <circle cx={c.x1} cy={c.y1} r="4" fill="#FAF9F6" stroke={c.color} strokeWidth="2" />
-              <text x={c.x1} y={(c.y1 + c.y2) / 2 + 1} textAnchor="middle" fontSize="9" fontWeight={600} fill="#141414">
+              <text x={c.x1} y={(c.y1 + c.y2) / 2 + 1} textAnchor="middle" fontSize="9" fontWeight={600} fill="#171916">
                 <tspan x={c.x1 + 4} dx="0">{c.tag}</tspan>
               </text>
             </g>
@@ -91,7 +91,7 @@ export const PartyFlowChart: React.FC<PartyFlowChartProps> = ({ partyMap, onSele
               y={l.y - 9}
               fontSize="10"
               fontWeight={700}
-              fill="#141414"
+              fill="#171916"
             >
               {l.label}
             </text>

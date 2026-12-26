@@ -284,10 +284,10 @@ export const App: React.FC = () => {
 
   if (bootError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-        <div className="max-w-md rounded-xl border border-rose-200 bg-white p-6 text-center shadow-sm">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-6">
+        <div className="max-w-md rounded-md border border-rose-200 bg-white p-6 text-center ">
           <h1 className="text-[16px] font-bold text-rose-800">Data Load Error</h1>
-          <p className="mt-2 text-[13px] text-[#475569]">{bootError}</p>
+          <p className="mt-2 text-[13px] text-[#52504A]">{bootError}</p>
         </div>
       </div>
     );
@@ -295,17 +295,17 @@ export const App: React.FC = () => {
 
   if (!meta || !parties || !cabinets || !caste || !trees || !acGeoJson) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6]">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#E2E8F0] border-t-[#0F172A]" />
-          <div className="text-[13px] font-medium text-[#475569]">Loading SattaGraph Maharashtra Atlas (1960–2026)…</div>
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#D6D3CB] border-t-[#171916]" />
+          <div className="text-[13px] font-medium text-[#52504A]">Loading SattaGraph Maharashtra Atlas (1960–2026)…</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141414]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F1E9] text-[#171916]">
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}

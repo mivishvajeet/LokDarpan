@@ -40,28 +40,28 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
       aria-labelledby="sources-modal-title"
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-md border border-[#D6D3CB] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#D6D3CB] px-5 py-3.5">
           <div>
-            <h2 id="sources-modal-title" className="text-[16px] font-bold text-[#0F172A]">
+            <h2 id="sources-modal-title" className="text-[16px] font-bold text-[#171916]">
               Sources, Methodology & Data Coverage
             </h2>
-            <p className="text-[12px] text-[#475569] tabular">
+            <p className="text-[12px] text-[#52504A] tabular">
               As of {meta.as_of_date} · All missing values explicitly stored as NULL / “Not available”
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close sources dialog"
-            className="rounded-md p-1.5 text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
+            className="rounded-md p-1.5 text-[#52504A] hover:bg-slate-100 hover:text-[#171916]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex gap-1 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 pt-2">
+        <div className="flex gap-1 border-b border-[#D6D3CB] bg-[#FAF9F6] px-5 pt-2">
           {[
             ['sources', 'Sources & Licences'],
             ['methods', 'Statistical Methods'],
@@ -74,8 +74,8 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
               onClick={() => setSection(id as typeof section)}
               className={`rounded-t-md border-b-2 px-3 py-2 text-[12px] font-medium transition-colors ${
                 section === id
-                  ? 'border-[#0F172A] bg-white text-[#0F172A]'
-                  : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                  ? 'border-[#171916] bg-white text-[#171916]'
+                  : 'border-transparent text-[#52504A] hover:text-[#171916]'
               }`}
             >
               {label}
@@ -87,10 +87,10 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
           {section === 'sources' && (
             <div className="space-y-3">
               {meta.sources.map((s) => (
-                <div key={s.source_id} className="rounded-lg border border-[#E2E8F0] p-3">
+                <div key={s.source_id} className="rounded-lg border border-[#D6D3CB] p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-[13px] font-semibold text-[#0F172A]">{s.source_name}</span>
+                      <span className="text-[13px] font-semibold text-[#171916]">{s.source_name}</span>
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
                         {s.category}
                       </span>
@@ -107,7 +107,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                       Source <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
-                  {s.citation && <p className="mt-1.5 text-[12px] text-[#475569]">{s.citation}</p>}
+                  {s.citation && <p className="mt-1.5 text-[12px] text-[#52504A]">{s.citation}</p>}
                   {s.licence_note && (
                     <p className="mt-1 text-[11px] text-slate-500">
                       <strong>Note / Licence:</strong> {s.licence_note} · Retrieved {s.retrieved_on}
@@ -119,17 +119,17 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
           )}
 
           {section === 'methods' && (
-            <div className="space-y-4 text-[13px] text-[#0F172A]">
-              <div className="rounded-lg border border-[#E2E8F0] p-3.5">
+            <div className="space-y-4 text-[13px] text-[#171916]">
+              <div className="rounded-lg border border-[#D6D3CB] p-3.5">
                 <h3 className="font-semibold">Delimitation Era Integrity</h3>
-                <p className="mt-1 text-[#475569]">
+                <p className="mt-1 text-[#52504A]">
                   Constituencies are keyed by <code className="tabular rounded bg-slate-100 px-1 text-[12px]">(Delimitation_Era, AC_NO)</code>, never AC number alone.
                   House size: 264 (1962), 270 (1967, 1972), 288 (1978–2024). Post-2008 boundaries apply to 2009–2024; <strong>no seat-level swing is computed between 2004 and 2009</strong>.
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E2E8F0] p-3.5">
+              <div className="rounded-lg border border-[#D6D3CB] p-3.5">
                 <h3 className="font-semibold">Core Formulas</h3>
-                <ul className="mt-1.5 space-y-1.5 text-[12px] text-[#475569]">
+                <ul className="mt-1.5 space-y-1.5 text-[12px] text-[#52504A]">
                   <li><strong>Effective Number of Parties (ENP):</strong> <code className="tabular">1 / Σ vᵢ²</code> computed across all candidates in each seat and statewide.</li>
                   <li><strong>Spoiler-Gap Flag:</strong> Flagged when 3rd-place candidate votes exceed the winner–runner-up margin.</li>
                   <li><strong>Pedersen Volatility:</strong> <code className="tabular">0.5 × Σ |pₜ − pₜ₋₁|</code> reported both <em>raw</em> (split factions counted separately) and <em>lineage-harmonized</em> (splits folded to parent lineage).</li>
@@ -137,12 +137,12 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                 </ul>
               </div>
               {analytics && (
-                <div className="rounded-lg border border-[#E2E8F0] p-3.5">
+                <div className="rounded-lg border border-[#D6D3CB] p-3.5">
                   <h3 className="font-semibold">Spatial Autocorrelation (Global & Local Moran’s I)</h3>
-                  <p className="mt-1 text-[12px] text-[#475569]">{analytics.spatial.swing_note}</p>
+                  <p className="mt-1 text-[12px] text-[#52504A]">{analytics.spatial.swing_note}</p>
                   <div className="mt-2 overflow-x-auto">
                     <table className="w-full text-left text-[12px]">
-                      <thead className="border-b border-[#E2E8F0] text-slate-500">
+                      <thead className="border-b border-[#D6D3CB] text-slate-500">
                         <tr>
                           <th className="py-1.5 pr-3">Comparison</th>
                           <th className="py-1.5 pr-3">Global I</th>
@@ -152,7 +152,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                           <th className="py-1.5">Islands</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1F5F9] tabular">
+                      <tbody className="divide-y divide-[#EFECE4] tabular">
                         {analytics.spatial.morans_i.map((m) => (
                           <tr key={`${m.from_year}-${m.to_year}`}>
                             <td className="py-1.5 pr-3 font-medium">{m.from_year}→{m.to_year}</td>
@@ -169,14 +169,14 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                 </div>
               )}
               {analytics?.reelection_model?.status === 'computed' && (
-                <div className="rounded-lg border border-[#E2E8F0] p-3.5">
+                <div className="rounded-lg border border-[#D6D3CB] p-3.5">
                   <h3 className="font-semibold">Incumbent Re-election Model (Associational, Not Causal)</h3>
-                  <p className="mt-1 text-[12px] text-[#475569]">
+                  <p className="mt-1 text-[12px] text-[#52504A]">
                     {analytics.reelection_model.model} · Panel: {analytics.reelection_model.panel} · n={analytics.reelection_model.n_total} (test AUC={analytics.reelection_model.test_roc_auc}, Brier={analytics.reelection_model.test_brier_score}).
                   </p>
                   <div className="mt-2 overflow-x-auto">
                     <table className="w-full text-left text-[12px]">
-                      <thead className="border-b border-[#E2E8F0] text-slate-500">
+                      <thead className="border-b border-[#D6D3CB] text-slate-500">
                         <tr>
                           <th className="py-1 pr-3">Pre-election Feature</th>
                           <th className="py-1 pr-3">Std Coef</th>
@@ -184,7 +184,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                           <th className="py-1">Bootstrap 95% CI</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1F5F9] tabular">
+                      <tbody className="divide-y divide-[#EFECE4] tabular">
                         {analytics.reelection_model.coefficients.map((c) => (
                           <tr key={c.feature}>
                             <td className="py-1 pr-3 font-sans font-medium">{c.label}</td>
@@ -206,15 +206,15 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
             <div className="space-y-3">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {Object.entries(coverage.table_counts).slice(0, 8).map(([k, v]) => (
-                  <div key={k} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                    <div className="text-[10px] uppercase tracking-wide text-[#475569] truncate">{k}</div>
-                    <div className="text-[16px] font-bold tabular text-[#0F172A]">{v.toLocaleString('en-IN')}</div>
+                  <div key={k} className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-2.5">
+                    <div className="text-[10px] uppercase tracking-wide text-[#52504A] truncate">{k}</div>
+                    <div className="text-[16px] font-bold tabular text-[#171916]">{v.toLocaleString('en-IN')}</div>
                   </div>
                 ))}
               </div>
-              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+              <div className="overflow-x-auto rounded-lg border border-[#D6D3CB]">
                 <table className="w-full text-left text-[12px]">
-                  <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-slate-600">
+                  <thead className="bg-[#FAF9F6] border-b border-[#D6D3CB] text-slate-600">
                     <tr>
                       <th className="px-3 py-2">Dataset</th>
                       <th className="px-3 py-2">Period</th>
@@ -222,11 +222,11 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                       <th className="px-3 py-2">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-[#EFECE4]">
                     {coverage.items.map((it) => (
                       <tr key={it.dataset}>
-                        <td className="px-3 py-2 font-medium text-[#0F172A] whitespace-nowrap">{it.dataset}</td>
-                        <td className="px-3 py-2 tabular text-[#475569] whitespace-nowrap">{it.period}</td>
+                        <td className="px-3 py-2 font-medium text-[#171916] whitespace-nowrap">{it.dataset}</td>
+                        <td className="px-3 py-2 tabular text-[#52504A] whitespace-nowrap">{it.period}</td>
                         <td className="px-3 py-2 whitespace-nowrap">
                           <span
                             className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -240,7 +240,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                             {it.status}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-[#475569]">{it.detail}</td>
+                        <td className="px-3 py-2 text-[#52504A]">{it.detail}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -258,7 +258,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                 {dataGaps.map((g, i) => (
                   <div key={i} className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-[#141414]">{g.layer}</span>
+                      <span className="text-[13px] font-semibold text-[#171916]">{g.layer}</span>
                       <div className="flex items-center gap-2">
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
                           {g.status}
@@ -269,7 +269,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                       </div>
                     </div>
                     <p className="mt-1 text-[11px] text-[#52504A]"><strong>Why not auto-fetched:</strong> {g.reason}</p>
-                    <p className="mt-0.5 text-[11px] text-[#141414]"><strong>Unlocks:</strong> {g.what_it_unlocks}</p>
+                    <p className="mt-0.5 text-[11px] text-[#171916]"><strong>Unlocks:</strong> {g.what_it_unlocks}</p>
                   </div>
                 ))}
               </div>
@@ -278,12 +278,12 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
 
           {section === 'districts' && (
             <div className="space-y-2">
-              <p className="text-[12px] text-[#475569]">
+              <p className="text-[12px] text-[#52504A]">
                 Published district-to-region mapping (35 Census 2011 / DataMeet districts; Palghar carved out of Thane in Aug 2014). Includes old/new names and Marathi spellings.
               </p>
-              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+              <div className="overflow-x-auto rounded-lg border border-[#D6D3CB]">
                 <table className="w-full text-left text-[12px]">
-                  <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-slate-600">
+                  <thead className="bg-[#FAF9F6] border-b border-[#D6D3CB] text-slate-600">
                     <tr>
                       <th className="px-3 py-2">Region</th>
                       <th className="px-3 py-2">District</th>
@@ -291,13 +291,13 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                       <th className="px-3 py-2">Marathi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-[#EFECE4]">
                     {meta.districts.map((d) => (
                       <tr key={d.raw_key}>
-                        <td className="px-3 py-1.5 font-medium text-[#0F172A]">{d.region}</td>
+                        <td className="px-3 py-1.5 font-medium text-[#171916]">{d.region}</td>
                         <td className="px-3 py-1.5">{d.district}</td>
-                        <td className="px-3 py-1.5 text-[#475569]">{d.old_name || '—'}</td>
-                        <td className="px-3 py-1.5 text-[#475569]">{d.marathi || '—'}</td>
+                        <td className="px-3 py-1.5 text-[#52504A]">{d.old_name || '—'}</td>
+                        <td className="px-3 py-1.5 text-[#52504A]">{d.marathi || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

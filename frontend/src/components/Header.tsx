@@ -14,9 +14,9 @@ interface HeaderProps {
 const TABS: { id: TabId; label: string; short: string }[] = [
   { id: 'map', label: 'Map Explorer', short: 'Map' },
   { id: 'parties', label: 'Party Rise and Fall', short: 'Parties' },
-  { id: 'caste', label: 'Caste and Cabinet Power', short: 'Caste & Power' },
+  { id: 'caste', label: 'Caste and Cabinet Power', short: 'Power' },
   { id: 'trees', label: 'Ministers and Political Trees', short: 'Trees' },
-  { id: 'research', label: 'Research Desk', short: 'Research' },
+  { id: 'research', label: 'Research Desk', short: 'Desk' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
@@ -54,18 +54,18 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-[1000] h-14 border-b border-[#D6D3CB] bg-[#FAF9F6]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-2 px-3 md:px-4">
+      <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-3 md:px-4 overflow-hidden">
         {/* Brand */}
         <button
           onClick={() => onTabChange('map')}
           className="flex shrink-0 items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded"
           title={`Maharashtra Electoral Atlas · Data as of ${asOfDate}`}
         >
-          <span className="flex h-7 w-7 items-center justify-center border border-[#141414] bg-[#141414] font-editorial text-sm font-bold text-[#FAF9F6]">
+          <span className="flex h-7 w-7 items-center justify-center border border-[#171916] bg-[#171916] font-editorial text-sm font-bold text-[#FAF9F6]">
             V
           </span>
           <div className="hidden sm:block leading-none">
-            <div className="font-editorial text-[16px] font-bold tracking-tight text-[#141414]">VidhanAtlas</div>
+            <div className="font-editorial text-[16px] font-bold tracking-tight text-[#171916]">VidhanAtlas</div>
             <div className="text-[9px] font-medium uppercase tracking-[0.12em] text-[#52504A] tabular">MH · 1962–2026</div>
           </div>
         </button>
@@ -78,15 +78,15 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={t.id}
                 onClick={() => onTabChange(t.id)}
-                className={`relative flex h-full shrink-0 items-center px-2.5 md:px-3 text-[12px] md:text-[13px] font-medium transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400 ${
-                  active ? 'text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
+                className={`relative flex h-full shrink-0 items-center px-1.5 sm:px-2.5 md:px-3 text-[11px] sm:text-[12px] md:text-[13px] font-medium transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400 ${
+                  active ? 'text-[#171916]' : 'text-[#52504A] hover:text-[#171916]'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
                 <span className="hidden lg:inline">{t.label}</span>
                 <span className="lg:hidden">{t.short}</span>
                 {active && (
-                  <span className="absolute bottom-0 left-2 right-2 h-[2px] rounded-t bg-[#0F172A]" />
+                  <span className="absolute bottom-0 left-2 right-2 h-[2px] rounded-t bg-[#171916]" />
                 )}
               </button>
             );
@@ -96,8 +96,8 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Right: Search + Sources */}
         <div className="flex shrink-0 items-center gap-2">
           <div ref={wrapRef} className="relative hidden sm:block">
-            <div className="flex items-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 focus-within:border-slate-400 focus-within:bg-white">
-              <Search className="mr-1.5 h-3.5 w-3.5 text-[#475569]" />
+            <div className="flex items-center rounded-md border border-[#D6D3CB] bg-[#FAF9F6] px-2 py-1 focus-within:border-slate-400 focus-within:bg-white">
+              <Search className="mr-1.5 h-3.5 w-3.5 text-[#52504A]" />
               <input
                 type="text"
                 value={query}
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 placeholder="Search AC, मराठी, leader, party…"
                 aria-label="Global search for constituencies, ministers, and parties"
-                className="w-36 md:w-52 bg-transparent text-[12px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+                className="w-36 md:w-52 bg-transparent text-[12px] text-[#171916] placeholder:text-slate-400 focus:outline-none"
               />
               {query && (
                 <button
@@ -129,13 +129,13 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
             {open && query.trim().length > 0 && (
-              <div className="absolute right-0 mt-1.5 w-80 overflow-hidden rounded-lg border border-[#E2E8F0] bg-white shadow-xl z-[1200]">
+              <div className="absolute right-0 mt-1.5 w-80 overflow-hidden rounded-lg border border-[#D6D3CB] bg-white shadow-xl z-[1200]">
                 {matches.length === 0 ? (
-                  <div className="px-3 py-3 text-[12px] text-[#475569]">
+                  <div className="px-3 py-3 text-[12px] text-[#52504A]">
                     No matches for “{query}”. Try old/new names (e.g. Aurangabad / Sambhajinagar, Poona, अहमदनगर).
                   </div>
                 ) : (
-                  <ul className="max-h-72 divide-y divide-[#F1F5F9] overflow-y-auto">
+                  <ul className="max-h-72 divide-y divide-[#EFECE4] overflow-y-auto">
                     {matches.map((it) => (
                       <li key={`${it.type}-${it.id}`}>
                         <button
@@ -144,11 +144,11 @@ export const Header: React.FC<HeaderProps> = ({
                             setQuery('');
                             setOpen(false);
                           }}
-                          className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left hover:bg-[#F8FAFC]"
+                          className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left hover:bg-[#FAF9F6]"
                         >
                           <div>
-                            <div className="text-[12px] font-semibold text-[#0F172A]">{it.label}</div>
-                            <div className="text-[11px] text-[#475569]">{it.sublabel}</div>
+                            <div className="text-[12px] font-semibold text-[#171916]">{it.label}</div>
+                            <div className="text-[11px] text-[#52504A]">{it.sublabel}</div>
                           </div>
                           <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-600">
                             {it.type}
@@ -164,10 +164,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenSources}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#171916] hover:bg-[#FAF9F6] transition-colors"
             title="View sources, methodology, licences, and data coverage report"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#475569]" />
+            <BookOpen className="h-3.5 w-3.5 text-[#52504A]" />
             <span className="hidden md:inline">Sources & Methodology</span>
           </button>
         </div>

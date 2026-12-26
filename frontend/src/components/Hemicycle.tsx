@@ -76,7 +76,7 @@ export const Hemicycle: React.FC<HemicycleProps> = ({ seatCounts, houseSize, par
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[340px] mx-auto overflow-visible" aria-label={`Hemicycle showing ${houseSize} seats`}>
       {/* Majority dashed vertical guide */}
-      <line x1={cx} y1={8} x2={cx} y2={cy - (compact ? 42 : 56)} stroke="#141414" strokeWidth="1" strokeDasharray="3,2" opacity="0.45" />
+      <line x1={cx} y1={8} x2={cx} y2={cy - (compact ? 42 : 56)} stroke="#171916" strokeWidth="1" strokeDasharray="3,2" opacity="0.45" />
       <text x={cx} y={6} textAnchor="middle" fontSize={compact ? 8 : 9} fill="#52504A" className="tabular">
         MAJ {majority}
       </text>
@@ -85,7 +85,7 @@ export const Hemicycle: React.FC<HemicycleProps> = ({ seatCounts, houseSize, par
           <title>{d.party}</title>
         </circle>
       ))}
-      <text x={cx} y={cy - 10} textAnchor="middle" fontSize={compact ? 18 : 24} fontWeight={700} fill="#141414" className="tabular">
+      <text x={cx} y={cy - 10} textAnchor="middle" fontSize={compact ? 18 : 24} fontWeight={700} fill="#171916" className="tabular">
         {houseSize}
       </text>
       <text x={cx} y={cy + 3} textAnchor="middle" fontSize={compact ? 8 : 10} fill="#52504A" letterSpacing="0.06em">

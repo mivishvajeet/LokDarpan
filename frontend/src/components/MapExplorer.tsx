@@ -120,6 +120,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   const [compareMode, setCompareMode] = useState(false);
   const [playSpeed, setPlaySpeed] = useState<0.5 | 1 | 2>(1);
   const [playing, setPlaying] = useState(false);
+  const [layersOpen, setLayersOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [contextMetric, setContextMetric] = useState<ContextMetricId>('literacy');
   const [closeThresh, setCloseThresh] = useState<3 | 5>(5);
   const [selectedMinistryId, setSelectedMinistryId] = useState<string>('2024');
@@ -278,7 +281,6 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         paint: {
           'fill-color': ['get', '_fill'],
           'fill-opacity': ['get', '_opacity'],
-          'fill-opacity-transition': { duration: 220 },
         },
       });
       map.addLayer({
@@ -299,7 +301,6 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         paint: {
           'fill-color': ['get', '_fill'],
           'fill-opacity': ['get', '_opacity'],
-          'fill-opacity-transition': { duration: 220 },
         },
       });
       map.addLayer({
@@ -552,17 +553,19 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    // City labels (offline-ready, zero external PBF font dependency)
-    MH_CITY_LABELS_GEOJSON.features.forEach((f) => {
-      const el = document.createElement('div');
-      el.style.cssText = `display:flex;align-items:center;gap:3px;pointer-events:none;white-space:nowrap;`;
-      el.innerHTML = `<span style="width:4px;height:4px;border-radius:999px;background:${theme.ink};border:1px solid ${theme.halo}"></span>
-        <span style="font-size:9px;font-weight:700;color:${theme.ink};text-shadow:0 0 3px ${theme.halo},0 0 3px ${theme.halo};letter-spacing:0.02em">${f.properties.name}</span>`;
-      const m = new maplibregl.Marker({ element: el, anchor: 'center' })
-        .setLngLat(f.geometry.coordinates as [number, number])
-        .addTo(map);
-      markersRef.current.push(m);
-    });
+    // City labels (hidden on cabinet & kingmakers layers to prevent collisions with pins/badges)
+    if (layer !== 'cabinet' && layer !== 'kingmakers') {
+      MH_CITY_LABELS_GEOJSON.features.forEach((f) => {
+        const el = document.createElement('div');
+        el.style.cssText = `display:flex;align-items:center;gap:3px;pointer-events:none;white-space:nowrap;`;
+        el.innerHTML = `<span style="width:4px;height:4px;border-radius:999px;background:${theme.ink};border:1px solid ${theme.halo}"></span>
+          <span style="font-size:9px;font-weight:700;color:${theme.ink};text-shadow:0 0 3px ${theme.halo},0 0 3px ${theme.halo};letter-spacing:0.02em">${f.properties.name}</span>`;
+        const m = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat(f.geometry.coordinates as [number, number])
+          .addTo(map);
+        markersRef.current.push(m);
+      });
+    }
 
     // Cabinet pins
     if (hasPolygons && layer === 'cabinet') {
@@ -596,7 +599,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         const st = regionalStats.get(rName) || { total: 0, ruling: 0 };
         const isCmReg = rName === electionMeta.cm_home_region;
         const el = document.createElement('div');
-        el.style.cssText = `pointer-events:none;background:${isCmReg ? '#171916' : 'rgba(255,255,255,0.95)'};color:${isCmReg ? '#F4F1E9' : '#171916'};border:1.5px solid ${isCmReg ? '#171916' : '#CBD5E1'};border-radius:6px;padding:4px 8px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.14);font-size:11px;line-height:1.25;text-align:center;`;
+        el.style.cssText = `pointer-events:none;background:${isCmReg ? '#171916' : 'rgba(255,255,255,0.95)'};color:${isCmReg ? '#F4F1E9' : '#171916'};border:1.5px solid ${isCmReg ? '#171916' : '#D6D3CB'};border-radius:6px;padding:4px 8px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.14);font-size:11px;line-height:1.25;text-align:center;`;
         el.innerHTML = `<div style="font-weight:700">${rName.replace(' and Mumbai MMR', ' & MMR')}${isCmReg ? ' ★' : ''}</div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;opacity:${isCmReg ? 0.92 : 0.78}">${st.ruling} / ${st.total} coalition</div>`;
         markersRef.current.push(
@@ -638,7 +641,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
       <div
-        className={compareMode ? 'hidden' : 'relative h-[calc(100vh-56px)] min-h-[560px] w-full overflow-hidden transition-colors'}
+        className={compareMode ? 'hidden' : 'relative h-[calc(100vh-56px)] min-h-[560px] w-full max-w-full overflow-hidden transition-colors'}
         style={{ backgroundColor: theme.bg }}
       >
       {/* MapLibre WebGL Canvas */}
@@ -683,7 +686,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                       selectedSeatKey === s.ac_key ? 'ring-2 ring-[#171916]' : ''
                     }`}
                     style={{
-                      backgroundColor: dim ? '#E2E8F0' : partyColor(s.winner_party, partyMap),
+                      backgroundColor: dim ? '#D6D3CB' : partyColor(s.winner_party, partyMap),
                       color: dim ? '#64748B' : '#FFFFFF',
                     }}
                   >
@@ -697,13 +700,26 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
 
-      {/* Top-Left: Compact Layers, Story Views, Tools & Legend */}
-      <div className="absolute left-3 top-3 z-[700] flex max-h-[calc(100vh-158px)] w-[224px] flex-col gap-1.5 overflow-y-auto pr-0.5">
-        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5 shadow-sm backdrop-blur-sm">
+      {/* Top-Left: Compact Layers, Story Views, Tools & Legend (collapsible on mobile!) */}
+      <div className="absolute left-3 top-[68px] md:top-3 z-[700] flex max-h-[calc(100vh-210px)] md:max-h-[calc(100vh-158px)] w-[216px] flex-col gap-1.5 overflow-y-auto pr-0.5">
+        {!layersOpen ? (
+          <button
+            onClick={() => setLayersOpen(true)}
+            className="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-1.5 text-[11px] font-semibold text-[#171916] backdrop-blur-sm"
+          >
+            <Layers className="h-3.5 w-3.5" /> Layers &amp; Compare
+          </button>
+        ) : (
+        <>
+        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5  backdrop-blur-sm">
           <div className="mb-1 flex items-center justify-between gap-1 px-1">
-            <span className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wider text-[#52504A]">
+            <button
+              onClick={() => setLayersOpen(false)}
+              className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wider text-[#52504A] md:pointer-events-none"
+              title="Collapse layers panel"
+            >
               <Layers className="h-3 w-3" /> Layers
-            </span>
+            </button>
             <div className="flex items-center gap-0.5">
               <button
                 onClick={() => setCompareMode(true)}
@@ -759,7 +775,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           </div>
         </div>
 
-        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5 shadow-sm backdrop-blur-sm">
+        <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 p-1.5  backdrop-blur-sm">
           <div className="mb-1 px-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">
             Quick Story Views
           </div>
@@ -793,7 +809,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
 
         {filterParty && (
-          <div className="flex items-center justify-between gap-2 rounded-md border border-[#D6D3CB] bg-white px-2.5 py-1.5 text-[11px] shadow-sm">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-[#D6D3CB] bg-white px-2.5 py-1.5 text-[11px] ">
             <span className="flex items-center gap-1.5 font-medium text-[#171916]">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: partyColor(filterParty, partyMap) }} />
               Filtered: {filterParty}
@@ -805,7 +821,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         )}
 
         {/* Contextual Legend */}
-        <div className="hidden sm:block rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-2 text-[11px] shadow-sm backdrop-blur-sm">
+        <div className="hidden sm:block rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-2 text-[11px]  backdrop-blur-sm">
           {layer === 'party' && (
             <div className="space-y-1">
               <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">Parties (opacity = vote %)</div>
@@ -833,7 +849,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
               ) : (
                 <>
                   <div className="flex h-2.5 w-full overflow-hidden rounded">
-                    {['#C2410C', '#FB923C', '#FED7AA', '#F1F5F9', '#99F6E4', '#2DD4BF', '#0F766E'].map((c) => (
+                    {['#C2410C', '#FB923C', '#FED7AA', '#EFECE4', '#99F6E4', '#2DD4BF', '#0F766E'].map((c) => (
                       <span key={c} className="flex-1" style={{ backgroundColor: c }} />
                     ))}
                   </div>
@@ -935,33 +951,36 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
 
-      {/* Top-Right: Compact 3-Item Scoreboard */}
-      <div className="absolute right-3 top-3 z-[700] flex flex-col items-end gap-2">
-        <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 shadow-sm backdrop-blur-sm max-w-[500px]">
-          <div className="px-2.5 md:px-3 py-2">
-            <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">Ruling Alliance</div>
-            <div className="mt-0.5 text-[13px] md:text-[14px] font-bold tabular text-[#171916]">
-              {electionMeta.coalition_seats ?? '—'} / {electionMeta.house_size}
+      {/* Top-Right: Compact 3-Item Scoreboard (strictly bounded on 390px mobile!) */}
+      <div className="absolute left-3 right-3 md:left-auto md:right-3 top-2.5 md:top-3 z-[700] flex flex-col md:items-end gap-1.5 max-w-[calc(100vw-24px)]">
+        <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 backdrop-blur-sm w-full md:w-auto md:max-w-[500px] overflow-hidden">
+          <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
+            <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Alliance</div>
+            <div className="mt-0.5 text-[11px] md:text-[14px] font-bold tabular text-[#171916] whitespace-nowrap">
+              {electionMeta.coalition_seats ?? '—'}/{electionMeta.house_size}
             </div>
-            <div className="truncate max-w-[135px] text-[10px] text-[#52504A]">{electionMeta.ruling_alliance}</div>
+            <div className="truncate text-[9px] md:text-[10px] text-[#52504A]">{electionMeta.ruling_alliance}</div>
           </div>
-          <div className="px-2.5 md:px-3 py-2">
-            <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">Chief Minister</div>
-            <div className="mt-0.5 truncate max-w-[175px] text-[12px] md:text-[13px] font-bold text-[#171916]">
+          <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
+            <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">CM</div>
+            <div className="mt-0.5 truncate text-[10.5px] md:text-[13px] font-bold text-[#171916]">
               {electionMeta.cm_post_election}
             </div>
-            <div className="truncate max-w-[175px] text-[10px] text-[#52504A]">{electionMeta.cm_home_region}</div>
+            <div className="truncate text-[9px] md:text-[10px] text-[#52504A]">{electionMeta.cm_home_region}</div>
           </div>
-          <div className="px-2.5 md:px-3 py-2">
-            <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">Turnout</div>
-            <div className="mt-0.5 text-[13px] md:text-[14px] font-bold tabular text-[#171916]">
-              {fmtPct(electionMeta.statewide_turnout_pct, 2)}
+          <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
+            <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Turnout</div>
+            <div className="mt-0.5 text-[11px] md:text-[14px] font-bold tabular text-[#171916] whitespace-nowrap">
+              {fmtPct(electionMeta.statewide_turnout_pct, 1)}
             </div>
-            <div className="text-[10px] text-[#52504A] tabular">{isCurrent ? `As of ${cabinets.as_of_date}` : `${effectiveYear} ECI`}</div>
+            <div className="truncate text-[9px] md:text-[10px] text-[#52504A] tabular">{isCurrent ? cabinets.as_of_date : `${effectiveYear} ECI`}</div>
           </div>
         </div>
+        <div className="hidden sm:block">
         <SourceTag
           label={
             isCurrent
@@ -975,8 +994,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           url={effectiveYear >= 2009 ? 'https://github.com/datameet/maps' : 'https://github.com/tcpd/pre2008Maps'}
           kind="official"
         />
+        </div>
         {hemicycleCounts.length > 0 && (
-          <div className="hidden lg:block w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5 shadow-sm backdrop-blur-sm">
+          <div className="hidden lg:block w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5  backdrop-blur-sm">
             <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A] text-center mb-0.5">
               {effectiveYear} Vidhan Sabha Composition
             </div>
@@ -1013,8 +1033,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
 
-      {/* Bottom-Centre: Year Slider with Play/Pause */}
-      <div className="absolute bottom-4 left-1/2 z-[750] flex w-[min(680px,calc(100%-24px))] -translate-x-1/2 items-center gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-3.5 py-2.5 shadow-lg backdrop-blur-sm">
+      {/* Bottom-Centre: Year Slider with Play/Pause (strictly bounded on 390px mobile!) */}
+      <div className="absolute bottom-3 md:bottom-4 left-3 right-3 md:left-1/2 md:right-auto md:-translate-x-1/2 z-[750] flex max-w-[calc(100vw-24px)] md:w-[min(680px,calc(100%-32px))] items-center gap-2 md:gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 md:px-3.5 py-2 md:py-2.5 backdrop-blur-sm overflow-hidden">
         <button
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? 'Pause election timeline' : 'Play election timeline'}

@@ -360,7 +360,7 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
             <div className="relative h-[290px] w-full overflow-hidden rounded border border-[#E7E4DC] bg-[#F4F1E9]">
               <div ref={mapElRef} className="h-full w-full" aria-label="Bivariate district choropleth" />
               {/* 3x3 Legend Matrix */}
-              <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 p-2 text-[9px] text-[#171916] shadow-sm">
+              <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded border border-[#D6D3CB] bg-[#FAF9F6]/95 p-2 text-[9px] text-[#171916] ">
                 <div className="mb-1 text-center font-semibold">{bivarCfg.yLbl} ↑</div>
                 <div className="grid grid-cols-3 gap-0.5">
                   {[2, 1, 0].map((ry) =>
@@ -413,9 +413,9 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="pct_2014" name="2014 Winners (%)" fill="#A58A52" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="pct_2019" name="2019 Winners (%)" fill="#496B58" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="pct_2024" name="2024 Winners (%)" fill="#A94332" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="pct_2014" name="2014 Winners (%)" fill="#A58A52" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="pct_2019" name="2019 Winners (%)" fill="#496B58" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="pct_2024" name="2024 Winners (%)" fill="#A94332" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

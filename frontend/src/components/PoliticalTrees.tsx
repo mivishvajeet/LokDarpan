@@ -42,9 +42,11 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const [treeFilter, setTreeFilter] = useState<string>('ALL');
-  const [selectedNode, setSelectedNode] = useState<TreeNode | null>(() =>
-    initialPersonId ? bundle.nodes.find((n) => n.id === initialPersonId) || null : null
-  );
+  const [selectedNode, setSelectedNode] = useState<TreeNode | null>(() => {
+    if (initialPersonId) return bundle.nodes.find((n) => n.id === initialPersonId) || null;
+    // Default to highest-degree leader so the dossier panel is immediately informative
+    return [...bundle.nodes].sort((a, b) => b.degree - a.degree)[0] || null;
+  });
   const [selectedEdge, setSelectedEdge] = useState<TreeEdge | null>(null);
 
   useEffect(() => {
@@ -111,10 +113,27 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
 
     const sim = d3
       .forceSimulation(simNodes)
-      .force('link', d3.forceLink(simLinks).id((d: any) => d.id).distance(95))
-      .force('charge', d3.forceManyBody().strength(-360))
-      .force('center', d3.forceCenter(width / 2, height / 2))
-      .force('collision', d3.forceCollide(30));
+      .force('link', d3.forceLink(simLinks).id((d: any) => d.id).distance(treeFilter === 'ALL' ? 68 : 105))
+      .force('charge', d3.forceManyBody().strength(treeFilter === 'ALL' ? -240 : -360))
+      .force('x', d3.forceX(width / 2).strength(0.08))
+      .force('y', d3.forceY(height / 2).strength(0.11))
+      .force('collision', d3.forceCollide(treeFilter === 'ALL' ? 24 : 36));
+
+    const fitToBox = () => {
+      if (simNodes.length === 0) return;
+      const xs = simNodes.map((n) => n.x ?? width / 2);
+      const ys = simNodes.map((n) => n.y ?? height / 2);
+      const minX = Math.min(...xs) - 55;
+      const maxX = Math.max(...xs) + 110;
+      const minY = Math.min(...ys) - 36;
+      const maxY = Math.max(...ys) + 36;
+      const bw = Math.max(100, maxX - minX);
+      const bh = Math.max(100, maxY - minY);
+      const scale = Math.min(1.15, Math.min(width / bw, height / bh) * 0.94);
+      const tx = width / 2 - ((minX + maxX) / 2) * scale;
+      const ty = height / 2 - ((minY + maxY) / 2) * scale;
+      svg.call(zoom.transform as any, d3.zoomIdentity.translate(tx, ty).scale(scale));
+    };
 
     const link = g
       .append('g')
@@ -180,40 +199,50 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
         if (traj.includes('NCP-SP')) return '#3B82F6';
         if (traj.includes('NCP')) return '#4338CA';
         if (traj.includes('INC')) return '#0F766E';
-        return '#475569';
+        return '#52504A';
       })
-      .attr('stroke', (d) => (d.id === selectedNode?.id ? '#0F172A' : '#FFFFFF'))
+      .attr('stroke', (d) => (d.id === selectedNode?.id ? '#171916' : '#FFFFFF'))
       .attr('stroke-width', (d) => (d.id === selectedNode?.id ? 3 : 1.8));
 
     node
       .append('text')
-      .text((d) => d.name.split(' ').slice(-1)[0] === 'Pawar' || d.name.split(' ').slice(-1)[0] === 'Thackeray' || d.name.split(' ').slice(-1)[0] === 'Chavan' || d.name.split(' ').slice(-1)[0] === 'Munde' || d.name.split(' ').slice(-1)[0] === 'Naik' ? d.name : d.name)
-      .attr('x', 13)
-      .attr('y', 4)
-      .attr('font-size', 10)
+      .text((d) => d.name)
+      .attr('x', 12)
+      .attr('y', 3.5)
+      .attr('font-size', treeFilter === 'ALL' ? 9.5 : 10.5)
       .attr('font-weight', (d) => (d.id === selectedNode?.id ? 700 : 500))
-      .attr('fill', '#0F172A');
+      .attr('fill', '#171916')
+      .attr('stroke', '#FAF9F6')
+      .attr('stroke-width', 3)
+      .attr('paint-order', 'stroke');
 
-    sim.on('tick', () => {
+    // Run ticks synchronously up front so first paint is already laid out & fitted cleanly!
+    sim.stop();
+    for (let i = 0; i < 220; i++) sim.tick();
+    const renderPositions = () => {
       link
         .attr('x1', (d: any) => d.source.x)
         .attr('y1', (d: any) => d.source.y)
         .attr('x2', (d: any) => d.target.x)
         .attr('y2', (d: any) => d.target.y);
       node.attr('transform', (d: any) => `translate(${d.x},${d.y})`);
-    });
+    };
+    renderPositions();
+    fitToBox();
+
+    sim.on('tick', renderPositions);
 
     return () => {
       sim.stop();
     };
-  }, [nodes, edges, selectedNode?.id]);
+  }, [nodes, edges, selectedNode?.id, treeFilter]);
 
   return (
     <main className="mx-auto max-w-[1280px] px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
         <div>
           <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">Chapter IV · Power Networks</div>
-          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#141414] leading-tight">Ministers and Political Trees</h1>
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#171916] leading-tight">Ministers and Political Trees</h1>
           <p className="mt-1 text-[13px] text-[#52504A]">
             Mentorship, family/kinship, and party-migration networks ({bundle.stats.total_nodes} leaders · {bundle.stats.total_edges} sourced links), plus verified 2025–2026 cabinet changes.
           </p>
@@ -223,22 +252,22 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
 
       {/* Interactive Graph Card */}
       <section className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5">
+        <div className="overflow-hidden rounded-md border border-[#D6D3CB] bg-white ">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6D3CB] bg-[#FAF9F6] px-4 py-2.5">
             <div className="flex flex-wrap gap-1">
               {treeIds.map((tid) => (
                 <button
                   key={tid}
                   onClick={() => setTreeFilter(tid)}
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-                    treeFilter === tid ? 'bg-[#0F172A] text-white' : 'bg-white border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
+                    treeFilter === tid ? 'bg-[#171916] text-white' : 'bg-white border border-[#D6D3CB] text-[#52504A] hover:text-[#171916]'
                   }`}
                 >
                   {tid === 'ALL' ? 'All Networks' : tid.replace(/_/g, ' ')}
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-3 text-[11px] text-[#475569]">
+            <div className="flex flex-wrap gap-3 text-[11px] text-[#52504A]">
               {(Object.entries(EDGE_STYLES) as [TreeEdge['edge_type'], typeof EDGE_STYLES['mentorship']][]).map(([k, s]) => (
                 <span key={k} className="inline-flex items-center gap-1.5">
                   <svg width="22" height="6">
@@ -252,21 +281,21 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
           <svg
             ref={svgRef}
             viewBox="0 0 920 520"
-            className="h-[460px] w-full bg-[#F8FAFC]"
+            className="h-[460px] w-full bg-[#FAF9F6]"
             aria-label="Interactive political lineage graph"
           />
-          <div className="border-t border-[#E2E8F0] px-4 py-2 text-[11px] text-[#475569]">
+          <div className="border-t border-[#D6D3CB] px-4 py-2 text-[11px] text-[#52504A]">
             Drag nodes to rearrange, scroll to zoom, click any node or edge to inspect its source citation.
           </div>
         </div>
 
         {/* Detail Inspector */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-3 overflow-y-auto max-h-[540px]">
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-4  space-y-3 overflow-y-auto max-h-[540px]">
           {selectedEdge ? (
             <div className="space-y-2">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Selected Relationship</div>
-              <div className="text-[15px] font-bold text-[#0F172A]">{selectedEdge.label}</div>
-              <div className="text-[12px] text-[#475569]">
+              <div className="text-[15px] font-bold text-[#171916]">{selectedEdge.label}</div>
+              <div className="text-[12px] text-[#52504A]">
                 Type: <strong className="capitalize">{selectedEdge.edge_type.replace('_', ' ')}</strong> · Year: <span className="tabular">{selectedEdge.year ?? '—'}</span>
               </div>
               <div className="pt-1">
@@ -277,43 +306,43 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
             <div className="space-y-3">
               <div>
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{selectedNode.tree_id?.replace(/_/g, ' ')}</div>
-                <h2 className="text-[17px] font-bold text-[#0F172A]">{selectedNode.name}</h2>
-                <p className="text-[12px] text-[#475569]">{selectedNode.kinship_tag} · {selectedNode.origin || 'Origin Not available'}</p>
+                <h2 className="text-[17px] font-bold text-[#171916]">{selectedNode.name}</h2>
+                <p className="text-[12px] text-[#52504A]">{selectedNode.kinship_tag} · {selectedNode.origin || 'Origin Not available'}</p>
               </div>
               <dl className="grid grid-cols-2 gap-2 text-[12px]">
-                <div className="rounded bg-[#F8FAFC] p-2">
+                <div className="rounded bg-[#FAF9F6] p-2">
                   <dt className="text-[10px] uppercase text-slate-500">Education</dt>
-                  <dd className="font-medium text-[#0F172A]">{selectedNode.education || 'Not available'}</dd>
+                  <dd className="font-medium text-[#171916]">{selectedNode.education || 'Not available'}</dd>
                 </div>
-                <div className="rounded bg-[#F8FAFC] p-2">
+                <div className="rounded bg-[#FAF9F6] p-2">
                   <dt className="text-[10px] uppercase text-slate-500">Sourced Caste</dt>
-                  <dd className="font-medium text-[#0F172A]">
+                  <dd className="font-medium text-[#171916]">
                     {selectedNode.sub_caste && selectedNode.sub_caste !== 'Not available' ? selectedNode.sub_caste : 'Not available'}
                   </dd>
                 </div>
-                <div className="rounded bg-[#F8FAFC] p-2">
+                <div className="rounded bg-[#FAF9F6] p-2">
                   <dt className="text-[10px] uppercase text-slate-500">Network Degree</dt>
-                  <dd className="font-semibold tabular text-[#0F172A]">{selectedNode.degree}</dd>
+                  <dd className="font-semibold tabular text-[#171916]">{selectedNode.degree}</dd>
                 </div>
-                <div className="rounded bg-[#F8FAFC] p-2">
+                <div className="rounded bg-[#FAF9F6] p-2">
                   <dt className="text-[10px] uppercase text-slate-500">Betweenness</dt>
-                  <dd className="font-semibold tabular text-[#0F172A]">{selectedNode.betweenness}</dd>
+                  <dd className="font-semibold tabular text-[#171916]">{selectedNode.betweenness}</dd>
                 </div>
               </dl>
               <div className="text-[12px]">
                 <div className="text-[10px] font-semibold uppercase text-slate-500">Career Party Trajectory</div>
-                <p className="mt-0.5 text-[#0F172A]">{selectedNode.trajectory || 'Not available'}</p>
+                <p className="mt-0.5 text-[#171916]">{selectedNode.trajectory || 'Not available'}</p>
               </div>
               {selectedNode.portfolios.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="text-[10px] font-semibold uppercase text-slate-500">2024–2026 Portfolios</div>
                   {selectedNode.portfolios.map((pf, i) => (
-                    <div key={i} className="rounded border border-[#E2E8F0] p-2 text-[11px]">
-                      <div className="flex justify-between font-semibold text-[#0F172A]">
+                    <div key={i} className="rounded border border-[#D6D3CB] p-2 text-[11px]">
+                      <div className="flex justify-between font-semibold text-[#171916]">
                         <span>{pf.minister_rank}</span>
                         <span className="tabular">Weight {pf.portfolio_weight}</span>
                       </div>
-                      <div className="text-[#475569]">{pf.portfolios_held}</div>
+                      <div className="text-[#52504A]">{pf.portfolios_held}</div>
                       <div className="mt-0.5 text-[10px] tabular text-slate-500">
                         {pf.term_start} → {pf.term_end || 'Present'}
                       </div>
@@ -331,8 +360,8 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
               </a>
             </div>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center text-center text-[12px] text-[#475569] py-12">
-              <p className="font-medium text-[#0F172A]">Select any leader or link</p>
+            <div className="flex h-full flex-col items-center justify-center text-center text-[12px] text-[#52504A] py-12">
+              <p className="font-medium text-[#171916]">Select any leader or link</p>
               <p className="mt-1">Click a node to inspect education, sourced caste, party trajectory and portfolios, or click any arrow to verify its source.</p>
             </div>
           )}
@@ -340,20 +369,20 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
       </section>
 
       {/* Verified 2025-2026 Cabinet Change Timeline */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 ">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">Verified 2025–2026 Cabinet & By-Election Timeline</h2>
-            <p className="text-[12px] text-[#475569]">As of {cabinets.as_of_date} · Cross-checked against national press & ECI by-election releases.</p>
+            <h2 className="text-[15px] font-semibold text-[#171916]">Verified 2025–2026 Cabinet & By-Election Timeline</h2>
+            <p className="text-[12px] text-[#52504A]">As of {cabinets.as_of_date} · Cross-checked against national press & ECI by-election releases.</p>
           </div>
           <SourceTag label="Press / ECI 2025–2026" url="https://www.thehindu.com/" kind="news" />
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {cabinets.verified_2025_2026_events.map((ev, i) => (
-            <div key={i} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div key={i} className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3">
               <div className="tabular text-[11px] font-semibold text-indigo-700">{ev.date}</div>
-              <div className="mt-0.5 text-[13px] font-bold text-[#0F172A]">{ev.title}</div>
-              <p className="mt-1 text-[12px] text-[#475569]">{ev.detail}</p>
+              <div className="mt-0.5 text-[13px] font-bold text-[#171916]">{ev.title}</div>
+              <p className="mt-1 text-[12px] text-[#52504A]">{ev.detail}</p>
             </div>
           ))}
         </div>
@@ -363,7 +392,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
       <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+            <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
               Chief Minister Regional Power Shift (1960–2026)
             </h2>
             <p className="text-[12px] text-[#52504A]">
@@ -384,7 +413,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
             return cabinets.cm_terms.map((t) => {
               const pct = ((t.tenure_days || 10) / totalDays) * 100;
               const isPr = t.term_type.includes("President's Rule");
-              const bg = isPr ? '#94A3B8' : (t.home_region && regColor[t.home_region]) || '#64748B';
+              const bg = isPr ? '#78716C' : (t.home_region && regColor[t.home_region]) || '#64748B';
               return (
                 <div
                   key={t.cm_term_id}
@@ -402,7 +431,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
             ['Vidarbha', '#D97706'],
             ['Marathwada', '#4338CA'],
             ['Konkan & MMR', '#B45309'],
-            ["President's Rule", '#94A3B8'],
+            ["President's Rule", '#78716C'],
           ].map(([lbl, col]) => (
             <span key={lbl} className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: col }} />
@@ -413,14 +442,14 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
       </section>
 
       {/* Cabinet Roster Table */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 ">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold text-[#0F172A]">Third Fadnavis Ministry — Tracked Periods (2024–2026)</h2>
+          <h2 className="text-[15px] font-semibold text-[#171916]">Third Fadnavis Ministry — Tracked Periods (2024–2026)</h2>
           <SourceTag label="Maharashtra Gazette / News" url="https://www.mls.org.in/" kind="official" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[12px]">
-            <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-slate-600">
+            <thead className="border-b border-[#D6D3CB] bg-[#FAF9F6] text-slate-600">
               <tr>
                 <th className="px-2.5 py-2">Minister</th>
                 <th className="px-2.5 py-2">Party</th>
@@ -431,10 +460,10 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                 <th className="px-2.5 py-2">Term</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
+            <tbody className="divide-y divide-[#EFECE4]">
               {cabinets.cabinet_2024_2026.map((c) => (
-                <tr key={c.cab_row_id} className={c.term_end ? 'bg-slate-50/70 text-slate-500' : 'hover:bg-[#F8FAFC]'}>
-                  <td className="px-2.5 py-2 font-semibold text-[#0F172A] whitespace-nowrap">{c.minister_name}</td>
+                <tr key={c.cab_row_id} className={c.term_end ? 'bg-slate-50/70 text-slate-500' : 'hover:bg-[#FAF9F6]'}>
+                  <td className="px-2.5 py-2 font-semibold text-[#171916] whitespace-nowrap">{c.minister_name}</td>
                   <td className="px-2.5 py-2 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1">
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(c.party, partyMap) }} />
@@ -462,7 +491,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+              <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                 Guardian Ministers (Palak Mantri) — All {fadnavis3Full.guardian_ministers.length} Districts
               </h2>
               <p className="text-[12px] text-[#52504A]">
@@ -474,7 +503,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {fadnavis3Full.guardian_ministers.map((g, i) => (
               <div key={i} className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-2 text-[11px]">
-                <div className="font-semibold text-[#141414]">{g.district}</div>
+                <div className="font-semibold text-[#171916]">{g.district}</div>
                 <div className="mt-0.5 flex items-center justify-between gap-1 text-[#52504A]">
                   <span className="truncate">{g.minister}</span>
                   {g.party && (
@@ -497,7 +526,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+              <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                 Incumbency Survival, Turncoats &amp; Veteran MLAs (1967–2019)
               </h2>
               <p className="text-[12px] text-[#52504A]">{mlaCareers.note}</p>
@@ -518,7 +547,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
             </div>
             <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3">
               <div className="text-[10px] uppercase text-[#52504A]">Median Winner Age (Latest)</div>
-              <div className="mt-1 text-[22px] font-bold text-[#141414]">
+              <div className="mt-1 text-[22px] font-bold text-[#171916]">
                 {mlaCareers.age_by_year[mlaCareers.age_by_year.length - 1]?.median_age ?? '—'} yrs
               </div>
               <div className="text-[10px] text-[#52504A]">
@@ -534,7 +563,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
 
           <div className="grid gap-5 lg:grid-cols-2">
             <div>
-              <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Sitting MLA Re-election Rate (1978–2019)</div>
+              <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Sitting MLA Re-election Rate (1978–2019)</div>
               <div className="h-[220px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={mlaCareers.incumbency_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
@@ -542,13 +571,13 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                     <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                     <YAxis unit="%" domain={[20, 90]} tick={{ fontSize: 10, fill: '#52504A' }} />
                     <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                    <Line type="monotone" dataKey="win_rate_pct" name="Incumbent Win %" stroke="#0F766E" strokeWidth={2.2} dot={{ r: 3 }} />
+                    <Line isAnimationActive={false} type="monotone" dataKey="win_rate_pct" name="Incumbent Win %" stroke="#0F766E" strokeWidth={2.2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             </div>
             <div>
-              <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Loyalist vs Turncoat Win Rate by Election</div>
+              <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Loyalist vs Turncoat Win Rate by Election</div>
               <div className="h-[220px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={mlaCareers.turncoat_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
@@ -557,8 +586,8 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                     <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
                     <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="same_party_pct" name="Same Party %" fill="#0F766E" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="turncoat_pct" name="Turncoat %" fill="#C2410C" radius={[2, 2, 0, 0]} />
+                    <Bar isAnimationActive={false} dataKey="same_party_pct" name="Same Party %" fill="#0F766E" radius={[2, 2, 0, 0]} />
+                    <Bar isAnimationActive={false} dataKey="turncoat_pct" name="Turncoat %" fill="#C2410C" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -567,7 +596,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
 
           <div className="grid gap-5 lg:grid-cols-2 border-t border-[#EFECE4] pt-4">
             <div className="overflow-x-auto">
-              <div className="mb-2 text-[12px] font-semibold text-[#141414]">Longest-Serving MLAs (TCPD pid-linked, through 2019)</div>
+              <div className="mb-2 text-[12px] font-semibold text-[#171916]">Longest-Serving MLAs (TCPD pid-linked, through 2019)</div>
               <table className="w-full text-left text-[11px]">
                 <thead className="border-b border-[#D6D3CB] text-[#52504A]">
                   <tr>
@@ -580,7 +609,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                 <tbody className="divide-y divide-[#F1EFEA] tabular">
                   {mlaCareers.top_mlas.slice(0, 10).map((m) => (
                     <tr key={m.pid}>
-                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{m.name}</td>
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{m.name}</td>
                       <td className="py-1.5 px-1 font-sans text-[#52504A]">{m.latest_constituency}</td>
                       <td className="py-1.5 px-1 font-sans">{m.latest_party}</td>
                       <td className="py-1.5 pl-1 text-right font-bold">{m.terms}</td>
@@ -590,7 +619,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
               </table>
             </div>
             <div className="overflow-x-auto">
-              <div className="mb-2 text-[12px] font-semibold text-[#141414]">2019 Winners Who Switched Constituencies</div>
+              <div className="mb-2 text-[12px] font-semibold text-[#171916]">2019 Winners Who Switched Constituencies</div>
               <table className="w-full text-left text-[11px]">
                 <thead className="border-b border-[#D6D3CB] text-[#52504A]">
                   <tr>
@@ -602,8 +631,8 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                 <tbody className="divide-y divide-[#F1EFEA]">
                   {mlaCareers.seat_switchers_2019.slice(0, 10).map((s, i) => (
                     <tr key={i}>
-                      <td className="py-1.5 pr-2 font-medium text-[#141414]">{s.name}</td>
-                      <td className="py-1.5 px-1 text-[#52504A]">{s.from_ac} → <strong className="text-[#141414]">{s.to_ac}</strong></td>
+                      <td className="py-1.5 pr-2 font-medium text-[#171916]">{s.name}</td>
+                      <td className="py-1.5 px-1 text-[#52504A]">{s.from_ac} → <strong className="text-[#171916]">{s.to_ac}</strong></td>
                       <td className="py-1.5 pl-1 text-right">{s.party}</td>
                     </tr>
                   ))}

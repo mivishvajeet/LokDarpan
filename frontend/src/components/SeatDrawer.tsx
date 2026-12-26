@@ -139,9 +139,9 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   </span>
                 );
               })()}
-              <span className="text-[11px] text-[#475569]">{seat.election_year}</span>
+              <span className="text-[11px] text-[#52504A]">{seat.election_year}</span>
             </div>
-            <h2 className="mt-1 text-[17px] font-bold text-[#0F172A] leading-tight">{seat.ac_name}</h2>
+            <h2 className="mt-1 text-[17px] font-bold text-[#171916] leading-tight">{seat.ac_name}</h2>
             <p className="text-[12px] text-[#52504A]">
               {seat.district || 'District Not available'} · {seat.region || 'Region Not available'}
             </p>
@@ -226,9 +226,9 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
         {subTab === 'history' && (
           <>
             {/* Winner Card */}
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">Winner ({seat.election_year})</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#52504A]">Winner ({seat.election_year})</span>
                 <span
                   className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-white"
                   style={{ backgroundColor: pColor }}
@@ -237,17 +237,17 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   {seat.winner_party}
                 </span>
               </div>
-              <div className="mt-1 text-[15px] font-bold text-[#0F172A]">{seat.winner_name}</div>
-              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#475569] tabular">
-                <span>Votes: <strong className="text-[#0F172A]">{fmtNum(seat.winner_votes)}</strong></span>
-                <span>Share: <strong className="text-[#0F172A]">{fmtPct(seat.winner_vote_pct)}</strong></span>
+              <div className="mt-1 text-[15px] font-bold text-[#171916]">{seat.winner_name}</div>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#52504A] tabular">
+                <span>Votes: <strong className="text-[#171916]">{fmtNum(seat.winner_votes)}</strong></span>
+                <span>Share: <strong className="text-[#171916]">{fmtPct(seat.winner_vote_pct)}</strong></span>
               </div>
               {seat.runnerup_name && (
-                <div className="mt-2 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[12px]">
-                  <span className="text-[#475569]">
-                    Runner-up: <strong className="text-[#0F172A]">{seat.runnerup_name}</strong> ({seat.runnerup_party})
+                <div className="mt-2 pt-2 border-t border-[#D6D3CB] flex items-center justify-between text-[12px]">
+                  <span className="text-[#52504A]">
+                    Runner-up: <strong className="text-[#171916]">{seat.runnerup_name}</strong> ({seat.runnerup_party})
                   </span>
-                  <span className="tabular text-[#475569]">{fmtNum(seat.runnerup_votes)}</span>
+                  <span className="tabular text-[#52504A]">{fmtNum(seat.runnerup_votes)}</span>
                 </div>
               )}
             </div>
@@ -327,7 +327,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                     >
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="tabular font-semibold text-[#0F172A]">{h.election_year}</span>
+                          <span className="tabular font-semibold text-[#171916]">{h.election_year}</span>
                           {h.election_type === 'By-election' && (
                             <span className="rounded bg-indigo-50 border border-indigo-200 px-1 py-0.2 text-[9px] font-semibold uppercase text-indigo-700">
                               By-poll
@@ -337,13 +337,13 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                             className="inline-block h-2 w-2 rounded-full"
                             style={{ backgroundColor: partyColor(h.winner_party, partyMap) }}
                           />
-                          <span className="font-medium text-[#0F172A]">{h.winner_party}</span>
+                          <span className="font-medium text-[#171916]">{h.winner_party}</span>
                         </div>
-                        <div className="truncate text-[11px] text-[#475569]">{h.winner_name}</div>
+                        <div className="truncate text-[11px] text-[#52504A]">{h.winner_name}</div>
                       </div>
                       <div className="text-right tabular shrink-0">
-                        <div className="font-medium text-[#0F172A]">{fmtPct(h.winner_vote_pct)}</div>
-                        <div className="text-[10px] text-[#475569]">M: {fmtPct(h.margin_pct)}</div>
+                        <div className="font-medium text-[#171916]">{fmtPct(h.winner_vote_pct)}</div>
+                        <div className="text-[10px] text-[#52504A]">M: {fmtPct(h.margin_pct)}</div>
                       </div>
                     </div>
                   ))}
@@ -366,8 +366,8 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                     Weight {activeMinister.portfolio_weight}
                   </span>
                 </div>
-                <div className="text-[14px] font-bold text-[#0F172A]">{activeMinister.minister_name}</div>
-                <p className="text-[12px] text-[#475569]">{activeMinister.portfolios_held}</p>
+                <div className="text-[14px] font-bold text-[#171916]">{activeMinister.minister_name}</div>
+                <p className="text-[12px] text-[#52504A]">{activeMinister.portfolios_held}</p>
                 {activeMinister.change_note && (
                   <p className="text-[11px] text-indigo-800">{activeMinister.change_note}</p>
                 )}
@@ -419,9 +419,9 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
             </div>
 
             {treeNode && (
-              <div className="rounded-lg border border-[#E2E8F0] p-3 space-y-2">
+              <div className="rounded-lg border border-[#D6D3CB] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[12px] font-semibold text-[#0F172A]">Mini Political Tree</h3>
+                  <h3 className="text-[12px] font-semibold text-[#171916]">Mini Political Tree</h3>
                   <button
                     onClick={() => onJumpToTree(treeNode.id)}
                     className="inline-flex items-center gap-0.5 text-[11px] font-medium text-teal-700 hover:underline"
@@ -429,14 +429,14 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                     Open full tree <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <div className="text-[11px] text-[#475569]">
+                <div className="text-[11px] text-[#52504A]">
                   <strong>Trajectory:</strong> {treeNode.trajectory || 'Not available'}
                 </div>
                 {miniEdges.length > 0 && (
                   <ul className="space-y-1 text-[11px]">
                     {miniEdges.map((e, idx) => (
-                      <li key={idx} className="flex items-center justify-between rounded bg-[#F8FAFC] px-2 py-1">
-                        <span className="text-[#0F172A]">{e.label}</span>
+                      <li key={idx} className="flex items-center justify-between rounded bg-[#FAF9F6] px-2 py-1">
+                        <span className="text-[#171916]">{e.label}</span>
                         <span className="text-[10px] uppercase text-slate-500">{e.edge_type.replace('_', ' ')}</span>
                       </li>
                     ))}
@@ -446,7 +446,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
             )}
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] text-[#475569]">Affidavit linkage: Prakash et al. (2019)</span>
+              <span className="text-[11px] text-[#52504A]">Affidavit linkage: Prakash et al. (2019)</span>
               <SourceTag label="ADR / MyNeta" url="https://www.myneta.info/" kind="affidavit" />
             </div>
           </div>
@@ -474,7 +474,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   {dm && (
                     <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-[12px] font-semibold text-[#141414]">Census 2011 — {dm.district}</h3>
+                        <h3 className="text-[12px] font-semibold text-[#171916]">Census 2011 — {dm.district}</h3>
                         <SourceTag label="Census 2011" url={dm.source_url} kind="official" />
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-[12px] tabular">
@@ -490,7 +490,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   {pcaDist && (
                     <div className="rounded-lg border border-[#D6D3CB] bg-white p-3 space-y-2">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-[12px] font-semibold text-[#141414]">Census 2011 PCA — {pcaDist.district}</h3>
+                        <h3 className="text-[12px] font-semibold text-[#171916]">Census 2011 PCA — {pcaDist.district}</h3>
                         <SourceTag label="District-level only" url={censusPca?.source_url} kind="official" />
                       </div>
                       <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular">
@@ -524,7 +524,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
 
             <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-1.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-[12px] font-semibold text-[#141414]">District Sugar Belt (mahasugar.in)</h3>
+                <h3 className="text-[12px] font-semibold text-[#171916]">District Sugar Belt (mahasugar.in)</h3>
                 <SourceTag label="District-level only" url="https://mahasugar.in/sugar-factories.php" kind="official" />
               </div>
               {(() => {
@@ -533,11 +533,11 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                   <div className="grid grid-cols-2 gap-2 text-[12px] tabular">
                     <div>
                       <span className="text-[10px] uppercase text-[#52504A] block">Registered Mills</span>
-                      <strong className="text-[16px] text-[#141414]">{sg.factories}</strong>
+                      <strong className="text-[16px] text-[#171916]">{sg.factories}</strong>
                     </div>
                     <div>
                       <span className="text-[10px] uppercase text-[#52504A] block">Total Capacity (TCD)</span>
-                      <strong className="text-[16px] text-[#141414]">{sg.total_tcd.toLocaleString('en-IN')}</strong>
+                      <strong className="text-[16px] text-[#171916]">{sg.total_tcd.toLocaleString('en-IN')}</strong>
                     </div>
                   </div>
                 ) : (
@@ -546,12 +546,12 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
               })()}
             </div>
 
-            <div className="rounded-lg border border-[#E2E8F0] p-3 space-y-1.5">
+            <div className="rounded-lg border border-[#D6D3CB] p-3 space-y-1.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-[12px] font-semibold text-[#0F172A]">Region-Level Context ({seat.region})</h3>
+                <h3 className="text-[12px] font-semibold text-[#171916]">Region-Level Context ({seat.region})</h3>
                 <SourceTag label="Region-level only" kind="derived" />
               </div>
-              <p className="text-[12px] text-[#475569]">
+              <p className="text-[12px] text-[#52504A]">
                 {regionDriver?.key_catalyst_note || 'No region-level driver record loaded.'}
               </p>
               <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
@@ -631,9 +631,9 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
 };
 
 const Stat: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
-  <div className="rounded-lg border border-[#E2E8F0] p-2.5">
-    <div className="text-[10px] font-medium uppercase tracking-wide text-[#475569]">{label}</div>
-    <div className="mt-0.5 text-[13px] font-semibold text-[#0F172A] tabular">{value}</div>
+  <div className="rounded-lg border border-[#D6D3CB] p-2.5">
+    <div className="text-[10px] font-medium uppercase tracking-wide text-[#52504A]">{label}</div>
+    <div className="mt-0.5 text-[13px] font-semibold text-[#171916] tabular">{value}</div>
     {hint && <div className="mt-0.5 text-[10px] text-slate-400">{hint}</div>}
   </div>
 );

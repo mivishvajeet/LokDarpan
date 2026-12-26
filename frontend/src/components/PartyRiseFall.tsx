@@ -150,7 +150,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">
             Chapter II · Interactive Longitudinal Explorer
           </div>
-          <h1 className="font-editorial text-[32px] font-semibold tracking-tight text-[#141414] leading-tight">
+          <h1 className="font-editorial text-[32px] font-semibold tracking-tight text-[#171916] leading-tight">
             Party Rise and Fall (1962–2024)
           </h1>
           <p className="mt-1 text-[13px] text-[#52504A]">
@@ -177,7 +177,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 key={k}
                 onClick={() => setMetric(k)}
                 className={`rounded px-2.5 py-1 font-medium transition-colors ${
-                  metric === k ? 'bg-[#141414] text-[#FAF9F6]' : 'text-[#52504A] hover:text-[#141414]'
+                  metric === k ? 'bg-[#171916] text-[#FAF9F6]' : 'text-[#52504A] hover:text-[#171916]'
                 }`}
               >
                 {lbl}
@@ -193,8 +193,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 onClick={() => setEraId(e.id)}
                 className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   eraId === e.id
-                    ? 'border-[#141414] bg-[#141414] text-[#FAF9F6]'
-                    : 'border-[#D6D3CB] bg-white text-[#52504A] hover:border-[#141414]'
+                    ? 'border-[#171916] bg-[#171916] text-[#FAF9F6]'
+                    : 'border-[#D6D3CB] bg-white text-[#52504A] hover:border-[#171916]'
                 }`}
               >
                 {e.label}
@@ -214,8 +214,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 onClick={() => toggleParty(p)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-all ${
                   on
-                    ? 'border-transparent text-white shadow-sm'
-                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#141414]'
+                    ? 'border-transparent text-white '
+                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#171916]'
                 }`}
                 style={on ? { backgroundColor: partyColor(p, partyMap) } : undefined}
               >
@@ -228,7 +228,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               setActiveParties(DEFAULT_ON);
               setEraId('all');
             }}
-            className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#52504A] hover:text-[#141414]"
+            className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#52504A] hover:text-[#171916]"
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
@@ -255,9 +255,9 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               {era.min <= 2009 && era.max >= 2009 && (
-                <ReferenceLine x={2009} stroke="#94A3B8" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
+                <ReferenceLine x={2009} stroke="#78716C" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
               )}
-              <ReferenceLine x={selectedYear} stroke="#141414" strokeWidth={1.5} strokeOpacity={0.35} />
+              <ReferenceLine x={selectedYear} stroke="#171916" strokeWidth={1.5} strokeOpacity={0.35} />
               {activeParties.map((p) => (
                 <Line
                   key={p}
@@ -269,6 +269,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   dot={{ r: 3.5, cursor: 'pointer' }}
                   activeDot={{ r: 6 }}
                   connectNulls={false}
+                  isAnimationActive={false}
                 />
               ))}
             </LineChart>
@@ -282,7 +283,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
       {/* Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
       <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-editorial text-[22px] font-semibold text-[#141414]">
+          <h2 className="font-editorial text-[22px] font-semibold text-[#171916]">
             Election Snapshot — {selectedYear} Assembly
           </h2>
           <div className="flex flex-wrap gap-1">
@@ -292,8 +293,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 onClick={() => setSelectedYear(y)}
                 className={`rounded border px-2 py-0.5 text-[11px] tabular font-semibold transition-colors ${
                   selectedYear === y
-                    ? 'border-[#141414] bg-[#141414] text-[#FAF9F6]'
-                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#141414]'
+                    ? 'border-[#171916] bg-[#171916] text-[#FAF9F6]'
+                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#171916]'
                 }`}
               >
                 {y}
@@ -335,7 +336,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <tbody className="divide-y divide-[#F1EFEA] tabular">
                   {strikeTable.slice(0, 8).map((r) => (
                     <tr key={r.party} className="hover:bg-[#FAF9F6]">
-                      <td className="py-1.5 pr-2 font-sans font-semibold text-[#141414]">
+                      <td className="py-1.5 pr-2 font-sans font-semibold text-[#171916]">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: partyColor(r.party, partyMap) }} />
                           {r.party}
@@ -365,7 +366,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
       {/* Party Lineage River */}
       <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+          <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
             Party Lineage River — Splits & Mergers (1960–2026)
           </h2>
           <SourceTag label="ECI Orders / Legislature" url="https://www.eci.gov.in/" kind="official" />
@@ -378,7 +379,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#141414]">Pedersen Volatility (%)</h2>
+              <h2 className="text-[14px] font-semibold text-[#171916]">Pedersen Volatility (%)</h2>
               <p className="text-[11px] text-[#52504A]">Raw vs lineage-harmonized.</p>
             </div>
             <SourceTag label="Derived" kind="derived" />
@@ -390,8 +391,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <XAxis dataKey="pair" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                <Bar dataKey="Raw" fill="#D97706" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="Lineage" fill="#0F766E" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Raw" fill="#D97706" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Lineage" fill="#0F766E" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -400,7 +401,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#141414]">Deposits Forfeited (%)</h2>
+              <h2 className="text-[14px] font-semibold text-[#171916]">Deposits Forfeited (%)</h2>
               <p className="text-[11px] text-[#52504A]">TCPD 1962–2019 (33,802 cands).</p>
             </div>
             <SourceTag label="TCPD" kind="official" />
@@ -412,7 +413,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <XAxis dataKey="year" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} domain={[0, 100]} />
                 <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                <Bar dataKey="forfeited_pct" name="Forfeited %" fill="#9A3412" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="forfeited_pct" name="Forfeited %" fill="#9A3412" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -421,7 +422,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#141414]">Gallagher Disproportionality</h2>
+              <h2 className="text-[14px] font-semibold text-[#171916]">Gallagher Disproportionality</h2>
               <p className="text-[11px] text-[#52504A]">FPTP vote→seat distortion (higher = steeper sweep).</p>
             </div>
             <SourceTag label="Derived" kind="derived" />
@@ -433,7 +434,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <XAxis dataKey="year" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                <Line type="monotone" dataKey="gallagher" name="Gallagher Index" stroke="#141414" strokeWidth={2.2} dot={{ r: 3 }} />
+                <Line isAnimationActive={false} type="monotone" dataKey="gallagher" name="Gallagher Index" stroke="#171916" strokeWidth={2.2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -442,7 +443,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3 lg:col-span-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#141414]">Women MLAs Elected (1962–2024)</h2>
+              <h2 className="text-[14px] font-semibold text-[#171916]">Women MLAs Elected (1962–2024)</h2>
               <p className="text-[11px] text-[#52504A]">All 14 Assembly cycles computed from candidate sex fields (TCPD & ECI).</p>
             </div>
             <SourceTag label="Official" kind="official" />
@@ -454,7 +455,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                <Bar dataKey="Won" name="Women MLAs Won" fill="#4338CA" radius={[3, 3, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Won" name="Women MLAs Won" fill="#4338CA" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -466,7 +467,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <section className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#141414]">Closest Races ({selectedYear})</h2>
+              <h2 className="text-[15px] font-semibold text-[#171916]">Closest Races ({selectedYear})</h2>
               <span className="text-[10px] text-[#52504A]">Click row → open on map</span>
             </div>
             <div className="overflow-x-auto">
@@ -486,7 +487,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                       onClick={() => onJumpToSeat?.(selectedYear, c.ac_key)}
                       className="cursor-pointer hover:bg-[#FAF9F6]"
                     >
-                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{c.ac_name}</td>
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{c.ac_name}</td>
                       <td className="py-1.5 px-1 font-sans">
                         <span className="inline-flex items-center gap-1">
                           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(c.winner_party, partyMap) }} />
@@ -504,7 +505,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
 
           <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#141414]">Biggest Swings ({selectedYear})</h2>
+              <h2 className="text-[15px] font-semibold text-[#171916]">Biggest Swings ({selectedYear})</h2>
               <SourceTag label="Comparable era only" kind="derived" />
             </div>
             {swingExtremes[String(selectedYear)].biggest_swings.length === 0 ? (
@@ -528,7 +529,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                         onClick={() => onJumpToSeat?.(selectedYear, s.ac_key)}
                         className="cursor-pointer hover:bg-[#FAF9F6]"
                       >
-                        <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{s.ac_name}</td>
+                        <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{s.ac_name}</td>
                         <td className="py-1.5 px-1 font-sans text-[#52504A]">{s.winner_party_from} → {s.winner_party_to}</td>
                         <td className={`py-1.5 pl-1 text-right font-bold ${s.nda_vote_pct_change_pp >= 0 ? 'text-teal-800' : 'text-orange-800'}`}>
                           {s.nda_vote_pct_change_pp > 0 ? '+' : ''}{s.nda_vote_pct_change_pp.toFixed(1)} pp
@@ -549,7 +550,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#141414]">Spatial Swing Clustering (Global Moran’s I)</h2>
+                <h2 className="text-[15px] font-semibold text-[#171916]">Spatial Swing Clustering (Global Moran’s I)</h2>
                 <p className="text-[11px] text-[#52504A]">Queen contiguity, 999 permutations; zero swing across 2004→2009.</p>
               </div>
               <SourceTag label="libpysal / esda" kind="derived" />
@@ -566,9 +567,9 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                   <XAxis dataKey="pair" tick={{ fontSize: 10, fill: '#52504A' }} />
                   <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
-                  <ReferenceLine y={0} stroke="#141414" />
+                  <ReferenceLine y={0} stroke="#171916" />
                   <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                  <Bar dataKey="I" name="Moran's I" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey="I" name="Moran's I" fill="#0F766E" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -577,7 +578,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#141414]">Incumbent Re-election Model (2014→2019)</h2>
+                <h2 className="text-[15px] font-semibold text-[#171916]">Incumbent Re-election Model (2014→2019)</h2>
                 <p className="text-[11px] text-[#52504A]">
                   n = {analytics.reelection_model.n_total} · Test AUC = <strong>{analytics.reelection_model.test_roc_auc}</strong> · Associations, not causes.
                 </p>
@@ -591,7 +592,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 return (
                   <div key={c.feature} className="space-y-1">
                     <div className="flex justify-between text-[11px]">
-                      <span className="font-medium text-[#141414]">{c.label}</span>
+                      <span className="font-medium text-[#171916]">{c.label}</span>
                       <span className="tabular text-[#52504A]">
                         OR {c.odds_ratio_1sd.toFixed(2)}× · [{c.ci95_low.toFixed(2)}, {c.ci95_high.toFixed(2)}]
                       </span>
@@ -614,7 +615,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
       {regionalMatrix.length > 0 && (
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold text-[#141414]">Regional Seat Breakdown ({selectedYear})</h2>
+            <h2 className="text-[15px] font-semibold text-[#171916]">Regional Seat Breakdown ({selectedYear})</h2>
             <SourceTag label="2009+ exact seats" kind="official" />
           </div>
           <div className="overflow-x-auto">
@@ -638,7 +639,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                         {Number(row[p]) > 0 ? row[p] : '·'}
                       </td>
                     ))}
-                    <td className="py-1.5 pl-2 text-right font-bold text-[#141414]">{row.total}</td>
+                    <td className="py-1.5 pl-2 text-right font-bold text-[#171916]">{row.total}</td>
                   </tr>
                 ))}
               </tbody>
@@ -671,7 +672,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                   Fortress Strongholds vs Battlegrounds (2009–2024)
                 </h2>
                 <p className="text-[12px] text-[#52504A]">{strongholds.note}</p>
@@ -679,7 +680,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={exportCsv}
-                  className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-medium text-[#141414] hover:bg-[#EFECE4]"
+                  className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-medium text-[#171916] hover:bg-[#EFECE4]"
                 >
                   <Download className="h-3 w-3" /> CSV ({filtered.length})
                 </button>
@@ -696,7 +697,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   <button
                     key={id}
                     onClick={() => setStMode(id)}
-                    className={`rounded px-2.5 py-0.5 font-medium ${stMode === id ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                    className={`rounded px-2.5 py-0.5 font-medium ${stMode === id ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                   >
                     {lbl}
                   </button>
@@ -731,7 +732,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                       onClick={() => onJumpToSeat?.(2024, s.ac_key)}
                       className="cursor-pointer hover:bg-[#FAF9F6]"
                     >
-                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{s.ac_name} <span className="text-[10px] text-[#78716C]">({s.ac_no})</span></td>
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{s.ac_name} <span className="text-[10px] text-[#78716C]">({s.ac_no})</span></td>
                       <td className="py-1.5 px-2 font-sans text-[#52504A]">{s.district}</td>
                       {([s.p2009, s.p2014, s.p2019, s.p2024] as const).map((p, idx) => (
                         <td key={idx} className="py-1.5 px-1 text-center font-sans">
@@ -758,7 +759,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+              <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                 Pre-1960 Prologue — Bombay State Assemblies (1952 &amp; 1957)
               </h2>
               <p className="text-[12px] text-[#52504A]">
@@ -771,7 +772,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             {bombay1957.bombay_elections.map((be) => (
               <div key={be.year} className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3.5 space-y-2">
                 <div className="flex items-baseline justify-between">
-                  <div className="font-editorial text-[18px] font-semibold text-[#141414]">Bombay State {be.year}</div>
+                  <div className="font-editorial text-[18px] font-semibold text-[#171916]">Bombay State {be.year}</div>
                   <div className="text-[11px] tabular text-[#52504A]">
                     {be.constituencies} constituencies · {be.total_candidates.toLocaleString('en-IN')} candidates
                   </div>
@@ -809,7 +810,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                   By-Elections Archive (1963–2026, n = {byelections.length})
                 </h2>
                 <p className="text-[12px] text-[#52504A]">
@@ -830,7 +831,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   <button
                     key={id}
                     onClick={() => setByDecade(id)}
-                    className={`rounded px-2.5 py-0.5 font-medium ${byDecade === id ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                    className={`rounded px-2.5 py-0.5 font-medium ${byDecade === id ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                   >
                     {lbl}
                   </button>
@@ -841,7 +842,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 value={bySearch}
                 onChange={(e) => setBySearch(e.target.value)}
                 placeholder="Filter seat, winner, party…"
-                className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1 text-[12px] outline-none focus:border-[#141414]"
+                className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1 text-[12px] outline-none focus:border-[#171916]"
               />
             </div>
             <div className="max-h-[360px] overflow-auto">
@@ -874,11 +875,11 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                           className={jumpable ? 'cursor-pointer hover:bg-[#FAF9F6]' : 'hover:bg-[#FAF9F6]'}
                         >
                           <td className="py-1.5 pr-2 font-semibold">{r.election_year}</td>
-                          <td className="py-1.5 px-2 font-sans font-medium text-[#141414]">
+                          <td className="py-1.5 px-2 font-sans font-medium text-[#171916]">
                             {r.ac_name}
                             {r.district && <span className="ml-1 text-[10px] text-[#78716C]">{r.district}</span>}
                           </td>
-                          <td className="py-1.5 px-2 font-sans text-[#141414]">{r.winner_name}</td>
+                          <td className="py-1.5 px-2 font-sans text-[#171916]">{r.winner_name}</td>
                           <td className="py-1.5 px-2 font-sans">
                             <span className="inline-flex items-center gap-1">
                               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(r.winner_party, partyMap) }} />
@@ -913,7 +914,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
 const MiniKpi: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
   <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-2.5">
     <div className="text-[9px] font-semibold uppercase tracking-wider text-[#52504A]">{label}</div>
-    <div className="mt-0.5 text-[18px] font-bold tabular text-[#141414]">{value}</div>
+    <div className="mt-0.5 text-[18px] font-bold tabular text-[#171916]">{value}</div>
     {hint && <div className="text-[10px] text-[#78716C]">{hint}</div>}
   </div>
 );

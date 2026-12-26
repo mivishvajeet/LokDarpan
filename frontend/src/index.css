@@ -5,9 +5,10 @@
 @layer base {
   html,
   body {
-    background-color: #faf9f6;
-    color: #141414;
+    background-color: #f4f1e9;
+    color: #171916;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
   }
 
   .font-editorial {

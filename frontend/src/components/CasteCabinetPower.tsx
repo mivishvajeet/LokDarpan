@@ -80,21 +80,21 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
         <div>
           <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">Chapter III · Social Coalition & Political Economy</div>
-          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#141414] leading-tight">Caste, Cooperatives and Cabinet Power</h1>
+          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#171916] leading-tight">Caste, Cooperatives and Cabinet Power</h1>
           <p className="mt-1 text-[13px] text-[#52504A]">
             Census 2011, litigated commission estimates, CSDS–Lokniti surveys, official sugar factories (mahasugar.in), and ADR/MyNeta affidavits (as of {bundle.disparity.as_of_date}).
           </p>
         </div>
-        <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px]">
+        <div className="inline-flex rounded-lg border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[12px]">
           <button
             onClick={() => setWeightMode('max')}
-            className={`rounded-md px-3 py-1 font-medium transition-colors ${weightMode === 'max' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#475569]'}`}
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${weightMode === 'max' ? 'bg-white text-[#171916] ' : 'text-[#52504A]'}`}
           >
             Max Portfolio Weight
           </button>
           <button
             onClick={() => setWeightMode('sum')}
-            className={`rounded-md px-3 py-1 font-medium transition-colors ${weightMode === 'sum' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#475569]'}`}
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${weightMode === 'sum' ? 'bg-white text-[#171916] ' : 'text-[#52504A]'}`}
           >
             Sum Weight (Sensitivity)
           </button>
@@ -113,11 +113,11 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
 
       {/* Portfolio Power Disparity */}
       <section className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 ">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-semibold text-[#0F172A]">Cabinet Power vs Ruling Seats by Region</h2>
-              <p className="text-[11px] text-[#475569]">
+              <h2 className="text-[15px] font-semibold text-[#171916]">Cabinet Power vs Ruling Seats by Region</h2>
+              <p className="text-[11px] text-[#52504A]">
                 {bundle.disparity.active_tracked_ministers} active tracked senior ministers ({weightMode === 'max' ? bundle.disparity.total_max_points : bundle.disparity.total_sum_points} pts).
               </p>
             </div>
@@ -126,17 +126,17 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={regionChart} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="region" tick={{ fontSize: 10, fill: '#475569' }} />
-                <YAxis unit="%" tick={{ fontSize: 11, fill: '#475569' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#D6D3CB" />
+                <XAxis dataKey="region" tick={{ fontSize: 10, fill: '#52504A' }} />
+                <YAxis unit="%" tick={{ fontSize: 11, fill: '#52504A' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #D6D3CB', borderRadius: 8, fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Portfolio Share %" fill="#0F172A" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="Ruling MLA Share %" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Portfolio Share %" fill="#171916" radius={[3, 3, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Ruling MLA Share %" fill="#0F766E" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 overflow-x-auto border-t border-[#F1F5F9] pt-2">
+          <div className="mt-3 overflow-x-auto border-t border-[#EFECE4] pt-2">
             <table className="w-full text-left text-[11px] tabular">
               <thead className="text-slate-500">
                 <tr>
@@ -146,10 +146,10 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <th className="py-1 text-right">Disparity Index</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-[#EFECE4]">
                 {bundle.disparity.by_region.map((r) => (
                   <tr key={r.region}>
-                    <td className="py-1 font-sans font-medium text-[#0F172A]">{r.region.replace(' and Mumbai MMR', ' & MMR')}</td>
+                    <td className="py-1 font-sans font-medium text-[#171916]">{r.region.replace(' and Mumbai MMR', ' & MMR')}</td>
                     <td className="py-1 text-right">{r.ministers}</td>
                     <td className="py-1 text-right">{weightMode === 'max' ? r.max_weight_points : r.sum_weight_points}</td>
                     <td className="py-1 text-right font-semibold">{(weightMode === 'max' ? r.disparity_index_max : r.disparity_index_sum)?.toFixed(2) ?? '—'}×</td>
@@ -160,30 +160,30 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 ">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-semibold text-[#0F172A]">Tracked Cabinet Share by Sourced Group</h2>
-              <p className="text-[11px] text-[#475569]">Sourced from public profiles only; unsourced shown as “Not available”.</p>
+              <h2 className="text-[15px] font-semibold text-[#171916]">Tracked Cabinet Share by Sourced Group</h2>
+              <p className="text-[11px] text-[#52504A]">Sourced from public profiles only; unsourced shown as “Not available”.</p>
             </div>
             <SourceTag label="Legislature / News" kind="news" />
           </div>
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={casteChart} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="group" tick={{ fontSize: 10, fill: '#475569' }} />
-                <YAxis unit="%" tick={{ fontSize: 11, fill: '#475569' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#D6D3CB" />
+                <XAxis dataKey="group" tick={{ fontSize: 10, fill: '#52504A' }} />
+                <YAxis unit="%" tick={{ fontSize: 11, fill: '#52504A' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #D6D3CB', borderRadius: 8, fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Portfolio Share %" fill="#4338CA" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="Minister Share %" fill="#94A3B8" radius={[3, 3, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Portfolio Share %" fill="#4338CA" radius={[3, 3, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="Minister Share %" fill="#78716C" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#F1F5F9] pt-2.5 text-[11px]">
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EFECE4] pt-2.5 text-[11px]">
             {bundle.disparity.by_party.map((p) => (
-              <span key={p.party} className="inline-flex items-center gap-1.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-1 tabular">
+              <span key={p.party} className="inline-flex items-center gap-1.5 rounded bg-[#FAF9F6] border border-[#D6D3CB] px-2 py-1 tabular">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(p.party, partyMap) }} />
                 <strong>{p.party}</strong>: {p.ministers} min ({weightMode === 'max' ? p.share_max_pct : p.share_sum_pct}%)
               </span>
@@ -193,11 +193,11 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
       </section>
 
       {/* CSDS-Lokniti 2014 Post-Poll Survey */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm space-y-4">
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-5  space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">Community Vote Share — 2014 Assembly (Published Table)</h2>
-            <p className="text-[12px] text-[#475569]">Only groups and years actually published by CSDS–Lokniti are displayed.</p>
+            <h2 className="text-[15px] font-semibold text-[#171916]">Community Vote Share — 2014 Assembly (Published Table)</h2>
+            <p className="text-[12px] text-[#52504A]">Only groups and years actually published by CSDS–Lokniti are displayed.</p>
           </div>
           <SourceTag label="Survey Estimate (CSDS–Lokniti); ECI does not record votes by caste" url="https://www.lokniti.org/" kind="survey" />
         </div>
@@ -222,7 +222,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   return (
                     <td
                       className="px-3 py-2 text-center font-semibold border border-[#FAF9F6]"
-                      style={{ backgroundColor: `rgba(${rgb}, ${alpha})`, color: dark ? '#FFFFFF' : '#141414' }}
+                      style={{ backgroundColor: `rgba(${rgb}, ${alpha})`, color: dark ? '#FFFFFF' : '#171916' }}
                     >
                       {val}%
                     </td>
@@ -230,7 +230,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 };
                 return (
                   <tr key={r.demo_id}>
-                    <td className="px-3 py-2 font-sans font-medium text-[#141414] whitespace-nowrap">{r.sub_group}</td>
+                    <td className="px-3 py-2 font-sans font-medium text-[#171916] whitespace-nowrap">{r.sub_group}</td>
                     {cell(r.csds_inc_vote_pct, '15, 118, 110')}
                     {cell(r.csds_ncp_vote_pct, '67, 56, 202')}
                     {cell(r.csds_bjp_vote_pct, '217, 119, 6')}
@@ -247,13 +247,13 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
         {csds2014Regional.length > 0 && (
           <div className="border-t border-[#D6D3CB] pt-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[13px] font-semibold text-[#141414]">2014 Regional Maratha–Kunbi Vote Split (Published Headlines)</h3>
+              <h3 className="text-[13px] font-semibold text-[#171916]">2014 Regional Maratha–Kunbi Vote Split (Published Headlines)</h3>
               <SourceTag label="Survey Estimate (CSDS–Lokniti)" url="https://www.lokniti.org/" kind="survey" />
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
               {csds2014Regional.map((r) => (
                 <div key={r.demo_id} className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-2.5 text-[11px]">
-                  <div className="font-semibold text-[#141414]">{r.sub_group}</div>
+                  <div className="font-semibold text-[#171916]">{r.sub_group}</div>
                   <div className="mt-1 space-y-0.5 tabular">
                     {r.csds_bjp_vote_pct != null && <div className="text-amber-800"><strong>BJP:</strong> {r.csds_bjp_vote_pct}%</div>}
                     {r.csds_shs_vote_pct != null && <div className="text-orange-900"><strong>SHS:</strong> {r.csds_shs_vote_pct}%</div>}
@@ -266,17 +266,17 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
         )}
 
         {/* 2024 Headlines */}
-        <div className="border-t border-[#E2E8F0] pt-4">
+        <div className="border-t border-[#D6D3CB] pt-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[13px] font-semibold text-[#0F172A]">2024 Assembly Post-Poll Survey Headlines (n = 3,959 · 40 ACs / 160 Polling Stations)</h3>
+            <h3 className="text-[13px] font-semibold text-[#171916]">2024 Assembly Post-Poll Survey Headlines (n = 3,959 · 40 ACs / 160 Polling Stations)</h3>
             <SourceTag label="Survey Estimate (CSDS–Lokniti)" url="https://www.thehindu.com/" kind="survey" />
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             {csds2024.map((r) => (
               <div key={r.demo_id} className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
                 <div className="text-[11px] font-semibold text-amber-950">{r.sub_group}</div>
-                <div className="mt-1 text-[22px] font-bold tabular text-[#0F172A]">~{r.csds_bjp_vote_pct}%</div>
-                <p className="mt-1 text-[11px] text-[#475569]">{r.note}</p>
+                <div className="mt-1 text-[22px] font-bold tabular text-[#171916]">~{r.csds_bjp_vote_pct}%</div>
+                <p className="mt-1 text-[11px] text-[#52504A]">{r.note}</p>
               </div>
             ))}
           </div>
@@ -285,24 +285,24 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
 
       {/* Census 2011 & Commission Estimates */}
       <section className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 ">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">Official Census 2011 Composition</h2>
+            <h2 className="text-[15px] font-semibold text-[#171916]">Official Census 2011 Composition</h2>
             <SourceTag label="Census 2011 (Official Count)" url="https://censusindia.gov.in/" kind="official" />
           </div>
           <table className="w-full text-left text-[12px]">
-            <thead className="border-b border-[#E2E8F0] text-slate-500">
+            <thead className="border-b border-[#D6D3CB] text-slate-500">
               <tr>
                 <th className="py-1.5">Group</th>
                 <th className="py-1.5 text-right">Population</th>
                 <th className="py-1.5 text-right">Share %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] tabular">
+            <tbody className="divide-y divide-[#EFECE4] tabular">
               {censusRows.map((r) => (
                 <tr key={r.demo_id}>
-                  <td className="py-1.5 font-sans font-medium text-[#0F172A]">{r.sub_group}</td>
-                  <td className="py-1.5 text-right text-[#475569]">{fmtNum(r.population_count)}</td>
+                  <td className="py-1.5 font-sans font-medium text-[#171916]">{r.sub_group}</td>
+                  <td className="py-1.5 text-right text-[#52504A]">{fmtNum(r.population_count)}</td>
                   <td className="py-1.5 text-right font-semibold">{r.est_population_pct?.toFixed(2)}%</td>
                 </tr>
               ))}
@@ -310,19 +310,19 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           </table>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm space-y-3">
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5  space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">Commission Estimates (Non-Census)</h2>
+            <h2 className="text-[15px] font-semibold text-[#171916]">Commission Estimates (Non-Census)</h2>
             <SourceTag label="Litigated / Commission" url="https://main.sci.gov.in/" kind="commission" />
           </div>
           {commRows.map((r) => (
             <div key={r.demo_id} className="rounded-lg border border-orange-200 bg-orange-50/40 p-3">
               <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-[#0F172A]">{r.sub_group}</span>
+                <span className="text-[13px] font-semibold text-[#171916]">{r.sub_group}</span>
                 <span className="tabular text-[15px] font-bold text-orange-900">~{r.est_population_pct}%</span>
               </div>
               <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-orange-800">{r.data_type_flag}</div>
-              <p className="mt-1 text-[12px] text-[#475569]">{r.note}</p>
+              <p className="mt-1 text-[12px] text-[#52504A]">{r.note}</p>
             </div>
           ))}
         </div>
@@ -333,7 +333,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+              <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                 The Sugar Cooperative Belt — {sugarBundle.total_factories_parsed} Registered Mills
               </h2>
               <p className="text-[12px] text-[#52504A]">{sugarBundle.note}</p>
@@ -349,9 +349,9 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 10, fill: '#52504A' }} />
-                <YAxis type="category" dataKey="district" width={120} tick={{ fontSize: 11, fill: '#141414' }} />
+                <YAxis type="category" dataKey="district" width={120} tick={{ fontSize: 11, fill: '#171916' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                <Bar dataKey="factories" name="Registered Mills" fill="#B45309" radius={[0, 3, 3, 0]} />
+                <Bar isAnimationActive={false} dataKey="factories" name="Registered Mills" fill="#B45309" radius={[0, 3, 3, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -374,7 +374,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
             return (
               <div className="grid gap-4 border-t border-[#EFECE4] pt-4 lg:grid-cols-2">
                 <div>
-                  <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Profit vs Loss-Making Cooperative Mills (2011–2016)</div>
+                  <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Profit vs Loss-Making Cooperative Mills (2011–2016)</div>
                   <div className="h-[190px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={plData} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
@@ -383,14 +383,14 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                         <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
                         <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <Bar dataKey="Profit" fill="#0F766E" radius={[2, 2, 0, 0]} />
-                        <Bar dataKey="Loss" fill="#C2410C" radius={[2, 2, 0, 0]} />
+                        <Bar isAnimationActive={false} dataKey="Profit" fill="#0F766E" radius={[2, 2, 0, 0]} />
+                        <Bar isAnimationActive={false} dataKey="Loss" fill="#C2410C" radius={[2, 2, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Sugarcane FRP vs Actual Price Paid (₹/MT)</div>
+                  <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Sugarcane FRP vs Actual Price Paid (₹/MT)</div>
                   <div className="h-[190px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={priceData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
@@ -399,8 +399,8 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                         <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
                         <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <Bar dataKey="FRP" fill="#94A3B8" radius={[2, 2, 0, 0]} />
-                        <Bar dataKey="Paid" fill="#B45309" radius={[2, 2, 0, 0]} />
+                        <Bar isAnimationActive={false} dataKey="FRP" fill="#78716C" radius={[2, 2, 0, 0]} />
+                        <Bar isAnimationActive={false} dataKey="Paid" fill="#B45309" radius={[2, 2, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -416,7 +416,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+              <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                 Affidavit Self-Declarations — Winner Assets & Pending Cases (2014–2024)
               </h2>
               <p className="text-[12px] text-[#52504A]">{affidavitsBundle.disclaimer}</p>
@@ -434,7 +434,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between">
                     <div>
-                      <div className="text-[22px] font-bold tabular text-[#141414]">₹{s.median_assets_cr} Cr</div>
+                      <div className="text-[22px] font-bold tabular text-[#171916]">₹{s.median_assets_cr} Cr</div>
                       <div className="text-[10px] text-[#52504A]">Median Declared Assets</div>
                     </div>
                     <div className="text-right">
@@ -461,7 +461,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 <tbody className="divide-y divide-[#F1EFEA] tabular">
                   {affidavitsBundle.by_year['2024'].top_declared_assets.slice(0, 8).map((r, i) => (
                     <tr key={i}>
-                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{r.candidate_name}</td>
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{r.candidate_name}</td>
                       <td className="py-1.5 px-2 font-sans text-[#52504A]">{r.ac_name}</td>
                       <td className="py-1.5 px-2 font-sans">{r.party}</td>
                       <td className="py-1.5 px-2 text-right font-semibold">
@@ -480,7 +480,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
             <div className="border-t border-[#D6D3CB] pt-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-[14px] font-semibold text-[#141414]">
+                  <h3 className="text-[14px] font-semibold text-[#171916]">
                     Repeat-Winner Declared Asset Growth ({growthPair}, n = {assetGrowthBundle.pairs[growthPair].count})
                   </h3>
                   <p className="text-[11px] text-[#52504A]">
@@ -492,7 +492,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     <button
                       key={kp}
                       onClick={() => setGrowthPair(kp)}
-                      className={`rounded px-2.5 py-0.5 font-medium tabular ${growthPair === kp ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                      className={`rounded px-2.5 py-0.5 font-medium tabular ${growthPair === kp ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                     >
                       {kp}
                     </button>
@@ -507,7 +507,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                       <XAxis dataKey="party" tick={{ fontSize: 10, fill: '#52504A' }} />
                       <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
                       <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
-                      <Bar dataKey="median_growth_pct" name="Median Growth %" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                      <Bar isAnimationActive={false} dataKey="median_growth_pct" name="Median Growth %" fill="#0F766E" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -525,7 +525,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     <tbody className="divide-y divide-[#F1EFEA] tabular">
                       {assetGrowthBundle.pairs[growthPair].top_growers.slice(0, 6).map((g, i) => (
                         <tr key={i}>
-                          <td className="py-1 pr-2 font-sans font-medium text-[#141414] truncate max-w-[140px]" title={`${g.candidate} (${g.constituency})`}>{g.candidate}</td>
+                          <td className="py-1 pr-2 font-sans font-medium text-[#171916] truncate max-w-[140px]" title={`${g.candidate} (${g.constituency})`}>{g.candidate}</td>
                           <td className="py-1 px-1 font-sans">{g.party}</td>
                           <td className="py-1 px-1 text-right">₹{g.assets_from_cr}Cr</td>
                           <td className="py-1 px-1 text-right">₹{g.assets_to_cr}Cr</td>
@@ -557,7 +557,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                   District Ecological Correlations (2024 Election, n = 35)
                 </h2>
                 <p className="text-[12px] text-[#52504A]">{districtCorrelations.disclaimer}</p>
@@ -566,13 +566,13 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
                   <button
                     onClick={() => setCorrOutcome('turnout')}
-                    className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'turnout' ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                    className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'turnout' ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                   >
                     vs Turnout %
                   </button>
                   <button
                     onClick={() => setCorrOutcome('mahayuti')}
-                    className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'mahayuti' ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                    className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'mahayuti' ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                   >
                     vs Mahayuti Share %
                   </button>
@@ -596,13 +596,13 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <BarChart data={corrChart} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
                     <XAxis type="number" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={{ fontSize: 10, fill: '#52504A' }} />
-                    <YAxis type="category" dataKey="pair" width={160} tick={{ fontSize: 10, fill: '#141414' }} />
-                    <ReferenceLine x={0} stroke="#141414" strokeWidth={1} />
+                    <YAxis type="category" dataKey="pair" width={160} tick={{ fontSize: 10, fill: '#171916' }} />
+                    <ReferenceLine x={0} stroke="#171916" strokeWidth={1} />
                     <Tooltip
                       contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }}
                       formatter={(value: number) => [value.toFixed(3), 'Pearson r']}
                     />
-                    <Bar dataKey="r" radius={[2, 2, 2, 2]}>
+                    <Bar isAnimationActive={false} dataKey="r" radius={[2, 2, 2, 2]}>
                       {corrChart.map((entry, idx) => (
                         <Cell key={idx} fill={entry.r < 0 ? '#C2410C' : '#0F766E'} fillOpacity={entry.p_value < 0.05 ? 0.9 : 0.4} />
                       ))}
@@ -625,7 +625,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                         const sig = c.p_value < 0.05;
                         return (
                           <tr key={i}>
-                            <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{c.x_label}</td>
+                            <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{c.x_label}</td>
                             <td className={`py-1.5 px-2 text-right font-semibold ${c.pearson_r < 0 ? 'text-orange-800' : 'text-teal-800'}`}>
                               {c.pearson_r > 0 ? `+${c.pearson_r.toFixed(3)}` : c.pearson_r.toFixed(3)}
                             </td>
@@ -641,7 +641,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   </table>
                 </div>
                 <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2 text-[11px] text-[#52504A]">
-                  <strong className="text-[#141414]">Scope &amp; Ecological Inference (<code>pyei</code>):</strong> {districtCorrelations.level}. Darker bars denote p &lt; 0.05. {districtCorrelations.pyei_status}
+                  <strong className="text-[#171916]">Scope &amp; Ecological Inference (<code>pyei</code>):</strong> {districtCorrelations.level}. Darker bars denote p &lt; 0.05. {districtCorrelations.pyei_status}
                 </div>
               </div>
             </div>
@@ -659,7 +659,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
                   {resvType}-Reserved Constituencies — Party Control (1962–2024)
                 </h2>
                 <p className="text-[12px] text-[#52504A]">
@@ -672,7 +672,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     <button
                       key={t}
                       onClick={() => setResvType(t)}
-                      className={`rounded px-2.5 py-0.5 font-medium ${resvType === t ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                      className={`rounded px-2.5 py-0.5 font-medium ${resvType === t ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                     >
                       {t} Reserved
                     </button>
@@ -690,7 +690,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {stackKeys.map((k) => (
-                    <Bar key={k} dataKey={k} stackId="r" fill={partyColor(k, partyMap)} />
+                    <Bar isAnimationActive={false} key={k} dataKey={k} stackId="r" fill={partyColor(k, partyMap)} />
                   ))}
                 </BarChart>
               </ResponsiveContainer>
