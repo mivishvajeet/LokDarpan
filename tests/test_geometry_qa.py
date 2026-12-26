@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -9,15 +10,25 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pipeline.geo_builder import build_geometries
-from pipeline.geometry_qa import QA_JSON_OUT, QA_MD_OUT, _sha256, run_geometry_qa
+from pipeline.geo_builder import PROCESSED_DIR, build_geometries
+from pipeline.geometry_qa import PUBLIC_DIR, QA_JSON_OUT, QA_MD_OUT, _sha256, run_geometry_qa
 
 
 @pytest.fixture(scope="module")
 def qa_report():
-    # Rebuild display layers from raw source before auditing; never trust a
-    # previously committed QA report or stale GeoJSON in CI.
+    # Rebuild display layers from raw source, then stage those exact outputs
+    # where geometry_qa audits the frontend display bundle.
     build_geometries()
+    for filename in (
+        "geo_ac_2009.geojson",
+        "geo_ac_pre2008.geojson",
+        "geo_districts.geojson",
+        "geo_regions.geojson",
+    ):
+        source = PROCESSED_DIR / filename
+        assert source.exists(), f"Geometry builder did not create {source}"
+        PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, PUBLIC_DIR / filename)
     return run_geometry_qa()
 
 
