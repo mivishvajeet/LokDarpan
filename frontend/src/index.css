@@ -2,13 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --sg-paper: #f4f1e9;
+  --sg-surface: #faf9f6;
+  --sg-ink: #171916;
+  --sg-muted: #68645c;
+  --sg-muted-soft: #969187;
+  --sg-rule: #d6d3cb;
+  --sg-rule-soft: #e7e3da;
+  --sg-vermilion: #a94332;
+  --sg-forest: #496b58;
+  --sg-brass: #a58a52;
+}
+
 @layer base {
-  html,
+  html {
+    min-width: 320px;
+    background: var(--sg-paper);
+    scroll-behavior: smooth;
+    scrollbar-color: #c7c1b5 var(--sg-paper);
+  }
+
   body {
-    background-color: #f4f1e9;
-    color: #171916;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
     overflow-x: hidden;
+    background-color: var(--sg-paper);
+    color: var(--sg-ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--sg-vermilion);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    color: #fffdf8;
+    background: #8f3d2e;
   }
 
   .font-editorial {
@@ -21,24 +71,94 @@
   }
 }
 
-/* Warm Editorial MapLibre Canvas & Controls */
+/* Shared editorial interface primitives */
+.sg-site-header {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.sg-primary-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+
+.sg-primary-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.sg-search-shell:focus-within {
+  box-shadow: 0 0 0 2px rgba(169, 67, 50, 0.09);
+}
+
+.sg-source-button {
+  white-space: nowrap;
+}
+
+/* Warm editorial MapLibre controls */
 .maplibregl-ctrl-group {
-  border: 1px solid #d6d3cb !important;
+  overflow: hidden;
+  border: 1px solid var(--sg-rule) !important;
+  border-radius: 2px !important;
   box-shadow: 0 2px 8px rgba(20, 20, 20, 0.08) !important;
-  background: #faf9f6 !important;
+  background: var(--sg-surface) !important;
 }
 
 .maplibregl-ctrl-group button {
-  background-color: #faf9f6 !important;
-  color: #171916 !important;
+  background-color: var(--sg-surface) !important;
+  color: var(--sg-ink) !important;
 }
 
 .maplibregl-ctrl-group button:hover {
   background-color: #efece4 !important;
 }
 
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--sg-rule-soft) !important;
+}
+
+@media (max-width: 420px) {
+  .sg-brand {
+    gap: 6px;
+  }
+
+  .sg-brand > span:first-child {
+    width: 27px;
+    height: 27px;
+  }
+
+  .sg-brand > span:last-child > span:first-child {
+    font-size: 15px;
+  }
+
+  .sg-primary-nav {
+    gap: 0;
+  }
+
+  .sg-nav-link {
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: 10px;
+  }
+
+  .sg-source-button {
+    width: 30px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .sg-source-button svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -50,7 +170,7 @@ input[type='range'].sg-slider {
   appearance: none;
   height: 3px;
   border-radius: 9999px;
-  background: #d6d3cb;
+  background: var(--sg-rule);
   outline: none;
 }
 
@@ -60,8 +180,8 @@ input[type='range'].sg-slider::-webkit-slider-thumb {
   width: 15px;
   height: 15px;
   border-radius: 9999px;
-  background: #141414;
-  border: 2px solid #faf9f6;
+  background: var(--sg-ink);
+  border: 2px solid var(--sg-surface);
   box-shadow: 0 1px 4px rgba(20, 20, 20, 0.35);
   cursor: pointer;
 }
@@ -70,8 +190,8 @@ input[type='range'].sg-slider::-moz-range-thumb {
   width: 15px;
   height: 15px;
   border-radius: 9999px;
-  background: #141414;
-  border: 2px solid #faf9f6;
+  background: var(--sg-ink);
+  border: 2px solid var(--sg-surface);
   box-shadow: 0 1px 4px rgba(20, 20, 20, 0.35);
   cursor: pointer;
 }
