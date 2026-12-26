@@ -59,9 +59,21 @@ def _round_coords(obj: Any, dp: int = DISPLAY_COORD_DP) -> Any:
 
 
 def _simplify_metric_to_geojson(geom_wgs84: Any, tol_m: float, dp: int = DISPLAY_COORD_DP) -> dict[str, Any]:
-    """Simplify geometry in Maharashtra Albers Equal-Area (metres), reproject to WGS84,
-    validate topology, and round coordinates cleanly to `dp` decimal places.
+    """Prepare display geometry without damaging shared source boundaries.
+
+    A zero-tolerance display layer must retain source WGS84 coordinates exactly:
+    even a no-op Albers round-trip followed by per-feature coordinate rounding
+    can move adjacent polygons independently and introduce small overlaps/gaps.
+    Positive tolerances use metric simplification and coordinate rounding.
     """
+    if tol_m <= 0:
+        display_geom = geom_wgs84
+        if not display_geom.is_valid:
+            display_geom = display_geom.buffer(0)
+        return json.loads(
+            gpd.GeoSeries([display_geom], crs="EPSG:4326").to_json()
+        )["features"][0]["geometry"]
+
     geom_m = gpd.GeoSeries([geom_wgs84], crs="EPSG:4326").to_crs(MH_ALBERS_PROJ).iloc[0]
     simp_m = geom_m.simplify(tol_m, preserve_topology=True)
     if simp_m.is_empty:
