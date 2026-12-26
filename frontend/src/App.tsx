@@ -235,31 +235,41 @@ export const App: React.FC = () => {
     return () => controller.abort();
   }, []);
 
-  // Lazy-load per-year election JSON
+  // Lazy-load per-year election JSON. Cancel obsolete requests so a slow
+  // response from a previously selected year cannot overwrite the current one.
   const effectiveYear = selectedYear === 'current' ? 2024 : selectedYear;
   useEffect(() => {
     const cached = yearCacheRef.current.get(effectiveYear);
     if (cached) {
       setYearData(cached);
       setYearError(null);
+      setYearLoading(false);
       return;
     }
+
+    const controller = new AbortController();
     setYearLoading(true);
     setYearError(null);
-    fetch(`/data/years/${effectiveYear}.json`)
+    setYearData(null);
+
+    fetch(`/data/years/${effectiveYear}.json`, { signal: controller.signal })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
       })
       .then((data: YearBundle) => {
+        if (controller.signal.aborted) return;
         yearCacheRef.current.set(effectiveYear, data);
         setYearData(data);
         setYearLoading(false);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
         setYearError(`Could not load election data for ${effectiveYear}.`);
         setYearLoading(false);
       });
+
+    return () => controller.abort();
   }, [effectiveYear]);
 
   const partyMap = useMemo(() => {
