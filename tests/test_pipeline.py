@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from pipeline.ingest_elections import _safe_int
+from pipeline.ingest_elections import UNOPPOSED_CONTESTS, _safe_int
 
 DB_PATH = Path("data/exports/sattagraph.sqlite")
 FE_DATA = Path("frontend/public/data")
@@ -382,3 +382,11 @@ def test_safe_int_distinguishes_missing_votes_from_zero():
     assert _safe_int(float("nan")) is None
     assert _safe_int(0) == 0
     assert _safe_int("0") == 0
+
+
+def test_unopposed_contests_are_explicitly_source_backed():
+    """Only individually verified contests are classified as unopposed."""
+    assert UNOPPOSED_CONTESTS[(1967, "1967-1972_249", "General")].startswith("https://")
+    assert UNOPPOSED_CONTESTS[(1980, "1978-2004_153", "General")].startswith("https://")
+    assert UNOPPOSED_CONTESTS[(2018, "2009+_285", "By-election")].startswith("https://")
+    assert len(UNOPPOSED_CONTESTS) == 3
