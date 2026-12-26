@@ -36,6 +36,7 @@ import {
 import { Header } from './components/Header';
 import { MapExplorer } from './components/MapExplorer';
 import { SeatDrawer } from './components/SeatDrawer';
+import { ELECTION_YEARS } from './lib/constants';
 
 const PartyRiseFall = lazy(() => import('./components/PartyRiseFall').then((m) => ({ default: m.PartyRiseFall })));
 const CasteCabinetPower = lazy(() => import('./components/CasteCabinetPower').then((m) => ({ default: m.CasteCabinetPower })));
@@ -50,14 +51,36 @@ const TabFallback: React.FC<{ label: string }> = ({ label }) => (
   </div>
 );
 
+const VALID_TABS: readonly TabId[] = ['map', 'parties', 'caste', 'trees', 'research'];
+const VALID_LAYERS: readonly MapLayerId[] = ['party', 'swing', 'cabinet', 'kingmakers', 'strongholds', 'context'];
+
 function parseInitialParams() {
   const p = new URLSearchParams(window.location.search);
-  const tab = (p.get('tab') as TabId) || 'map';
-  const rawYr = p.get('year');
-  const year: number | 'current' = rawYr === 'current' ? 'current' : rawYr && !Number.isNaN(Number(rawYr)) ? Number(rawYr) : 2024;
-  const layer = (p.get('layer') as MapLayerId) || 'party';
-  const seat = p.get('seat') || null;
-  return { tab, year, layer, seat };
+  const rawTab = p.get('tab');
+  const rawYear = p.get('year');
+  const rawLayer = p.get('layer');
+  const parsedYear = rawYear === 'current' ? 'current' : Number(rawYear);
+  const year: number | 'current' =
+    parsedYear === 'current'
+      ? 'current'
+      : Number.isInteger(parsedYear) && ELECTION_YEARS.includes(parsedYear as (typeof ELECTION_YEARS)[number])
+        ? parsedYear
+        : 2024;
+
+  return {
+    tab: rawTab && VALID_TABS.includes(rawTab as TabId) ? (rawTab as TabId) : 'map',
+    year,
+    layer: rawLayer && VALID_LAYERS.includes(rawLayer as MapLayerId) ? (rawLayer as MapLayerId) : 'party',
+    seat: p.get('seat')?.trim() || null,
+  };
+}
+
+async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal });
+  if (!response.ok) {
+    throw new Error(`Unable to load ${path} (HTTP ${response.status})`);
+  }
+  return response.json() as Promise<T>;
 }
 
 export const App: React.FC = () => {
@@ -151,42 +174,44 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [activeTab, selectedYear]);
 
-  // Initial bundle fetch
+  // Initial bundle fetch: fail with the exact asset path instead of parsing an HTTP error page as JSON.
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     Promise.all([
-      fetch('/data/meta.json').then((r) => r.json()),
-      fetch('/data/parties.json').then((r) => r.json()),
-      fetch('/data/cabinets.json').then((r) => r.json()),
-      fetch('/data/caste.json').then((r) => r.json()),
-      fetch('/data/trees.json').then((r) => r.json()),
-      fetch('/data/analytics.json').then((r) => r.json()),
-      fetch('/data/coverage.json').then((r) => r.json()),
-      fetch('/data/search_index.json').then((r) => r.json()),
-      fetch('/data/seat_histories_2009.json').then((r) => r.json()),
-      fetch('/data/winner_profiles_tcpd.json').then((r) => r.json()),
-      fetch('/data/geo_ac_2009.geojson').then((r) => r.json()),
-      fetch('/data/geo_ac_pre2008.geojson').then((r) => r.json()),
-      fetch('/data/geo_districts.geojson').then((r) => r.json()),
-      fetch('/data/geo_regions.geojson').then((r) => r.json()),
-      fetch('/data/sugar_economy.json').then((r) => r.json()),
-      fetch('/data/affidavits.json').then((r) => r.json()),
-      fetch('/data/district_demographics.json').then((r) => r.json()),
-      fetch('/data/fadnavis3_full.json').then((r) => r.json()),
-      fetch('/data/cabinets_timeline_2014_2026.json').then((r) => r.json()),
-      fetch('/data/asset_growth.json').then((r) => r.json()),
-      fetch('/data/deposits_forfeited.json').then((r) => r.json()),
-      fetch('/data/gallagher.json').then((r) => r.json()),
-      fetch('/data/swing_extremes.json').then((r) => r.json()),
-      fetch('/data/district_correlations.json').then((r) => r.json()),
-      fetch('/data/census_2011_pca.json').then((r) => r.json()),
-      fetch('/data/reserved_seats.json').then((r) => r.json()),
-      fetch('/data/mla_careers.json').then((r) => r.json()),
-      fetch('/data/strongholds.json').then((r) => r.json()),
-      fetch('/data/district_matrix.json').then((r) => r.json()),
-      fetch('/data/asset_distribution.json').then((r) => r.json()),
-      fetch('/data/byelections.json').then((r) => r.json()),
-      fetch('/data/bombay_1957.json').then((r) => r.json()),
-      fetch('/data/data_gaps.json').then((r) => r.json()),
+      fetchJson('/data/meta.json', signal),
+      fetchJson('/data/parties.json', signal),
+      fetchJson('/data/cabinets.json', signal),
+      fetchJson('/data/caste.json', signal),
+      fetchJson('/data/trees.json', signal),
+      fetchJson('/data/analytics.json', signal),
+      fetchJson('/data/coverage.json', signal),
+      fetchJson('/data/search_index.json', signal),
+      fetchJson('/data/seat_histories_2009.json', signal),
+      fetchJson('/data/winner_profiles_tcpd.json', signal),
+      fetchJson('/data/geo_ac_2009.geojson', signal),
+      fetchJson('/data/geo_ac_pre2008.geojson', signal),
+      fetchJson('/data/geo_districts.geojson', signal),
+      fetchJson('/data/geo_regions.geojson', signal),
+      fetchJson('/data/sugar_economy.json', signal),
+      fetchJson('/data/affidavits.json', signal),
+      fetchJson('/data/district_demographics.json', signal),
+      fetchJson('/data/fadnavis3_full.json', signal),
+      fetchJson('/data/cabinets_timeline_2014_2026.json', signal),
+      fetchJson('/data/asset_growth.json', signal),
+      fetchJson('/data/deposits_forfeited.json', signal),
+      fetchJson('/data/gallagher.json', signal),
+      fetchJson('/data/swing_extremes.json', signal),
+      fetchJson('/data/district_correlations.json', signal),
+      fetchJson('/data/census_2011_pca.json', signal),
+      fetchJson('/data/reserved_seats.json', signal),
+      fetchJson('/data/mla_careers.json', signal),
+      fetchJson('/data/strongholds.json', signal),
+      fetchJson('/data/district_matrix.json', signal),
+      fetchJson('/data/asset_distribution.json', signal),
+      fetchJson('/data/byelections.json', signal),
+      fetchJson('/data/bombay_1957.json', signal),
+      fetchJson('/data/data_gaps.json', signal),
     ])
       .then(
         ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
@@ -225,10 +250,14 @@ export const App: React.FC = () => {
           setDataGaps(gaps);
         }
       )
-      .catch((err) => {
-        console.error(err);
-        setBootError('Failed to load SattaGraph data bundles. Run the pipeline and refresh.');
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        console.error('SattaGraph data bootstrap failed:', err);
+        const detail = err instanceof Error ? err.message : 'Unknown network or parsing error';
+        setBootError(`Data loading failed: ${detail}. Check the deployment data files and refresh.`);
       });
+
+    return () => controller.abort();
   }, []);
 
   // Lazy-load per-year election JSON
