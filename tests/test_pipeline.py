@@ -230,4 +230,8 @@ def test_v25_extended_analytics_bundles():
     assert len(dmtx["districts"]) == 35
     adist = json.loads((FE_DATA / "asset_distribution.json").read_text())
     assert len(adist["bins"]) == 7
-    assert adist["sample_sizes"]["2024"] >= 240
+    assert adist["sample_sizes"] == {"2014": 248, "2019": 242, "2024": 255}
+
+    an = json.loads((FE_DATA / "analytics.json").read_text())
+    assert all("random_seed" in m for m in an["spatial"]["morans_i"])
+    assert len(an["spatial"]["morans_i"]) == 6

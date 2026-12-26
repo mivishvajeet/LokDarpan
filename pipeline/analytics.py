@@ -210,10 +210,12 @@ def compute_swings_and_morans(conn: sqlite3.Connection, src_map: dict[str, dict[
                 else:
                     vals.append(av1.get(k, {}).get("nda", 0.0) - av0.get(k, {}).get("nda", 0.0))
             y_vec = np.array(vals, dtype=float)
+            pair_seed = 42 + int(y0)
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
+                np.random.seed(pair_seed)
                 gm = Moran(y_vec, w, permutations=999)
-                lm = Moran_Local(y_vec, w, permutations=999)
+                lm = Moran_Local(y_vec, w, permutations=999, seed=pair_seed)
             p_fdr = _bh_fdr(lm.p_sim)
             quad_labels = {1: "HH (Hotspot)", 2: "LH (Outlier)", 3: "LL (Coldspot)", 4: "HL (Outlier)"}
             morans_summary.append({
@@ -231,6 +233,7 @@ def compute_swings_and_morans(conn: sqlite3.Connection, src_map: dict[str, dict[
                 "island_keys": islands,
                 "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
                 "permutations": 999,
+                "random_seed": pair_seed,
                 "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)",
             })
             for idx, k in enumerate(keys_order):

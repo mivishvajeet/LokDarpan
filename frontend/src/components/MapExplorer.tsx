@@ -919,7 +919,12 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                     </button>
                   </div>
                   <div className="border-t border-[#D6D3CB] pt-1 text-[9.5px] leading-snug text-[#52504A]">
-                    LISA check: 0 FDR-significant local clusters (α=0.05) across 1990–2024.
+                    {(() => {
+                      const nLisa = (yearData?.seats || []).filter(
+                        (s) => s.lisa_cluster && s.lisa_cluster !== 'Not significant'
+                      ).length;
+                      return `LISA (BH-FDR α=0.05): ${nLisa} significant cluster seat${nLisa === 1 ? '' : 's'} in ${effectiveYear}.`;
+                    })()}
                   </div>
                 </>
               )}
