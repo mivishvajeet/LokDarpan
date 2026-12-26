@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchJson, parseInitialParams } from './lib/runtime-utils.mjs';
 import {
   AffidavitsBundle,
   AnalyticsBundle,
@@ -54,37 +55,11 @@ const TabFallback: React.FC<{ label: string }> = ({ label }) => (
 const VALID_TABS: readonly TabId[] = ['map', 'parties', 'caste', 'trees', 'research'];
 const VALID_LAYERS: readonly MapLayerId[] = ['party', 'swing', 'cabinet', 'kingmakers', 'strongholds', 'context'];
 
-function parseInitialParams() {
-  const p = new URLSearchParams(window.location.search);
-  const rawTab = p.get('tab');
-  const rawYear = p.get('year');
-  const rawLayer = p.get('layer');
-  const parsedYear = rawYear === 'current' ? 'current' : Number(rawYear);
-  const year: number | 'current' =
-    parsedYear === 'current'
-      ? 'current'
-      : Number.isInteger(parsedYear) && ELECTION_YEARS.includes(parsedYear as (typeof ELECTION_YEARS)[number])
-        ? parsedYear
-        : 2024;
-
-  return {
-    tab: rawTab && VALID_TABS.includes(rawTab as TabId) ? (rawTab as TabId) : 'map',
-    year,
-    layer: rawLayer && VALID_LAYERS.includes(rawLayer as MapLayerId) ? (rawLayer as MapLayerId) : 'party',
-    seat: p.get('seat')?.trim() || null,
-  };
-}
-
-async function fetchJson<T = any>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
-  if (!response.ok) {
-    throw new Error(`Unable to load ${path} (HTTP ${response.status})`);
-  }
-  return response.json() as Promise<T>;
-}
-
 export const App: React.FC = () => {
-  const init = useMemo(parseInitialParams, []);
+  const init = useMemo(
+    () => parseInitialParams(window.location.search, VALID_TABS, ELECTION_YEARS, VALID_LAYERS),
+    []
+  );
   const [activeTab, setActiveTab] = useState<TabId>(init.tab);
   const [selectedYear, setSelectedYear] = useState<number | 'current'>(init.year);
   const [layer, setLayer] = useState<MapLayerId>(init.layer);
