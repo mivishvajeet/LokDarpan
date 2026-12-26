@@ -73,7 +73,9 @@ def _safe_int(v: Any) -> int | None:
 
 
 UNOPPOSED_CONTESTS: dict[tuple[int, str, str], str] = {
+    (1964, "pre-1967_055", "By-election"): "https://www.politicianrecord.com/election/bye-la-maharashtra-ambegaon-1964/",
     (1967, "1967-1972_249", "General"): "https://www.eci.gov.in/statistical-reports/",
+    (1968, "1967-1972_110", "By-election"): "https://www.politicianrecord.com/election/bye-la-maharashtra-melghat-1968/",
     (1980, "1978-2004_153", "General"): "https://www.elections.in/maharashtra/assembly-constituencies/1980-election-results.html",
     (2018, "2009+_285", "By-election"): "https://ceoelection.maharashtra.gov.in/Downloads/PDF/21_B_285-Palus_Kadegaon_AC.pdf",
 }
