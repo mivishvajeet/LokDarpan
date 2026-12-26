@@ -13,7 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ExternalLink, RotateCcw } from 'lucide-react';
-import { AnalyticsBundle, DepositRow, PartiesBundle, PartyInfo, SwingExtremesBundle } from '../types';
+import { AnalyticsBundle, Bombay1957Bundle, ByElectionRow, DepositRow, PartiesBundle, PartyInfo, SwingExtremesBundle } from '../types';
 import { ELECTION_YEARS, REGIONS, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 import { Hemicycle } from './Hemicycle';
@@ -26,6 +26,8 @@ interface PartyRiseFallProps {
   gallagher?: { year: number; gallagher: number; house_size: number }[];
   swingExtremes?: SwingExtremesBundle | null;
   analytics?: AnalyticsBundle | null;
+  byelections?: ByElectionRow[];
+  bombay1957?: Bombay1957Bundle | null;
   onFilterPartyOnMap: (partyCode: string) => void;
   onJumpToSeat?: (year: number, acKey: string) => void;
 }
@@ -50,6 +52,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   gallagher = [],
   swingExtremes = null,
   analytics = null,
+  byelections = [],
+  bombay1957 = null,
   onFilterPartyOnMap,
   onJumpToSeat,
 }) => {
@@ -57,6 +61,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [activeParties, setActiveParties] = useState<string[]>(DEFAULT_ON);
   const [eraId, setEraId] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2024);
+  const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
+  const [bySearch, setBySearch] = useState('');
 
   const era = useMemo(() => ERAS.find((e) => e.id === eraId) || ERAS[0], [eraId]);
 
@@ -637,6 +643,160 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           </div>
         </section>
       )}
+
+      {/* Pre-1960 Prologue: Bombay State Assemblies (1952 & 1957) */}
+      {bombay1957 && bombay1957.bombay_elections.length > 0 && (
+        <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                Pre-1960 Prologue — Bombay State Assemblies (1952 &amp; 1957)
+              </h2>
+              <p className="text-[12px] text-[#52504A]">
+                Maharashtra’s 1st Assembly (1 May 1960) was formed from the Marathi-speaking constituencies of the 1957 Bombay State poll. TCPD PPI indexes <strong>{bombay1957.tcpd_ppi_maharashtra_parties}</strong> Maharashtra party entries (1962–2021).
+              </p>
+            </div>
+            <SourceTag label="TCPD IED 1951–62 & PPI" url={bombay1957.source_url} kind="official" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {bombay1957.bombay_elections.map((be) => (
+              <div key={be.year} className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3.5 space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <div className="font-editorial text-[18px] font-semibold text-[#141414]">Bombay State {be.year}</div>
+                  <div className="text-[11px] tabular text-[#52504A]">
+                    {be.constituencies} constituencies · {be.total_candidates.toLocaleString('en-IN')} candidates
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[11px] tabular">
+                  {be.top_parties.map((tp) => (
+                    <span key={tp.party} className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-white px-2 py-0.5">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(tp.party, partyMap) }} />
+                      <strong>{tp.party}</strong>: {tp.seats}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Verified By-Elections Archive (1963–2026) */}
+      {byelections.length > 0 && (() => {
+        const q = bySearch.trim().toLowerCase();
+        const rows = byelections
+          .filter((r) => {
+            if (byDecade === '2020s') return r.election_year >= 2020;
+            if (byDecade === '2009_19') return r.election_year >= 2009 && r.election_year <= 2019;
+            if (byDecade === '1990_08') return r.election_year >= 1990 && r.election_year <= 2008;
+            if (byDecade === 'pre1990') return r.election_year < 1990;
+            return true;
+          })
+          .filter((r) => !q || `${r.ac_name} ${r.winner_name} ${r.winner_party} ${r.district || ''}`.toLowerCase().includes(q))
+          .slice()
+          .sort((a, b) => b.election_year - a.election_year || (b.election_month ?? 0) - (a.election_month ?? 0));
+
+        return (
+          <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                  By-Elections Archive (1963–2026, n = {byelections.length})
+                </h2>
+                <p className="text-[12px] text-[#52504A]">
+                  Verified mid-term Assembly contests from TCPD Lok Dhaba &amp; ECI reports (incl. Baramati &amp; Rahuri, May 2026). Click a post-1978 seat to open it on the map.
+                </p>
+              </div>
+              <SourceTag label="TCPD / ECI Reports" url="https://lokdhaba.ashoka.edu.in/" kind="official" />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex flex-wrap rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                {([
+                  ['2020s', '2020–26'],
+                  ['2009_19', '2009–19'],
+                  ['1990_08', '1990–08'],
+                  ['pre1990', '1963–89'],
+                  ['all', 'All (87)'],
+                ] as const).map(([id, lbl]) => (
+                  <button
+                    key={id}
+                    onClick={() => setByDecade(id)}
+                    className={`rounded px-2.5 py-0.5 font-medium ${byDecade === id ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
+                value={bySearch}
+                onChange={(e) => setBySearch(e.target.value)}
+                placeholder="Filter seat, winner, party…"
+                className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1 text-[12px] outline-none focus:border-[#141414]"
+              />
+            </div>
+            <div className="max-h-[360px] overflow-auto">
+              <table className="w-full text-left text-[11px]">
+                <thead className="sticky top-0 border-b border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A]">
+                  <tr>
+                    <th className="py-1.5 pr-2">Year</th>
+                    <th className="py-1.5 px-2">Constituency</th>
+                    <th className="py-1.5 px-2">Winner</th>
+                    <th className="py-1.5 px-2">Party</th>
+                    <th className="py-1.5 px-2 text-right">Votes</th>
+                    <th className="py-1.5 px-2 text-right">Vote %</th>
+                    <th className="py-1.5 pl-2 text-right">Margin %</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA] tabular">
+                  {rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-6 text-center text-[#52504A]">No matching by-elections.</td>
+                    </tr>
+                  ) : (
+                    rows.map((r) => {
+                      const uncontested = r.winner_votes === -1 || r.n_candidates === 1;
+                      const jumpable = r.ac_key.startsWith('2009+_') || r.ac_key.startsWith('1978-2004_');
+                      const jumpYear = r.election_year >= 2009 ? Math.min(2024, r.election_year >= 2024 ? 2024 : r.election_year >= 2019 ? 2019 : r.election_year >= 2014 ? 2014 : 2009) : 2004;
+                      return (
+                        <tr
+                          key={r.result_id}
+                          onClick={() => jumpable && onJumpToSeat?.(jumpYear, r.ac_key)}
+                          className={jumpable ? 'cursor-pointer hover:bg-[#FAF9F6]' : 'hover:bg-[#FAF9F6]'}
+                        >
+                          <td className="py-1.5 pr-2 font-semibold">{r.election_year}</td>
+                          <td className="py-1.5 px-2 font-sans font-medium text-[#141414]">
+                            {r.ac_name}
+                            {r.district && <span className="ml-1 text-[10px] text-[#78716C]">{r.district}</span>}
+                          </td>
+                          <td className="py-1.5 px-2 font-sans text-[#141414]">{r.winner_name}</td>
+                          <td className="py-1.5 px-2 font-sans">
+                            <span className="inline-flex items-center gap-1">
+                              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(r.winner_party, partyMap) }} />
+                              {r.winner_party}
+                            </span>
+                          </td>
+                          <td className="py-1.5 px-2 text-right">
+                            {uncontested ? (
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-sans text-slate-600">Uncontested</span>
+                            ) : r.winner_votes != null ? (
+                              r.winner_votes.toLocaleString('en-IN')
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className="py-1.5 px-2 text-right">{r.winner_vote_pct != null ? `${r.winner_vote_pct.toFixed(1)}%` : '—'}</td>
+                          <td className="py-1.5 pl-2 text-right font-semibold">{r.margin_pct != null ? `${r.margin_pct.toFixed(2)}%` : '—'}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })()}
     </main>
   );
 };

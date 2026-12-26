@@ -98,6 +98,7 @@ def export_all(
         "swing_extremes.json",
         "gallagher.json",
         "district_correlations.json",
+        "census_2011_pca.json",
     ):
         p_opt = PROCESSED_DIR / opt_file
         if p_opt.exists():

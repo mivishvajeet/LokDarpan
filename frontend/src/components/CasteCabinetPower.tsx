@@ -12,7 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AlertCircle } from 'lucide-react';
-import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, DistrictCorrelationsBundle, PartyInfo, SugarEconomyBundle } from '../types';
+import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, CensusPcaBundle, DistrictCorrelationsBundle, PartyInfo, SugarEconomyBundle } from '../types';
 import { fmtNum, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 
@@ -22,6 +22,7 @@ interface CasteCabinetPowerProps {
   affidavitsBundle?: AffidavitsBundle | null;
   assetGrowthBundle?: AssetGrowthBundle | null;
   districtCorrelations?: DistrictCorrelationsBundle | null;
+  censusPca?: CensusPcaBundle | null;
   partyMap: Map<string, PartyInfo>;
 }
 
@@ -31,10 +32,12 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   affidavitsBundle,
   assetGrowthBundle,
   districtCorrelations,
+  censusPca,
   partyMap,
 }) => {
   const [growthPair, setGrowthPair] = useState<'2019-2024' | '2014-2019'>('2019-2024');
   const [weightMode, setWeightMode] = useState<'max' | 'sum'>('max');
+  const [corrOutcome, setCorrOutcome] = useState<'turnout' | 'mahayuti'>('turnout');
 
   const censusRows = bundle.demographics.filter((d) => d.data_type_flag === 'Official Census 2011');
   const commRows = bundle.demographics.filter((d) => d.data_type_flag.startsWith('Commission Estimate'));
@@ -530,8 +533,12 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
 
       {/* District-Level Ecological Correlations (n=35) */}
       {districtCorrelations && districtCorrelations.correlations.length > 0 && (() => {
-        const corrChart = districtCorrelations.correlations.map((c) => ({
-          pair: `${c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', '')} → ${c.y_label.replace('2024 ', '')}`,
+        const targetLabel = corrOutcome === 'turnout' ? '2024 Turnout (%)' : '2024 Mahayuti Seat Share (%)';
+        const filtered = districtCorrelations.correlations
+          .filter((c) => c.y_label === targetLabel)
+          .sort((a, b) => Math.abs(b.pearson_r) - Math.abs(a.pearson_r));
+        const corrChart = filtered.map((c) => ({
+          pair: c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', ''),
           r: c.pearson_r,
           p_value: c.p_value,
           n: c.n_districts,
@@ -545,15 +552,41 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 </h2>
                 <p className="text-[12px] text-[#52504A]">{districtCorrelations.disclaimer}</p>
               </div>
-              <SourceTag label="Derived Metric (SciPy Pearson r)" kind="derived" />
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                  <button
+                    onClick={() => setCorrOutcome('turnout')}
+                    className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'turnout' ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                  >
+                    vs Turnout %
+                  </button>
+                  <button
+                    onClick={() => setCorrOutcome('mahayuti')}
+                    className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'mahayuti' ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                  >
+                    vs Mahayuti Share %
+                  </button>
+                </div>
+                <SourceTag label="Derived (SciPy r)" kind="derived" />
+              </div>
             </div>
+            {censusPca && (
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 text-[11px] tabular border-y border-[#EFECE4] py-2.5">
+                <div><span className="text-[9px] uppercase text-[#52504A] block">MH SC (2011)</span><strong>{censusPca.state_totals.sc_pct}%</strong></div>
+                <div><span className="text-[9px] uppercase text-[#52504A] block">MH ST (2011)</span><strong>{censusPca.state_totals.st_pct}%</strong></div>
+                <div><span className="text-[9px] uppercase text-[#52504A] block">Muslim</span><strong>{censusPca.state_totals.muslim_pct}%</strong></div>
+                <div><span className="text-[9px] uppercase text-[#52504A] block">Buddhist</span><strong>{censusPca.state_totals.buddhist_pct}%</strong></div>
+                <div><span className="text-[9px] uppercase text-[#52504A] block">Cultiv.+AgLab</span><strong>{((censusPca.state_totals.cultivator_pct_workers ?? 0) + (censusPca.state_totals.agri_labour_pct_workers ?? 0)).toFixed(1)}%</strong></div>
+                <div><span className="text-[9px] uppercase text-[#52504A] block">LPG/PNG HH</span><strong>{censusPca.state_totals.lpg_png_hh_pct}%</strong></div>
+              </div>
+            )}
             <div className="grid gap-5 lg:grid-cols-2">
-              <div className="h-[280px] w-full">
+              <div className="h-[310px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={corrChart} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
                     <XAxis type="number" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={{ fontSize: 10, fill: '#52504A' }} />
-                    <YAxis type="category" dataKey="pair" width={190} tick={{ fontSize: 10, fill: '#141414' }} />
+                    <YAxis type="category" dataKey="pair" width={160} tick={{ fontSize: 10, fill: '#141414' }} />
                     <ReferenceLine x={0} stroke="#141414" strokeWidth={1} />
                     <Tooltip
                       contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }}
@@ -561,7 +594,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     />
                     <Bar dataKey="r" radius={[2, 2, 2, 2]}>
                       {corrChart.map((entry, idx) => (
-                        <Cell key={idx} fill={entry.r < 0 ? '#C2410C' : '#0F766E'} fillOpacity={entry.p_value < 0.05 ? 0.9 : 0.45} />
+                        <Cell key={idx} fill={entry.r < 0 ? '#C2410C' : '#0F766E'} fillOpacity={entry.p_value < 0.05 ? 0.9 : 0.4} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -573,18 +606,16 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     <thead className="border-b border-[#D6D3CB] text-[#52504A]">
                       <tr>
                         <th className="py-1.5 pr-2">Predictor (District Level)</th>
-                        <th className="py-1.5 px-2">2024 Outcome</th>
                         <th className="py-1.5 px-2 text-right">r</th>
                         <th className="py-1.5 pl-2 text-right">p-value</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F1EFEA] tabular">
-                      {districtCorrelations.correlations.map((c, i) => {
+                      {filtered.map((c, i) => {
                         const sig = c.p_value < 0.05;
                         return (
                           <tr key={i}>
                             <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{c.x_label}</td>
-                            <td className="py-1.5 px-2 font-sans text-[#52504A]">{c.y_label.replace('2024 ', '')}</td>
                             <td className={`py-1.5 px-2 text-right font-semibold ${c.pearson_r < 0 ? 'text-orange-800' : 'text-teal-800'}`}>
                               {c.pearson_r > 0 ? `+${c.pearson_r.toFixed(3)}` : c.pearson_r.toFixed(3)}
                             </td>

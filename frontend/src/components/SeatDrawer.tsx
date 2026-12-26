@@ -3,6 +3,7 @@ import { AlertTriangle, Award, ChevronRight, X } from 'lucide-react';
 import {
   CabinetRow,
   CasteBundle,
+  CensusPcaBundle,
   DistrictDemoRow,
   Fadnavis3FullBundle,
   PartyInfo,
@@ -22,6 +23,7 @@ interface SeatDrawerProps {
   treesBundle: TreesBundle | null;
   sugarBundle?: { by_district: { district: string; factories: number; total_tcd: number }[] } | null;
   districtDemos?: DistrictDemoRow[];
+  censusPca?: CensusPcaBundle | null;
   fadnavis3Full?: Fadnavis3FullBundle | null;
   partyMap: Map<string, PartyInfo>;
   onClose: () => void;
@@ -37,6 +39,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
   treesBundle,
   sugarBundle,
   districtDemos = [],
+  censusPca = null,
   fadnavis3Full = null,
   partyMap,
   onClose,
@@ -348,6 +351,7 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
             {/* Official Census 2011 District Profile */}
             {(() => {
               const dm = districtDemos.find((d) => d.district === seat.district);
+              const pcaDist = censusPca?.districts.find((d) => d.district === seat.district);
               const gm = fadnavis3Full?.guardian_ministers.find((g) => g.district === seat.district);
               const hub = fadnavis3Full?.ministers_by_district.find((m) => m.district === seat.district);
               return (
@@ -365,6 +369,30 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
                         <div><span className="text-[10px] uppercase text-[#52504A] block">Sex Ratio</span><strong>{dm.sex_ratio ?? 'N/A'} / 1,000</strong></div>
                         <div><span className="text-[10px] uppercase text-[#52504A] block">Density</span><strong>{dm.density_per_km2 ?? 'N/A'} /km²</strong></div>
                         <div><span className="text-[10px] uppercase text-[#52504A] block">Tehsils</span><strong>{dm.tehsils ?? 'N/A'}</strong></div>
+                      </div>
+                    </div>
+                  )}
+                  {pcaDist && (
+                    <div className="rounded-lg border border-[#D6D3CB] bg-white p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-[12px] font-semibold text-[#141414]">Census 2011 PCA — {pcaDist.district}</h3>
+                        <SourceTag label="District-level only" url={censusPca?.source_url} kind="official" />
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular">
+                        <div className="rounded bg-[#FAF9F6] p-1.5"><span className="text-[9px] uppercase text-[#52504A] block">SC</span><strong>{pcaDist.sc_pct ?? '—'}%</strong></div>
+                        <div className="rounded bg-[#FAF9F6] p-1.5"><span className="text-[9px] uppercase text-[#52504A] block">ST</span><strong>{pcaDist.st_pct ?? '—'}%</strong></div>
+                        <div className="rounded bg-[#FAF9F6] p-1.5"><span className="text-[9px] uppercase text-[#52504A] block">Buddhist</span><strong>{pcaDist.buddhist_pct ?? '—'}%</strong></div>
+                        <div className="rounded bg-[#FAF9F6] p-1.5"><span className="text-[9px] uppercase text-[#52504A] block">Hindu</span><strong>{pcaDist.hindu_pct ?? '—'}%</strong></div>
+                        <div className="rounded bg-[#FAF9F6] p-1.5"><span className="text-[9px] uppercase text-[#52504A] block">Muslim</span><strong>{pcaDist.muslim_pct ?? '—'}%</strong></div>
+                        <div className="rounded bg-[#FAF9F6] p-1.5"><span className="text-[9px] uppercase text-[#52504A] block">Jain/Chr</span><strong>{((pcaDist.jain_pct ?? 0) + (pcaDist.christian_pct ?? 0)).toFixed(1)}%</strong></div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 text-[11px] tabular border-t border-[#F1EFEA] pt-2">
+                        <div><span className="text-[10px] text-[#52504A]">Cultivators:</span> <strong>{pcaDist.cultivator_pct_workers ?? '—'}%</strong></div>
+                        <div><span className="text-[10px] text-[#52504A]">Agri Labour:</span> <strong>{pcaDist.agri_labour_pct_workers ?? '—'}%</strong></div>
+                        <div><span className="text-[10px] text-[#52504A]">LPG/PNG HH:</span> <strong>{pcaDist.lpg_png_hh_pct ?? '—'}%</strong></div>
+                        <div><span className="text-[10px] text-[#52504A]">Electricity HH:</span> <strong>{pcaDist.electricity_hh_pct ?? '—'}%</strong></div>
+                        <div><span className="text-[10px] text-[#52504A]">Sanitation HH:</span> <strong>{pcaDist.latrine_hh_pct ?? '—'}%</strong></div>
+                        <div><span className="text-[10px] text-[#52504A]">Internet HH:</span> <strong>{pcaDist.internet_hh_pct ?? '—'}%</strong></div>
                       </div>
                     </div>
                   )}

@@ -3,9 +3,12 @@ import {
   AffidavitsBundle,
   AnalyticsBundle,
   AssetGrowthBundle,
+  Bombay1957Bundle,
+  ByElectionRow,
   CabinetsBundle,
   CabinetsTimelineBundle,
   CasteBundle,
+  CensusPcaBundle,
   CoverageBundle,
   DataGapItem,
   DepositRow,
@@ -78,6 +81,9 @@ export const App: React.FC = () => {
   const [gallagher, setGallagher] = useState<{ year: number; gallagher: number; house_size: number }[]>([]);
   const [swingExtremes, setSwingExtremes] = useState<SwingExtremesBundle | null>(null);
   const [districtCorrelations, setDistrictCorrelations] = useState<DistrictCorrelationsBundle | null>(null);
+  const [censusPca, setCensusPca] = useState<CensusPcaBundle | null>(null);
+  const [byelections, setByelections] = useState<ByElectionRow[]>([]);
+  const [bombay1957, setBombay1957] = useState<Bombay1957Bundle | null>(null);
   const [dataGaps, setDataGaps] = useState<DataGapItem[]>([]);
 
   const [bootError, setBootError] = useState<string | null>(null);
@@ -149,10 +155,13 @@ export const App: React.FC = () => {
       fetch('/data/gallagher.json').then((r) => r.json()),
       fetch('/data/swing_extremes.json').then((r) => r.json()),
       fetch('/data/district_correlations.json').then((r) => r.json()),
+      fetch('/data/census_2011_pca.json').then((r) => r.json()),
+      fetch('/data/byelections.json').then((r) => r.json()),
+      fetch('/data/bombay_1957.json').then((r) => r.json()),
       fetch('/data/data_gaps.json').then((r) => r.json()),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -177,6 +186,9 @@ export const App: React.FC = () => {
           setGallagher(gal);
           setSwingExtremes(swx);
           setDistrictCorrelations(dcorr);
+          setCensusPca(pca);
+          setByelections(byel);
+          setBombay1957(bm57);
           setDataGaps(gaps);
         }
       )
@@ -319,6 +331,8 @@ export const App: React.FC = () => {
           gallagher={gallagher}
           swingExtremes={swingExtremes}
           analytics={analytics}
+          byelections={byelections}
+          bombay1957={bombay1957}
           onFilterPartyOnMap={handleFilterPartyOnMap}
           onJumpToSeat={(yr, acKey) => {
             setSelectedYear(yr);
@@ -337,6 +351,7 @@ export const App: React.FC = () => {
           affidavitsBundle={affidavitsBundle}
           assetGrowthBundle={assetGrowthBundle}
           districtCorrelations={districtCorrelations}
+          censusPca={censusPca}
           partyMap={partyMap}
         />
       )}
@@ -361,6 +376,7 @@ export const App: React.FC = () => {
           treesBundle={trees}
           sugarBundle={sugarBundle}
           districtDemos={districtDemos}
+          censusPca={censusPca}
           fadnavis3Full={fadnavis3Full}
           partyMap={partyMap}
           onClose={() => setSelectedSeatKey(null)}

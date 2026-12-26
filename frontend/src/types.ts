@@ -556,6 +556,83 @@ export interface DepositRow {
   forfeited_pct: number;
 }
 
+export interface CensusPcaDistrict {
+  district: string;
+  census_2011_name: string;
+  population: number;
+  households: number;
+  sc_count: number;
+  sc_pct: number | null;
+  st_count: number;
+  st_pct: number | null;
+  hindu_pct: number | null;
+  muslim_pct: number | null;
+  buddhist_pct: number | null;
+  christian_pct: number | null;
+  jain_pct: number | null;
+  sikh_pct: number | null;
+  literacy_total_pop_pct: number | null;
+  cultivator_pct_workers: number | null;
+  agri_labour_pct_workers: number | null;
+  farm_worker_pct_workers: number | null;
+  other_worker_pct_workers: number | null;
+  lpg_png_hh_pct: number | null;
+  electricity_hh_pct: number | null;
+  internet_hh_pct: number | null;
+  latrine_hh_pct: number | null;
+  graduate_pct_pop: number | null;
+  rural_hh_pct: number | null;
+}
+
+export interface CensusPcaBundle {
+  source_name: string;
+  source_url: string;
+  mirror_url: string;
+  note: string;
+  state_totals: {
+    population: number;
+    sc_pct: number | null;
+    st_pct: number | null;
+    hindu_pct: number | null;
+    muslim_pct: number | null;
+    buddhist_pct: number | null;
+    christian_pct: number | null;
+    jain_pct: number | null;
+    sikh_pct: number | null;
+    cultivator_pct_workers: number | null;
+    agri_labour_pct_workers: number | null;
+    lpg_png_hh_pct: number | null;
+    electricity_hh_pct: number | null;
+    internet_hh_pct: number | null;
+    latrine_hh_pct: number | null;
+  };
+  districts: CensusPcaDistrict[];
+}
+
+export interface ByElectionRow {
+  result_id: number;
+  election_year: number;
+  election_month: number | null;
+  election_type: string;
+  ac_key: string;
+  ac_name: string;
+  district: string | null;
+  region: string | null;
+  reservation_status: string | null;
+  winner_name: string;
+  winner_party: string;
+  winner_votes: number | null;
+  winner_vote_pct: number | null;
+  runnerup_name: string | null;
+  runnerup_party: string | null;
+  margin_votes: number | null;
+  margin_pct: number | null;
+  turnout_pct: number | null;
+  n_candidates: number | null;
+  source_name: string;
+  source_url: string;
+}
+
 export interface DistrictCorrelationsBundle {
   level: string;
   disclaimer: string;

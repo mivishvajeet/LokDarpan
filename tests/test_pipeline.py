@@ -195,8 +195,15 @@ def test_v25_extended_analytics_bundles():
     assert len(f3["guardian_ministers"]) >= 30
 
     dcorr = json.loads((FE_DATA / "district_correlations.json").read_text())
-    assert len(dcorr["correlations"]) == 8
+    assert len(dcorr["correlations"]) == 20
     for c in dcorr["correlations"]:
         assert c["n_districts"] == 35
         assert -1.0 <= c["pearson_r"] <= 1.0
         assert 0.0 <= c["p_value"] <= 1.0
+
+    pca = json.loads((FE_DATA / "census_2011_pca.json").read_text())
+    assert len(pca["districts"]) == 35
+    assert pca["state_totals"]["population"] == 112374333
+
+    byel = json.loads((FE_DATA / "byelections.json").read_text())
+    assert len(byel) >= 80

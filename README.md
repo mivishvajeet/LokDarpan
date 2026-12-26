@@ -34,6 +34,7 @@ npm run build --prefix frontend
 | `AE_2023_2026.csv.gz` & `AE_byelections_2022_2026.csv.gz` | `in-rolls/eci_results` (ECI reports) | 2024 Assembly (4,424 candidates) + 6 by-elections (incl. Baramati & Rahuri 2026) |
 | `avkad_mh_2024_electors.csv` | ECI 2024 electors summary | Male, Female & Third-Gender electors for 288 ACs |
 | `myneta_{2014,2019,2024}_winners.html` | ADR / MyNeta (`myneta.info`) | 742 matched winners (assets, liabilities, pending cases) + 220 repeat-winner asset-growth pairs |
+| `india_districts_census_2011_pca.csv` | Census 2011 PCA (ORGI / GitHub mirror) | Official 35-district SC, ST, religion, cultivators, agri-labour & household infrastructure (`112,374,333` total pop) |
 | `mahasugar_factories.html` & `mahasugar_stat.html` | Sugar Commissionerate (`mahasugar.in`) | 252 cooperative mills across 26 districts + 2011–2016 profit/loss & FRP vs paid |
 | `wiki_mh_districts.json` & `wiki_{fadnavis1,mva,shinde,fadnavis3}.json` | Census 2011 & Maharashtra ministries | 36 district demographics, 4-ministry hub timeline (`2014–2026`), 42 Fadnavis III ministers & 36 Guardian Ministers |
 | `TCPD_IED_1951-62.csv` & `TCPD_PPI_1962_2021.csv` | TCPD GitHub open releases | Bombay 1952/1957 summary + 529 MH party metadata entries |
@@ -46,7 +47,7 @@ npm run build --prefix frontend
 - **Deposits Forfeited (%)** (`1962–2019`, 33,802 candidates)
 - **Portfolio Power Disparity** (`max_weight` & `sum_weight`)
 - **Re-election Logistic Regression** (`scikit-learn`, TCPD `2014→2019`, strictly pre-election features, `n=227`, test `AUC=0.85`, Brier=`0.161`; associations, not causes)
-- **District Ecological Correlations** (`scipy`, `n=35` Census 2011 districts vs 2024 turnout & Mahayuti seat share; `pyei` hook ready for SHRUG v2.2 & Form 20)
+- **District Ecological Correlations** (`scipy`, `n=35` Census 2011 PCA districts & sugar mills vs 2024 turnout & Mahayuti seat share — 20 pairs; `pyei` hook ready for SHRUG v2.2 & Form 20)
 - **NetworkX Political Lineage Graph** exported for D3
 
 ## Generated Deliverables
@@ -55,7 +56,7 @@ npm run build --prefix frontend
 - Excel workbook: `data/exports/sattagraph_workbook.xlsx`
 - CSVs (15 tables): `data/exports/csv/*.csv`
 - Coverage report: `docs/DATA_COVERAGE_REPORT.md`
-- Static app bundles: `frontend/public/data/` (41 JSON/GeoJSON files)
+- Static app bundles: `frontend/public/data/` (42 JSON/GeoJSON files)
 
 ## Deployment
 Configured for both **Vercel** (`vercel.json`) and **GitHub Actions CI** (`.github/workflows/deploy.yml`). Deploy `frontend/dist/` directly to Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
