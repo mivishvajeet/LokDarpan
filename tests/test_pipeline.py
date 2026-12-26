@@ -11,6 +11,8 @@ from urllib.parse import urlparse
 
 import pytest
 
+from pipeline.ingest_elections import _safe_int
+
 DB_PATH = Path("data/exports/sattagraph.sqlite")
 FE_DATA = Path("frontend/public/data")
 
@@ -372,3 +374,11 @@ def test_candidate_rows_have_no_exact_duplicate_contest_entries(conn):
            HAVING COUNT(*) > 1"""
     ).fetchall()
     assert not duplicates, f"Duplicate candidate entries: {duplicates[:10]}"
+
+
+def test_safe_int_distinguishes_missing_votes_from_zero():
+    """Missing source values must remain NULL; a reported zero must remain zero."""
+    assert _safe_int(None) is None
+    assert _safe_int(float("nan")) is None
+    assert _safe_int(0) == 0
+    assert _safe_int("0") == 0
