@@ -28,6 +28,12 @@ DISPLAY_AGG_TOL_M = 50.0
 DISPLAY_COORD_DP = 5
 
 
+def _centroids_wgs84(gdf: gpd.GeoDataFrame) -> gpd.GeoSeries:
+    """Calculate polygon centroids in the same metric CRS used by geometry QA."""
+    metric = gdf.to_crs(MH_ALBERS_PROJ)
+    return metric.geometry.centroid.to_crs(epsg=4326)
+
+
 def _clean_ac_name(raw_name: str) -> tuple[str, str]:
     """Return (clean_name, reservation_status) from DataMeet AC_NAME."""
     s = str(raw_name or "").strip()
@@ -88,8 +94,7 @@ def build_geometries() -> dict[str, Any]:
     mh = mh.sort_values("AC_NO").reset_index(drop=True)
     assert len(mh) == 288, f"Expected 288 post-2008 ACs, got {len(mh)}"
 
-    mh_proj = mh.to_crs(epsg=32643)
-    centroids_wgs = mh_proj.geometry.centroid.to_crs(epsg=4326)
+    centroids_wgs = _centroids_wgs84(mh)
 
     # Cross-check post-2008 reservation status against official TCPD 2019 Constituency_Type
     # (DataMeet India_AC omits the "(SC)" suffix on AC 57 Nagpur North).
@@ -159,10 +164,9 @@ def build_geometries() -> dict[str, Any]:
         mhd_tmp = dist_gdf_tmp[dist_gdf_tmp["ST_NM"].astype(str).str.upper().str.contains("MAHARASHTRA", na=False)].copy()
         mhd_tmp["dkey"] = mhd_tmp["DISTRICT"].apply(normalize_district_key)
 
-        pre_proj = pre.to_crs(epsg=32643)
         pre_centroids = gpd.GeoDataFrame(
             {"AC_NO": pre["AC_NO"]},
-            geometry=pre_proj.geometry.centroid.to_crs(epsg=4326),
+            geometry=_centroids_wgs84(pre),
             crs="EPSG:4326",
         )
         joined = gpd.sjoin(pre_centroids, mhd_tmp[["dkey", "geometry"]], how="left", predicate="within")
