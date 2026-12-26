@@ -159,8 +159,28 @@ function downloadText(filename: string, text: string, mime: string) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Defer revocation so browsers have time to start consuming the object URL.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function csvCell(value: unknown): string {
+  const raw =
+    value === null || value === undefined
+      ? ''
+      : typeof value === 'object'
+        ? JSON.stringify(value)
+        : String(value);
+  // Prevent spreadsheet formula execution for untrusted text cells.
+  const safe = typeof value === 'string' && /^[\\t\\r ]*[=+@-]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function serializeCsv(headers: string[], rows: unknown[][]): string {
+  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n');
 }
 
 export const ResearchDesk: React.FC<ResearchDeskProps> = ({
