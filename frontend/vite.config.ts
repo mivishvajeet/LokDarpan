@@ -14,7 +14,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           recharts: ['recharts'],
-          leaflet: ['leaflet'],
+          maplibre: ['maplibre-gl'],
           d3: ['d3'],
         },
       },
