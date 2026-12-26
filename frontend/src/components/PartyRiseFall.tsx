@@ -67,6 +67,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [selectedParty, setSelectedParty] = useState<string>('BJP');
   const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
   const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
+  const [selectedReelectionFeature, setSelectedReelectionFeature] = useState<string | null>(null);
   const [partyDrillYear, setPartyDrillYear] = useState<2009 | 2014 | 2019 | 2024>(2024);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
@@ -728,27 +729,58 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               <SourceTag label="scikit-learn" kind="derived" />
             </div>
             <div className="space-y-2.5 pt-1">
+              <p className="text-[10px] text-[#68645C]">Select a feature to inspect its model estimate and uncertainty.</p>
               {analytics.reelection_model.coefficients.map((c) => {
                 const pos = c.std_coef >= 0;
                 const w = Math.min(100, Math.abs(c.std_coef) * 42);
+                const selected = selectedReelectionFeature === c.feature;
                 return (
-                  <div key={c.feature} className="space-y-1">
-                    <div className="flex justify-between text-[11px]">
+                  <button
+                    key={c.feature}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSelectedReelectionFeature(selected ? null : c.feature)}
+                    className={`block w-full rounded p-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${selected ? 'bg-[#F0F5F2] ring-1 ring-[#0F766E]' : 'hover:bg-[#FAF9F6]'}`}
+                  >
+                    <span className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
                       <span className="font-medium text-[#171916]">{c.label}</span>
                       <span className="tabular text-[#52504A]">
                         OR {c.odds_ratio_1sd.toFixed(2)}× · [{c.ci95_low.toFixed(2)}, {c.ci95_high.toFixed(2)}]
                       </span>
-                    </div>
-                    <div className="h-2.5 w-full rounded bg-[#EFECE4] overflow-hidden">
-                      <div
-                        className="h-full rounded"
+                    </span>
+                    <span className="mt-1 block h-2.5 w-full overflow-hidden rounded bg-[#EFECE4]">
+                      <span
+                        className="block h-full rounded"
                         style={{ width: `${w}%`, backgroundColor: pos ? '#0F766E' : '#C2410C' }}
                       />
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 );
               })}
             </div>
+            {selectedReelectionFeature && (() => {
+              const row = analytics.reelection_model.coefficients.find((c) => c.feature === selectedReelectionFeature);
+              if (!row) return null;
+              const excludesNull = row.ci95_low > 0 || row.ci95_high < 0;
+              return (
+                <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2" aria-live="polite">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Selected model feature</div>
+                      <div className="text-[14px] font-semibold text-[#171916]">{row.label}</div>
+                    </div>
+                    <button type="button" onClick={() => setSelectedReelectionFeature(null)} className="text-[10px] font-semibold text-[#52504A] underline underline-offset-2">Clear</button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Standardized coefficient</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.std_coef.toFixed(3)}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Odds ratio (per 1 SD)</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.odds_ratio_1sd.toFixed(3)}×</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">95% CI lower</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.ci95_low.toFixed(3)}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">95% CI upper</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.ci95_high.toFixed(3)}</strong></div>
+                  </div>
+                  <p className="text-[10px] text-[#68645C]">{excludesNull ? 'The reported coefficient interval does not cross zero.' : 'The reported coefficient interval crosses zero.'} The odds ratio describes the modelled change in re-election odds for a one-standard-deviation increase in this feature. This is an association, not a causal effect.</p>
+                </div>
+              );
+            })()}
           </div>
         </section>
       )}
