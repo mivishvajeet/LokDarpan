@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import sqlite3
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
@@ -235,3 +238,59 @@ def test_v25_extended_analytics_bundles():
     an = json.loads((FE_DATA / "analytics.json").read_text())
     assert all("random_seed" in m for m in an["spatial"]["morans_i"])
     assert len(an["spatial"]["morans_i"]) == 6
+
+
+def test_source_registry_and_coverage_metadata_are_consistent(conn):
+    sources_path = Path("data/exports/csv/Sources.csv")
+    coverage_path = FE_DATA / "coverage.json"
+    meta_path = FE_DATA / "meta.json"
+
+    with sources_path.open(encoding="utf-8", newline="") as handle:
+        exported_sources = list(csv.DictReader(handle))
+
+    registry_rows = conn.execute(
+        "SELECT source_id, source_name, source_url, retrieved_on, verification_status FROM sources"
+    ).fetchall()
+    assert len(registry_rows) >= 10
+    assert len({row[0] for row in registry_rows}) == len(registry_rows)
+
+    registry_by_pair = {(row[1], row[2]) for row in registry_rows}
+    for source_id, source_name, source_url, retrieved_on, status in registry_rows:
+        assert source_name.strip()
+        assert urlparse(source_url).scheme == "https"
+        assert urlparse(source_url).netloc
+        date.fromisoformat(retrieved_on)
+        assert status.strip().lower() in {"verified", "partially verified", "pending verification"}
+
+    assert len(exported_sources) == len(registry_rows)
+    assert {(row["source_name"], row["source_url"]) for row in exported_sources} == registry_by_pair
+
+    coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert date.fromisoformat(coverage["as_of_date"])
+    assert date.fromisoformat(meta["as_of_date"])
+    assert coverage["as_of_date"] == meta["as_of_date"]
+    assert coverage["retrieved_on"] == meta["retrieved_on"]
+
+    existing_tables = {
+        row[0]
+        for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+    }
+    for table_name, expected_count in coverage["table_counts"].items():
+        assert table_name in existing_tables, f"Coverage references unknown table: {table_name}"
+        actual_count = conn.execute(f'SELECT COUNT(*) FROM "{table_name}"').fetchone()[0]
+        assert actual_count == expected_count, (
+            f"Stale coverage count for {table_name}: report={expected_count}, database={actual_count}"
+        )
+
+
+def test_election_result_sources_resolve_to_registry(conn):
+    registry = {
+        (row[0], row[1])
+        for row in conn.execute("SELECT source_name, source_url FROM sources").fetchall()
+    }
+    observed = conn.execute(
+        "SELECT DISTINCT source_name, source_url FROM election_results_ac"
+    ).fetchall()
+    unresolved = [pair for pair in observed if pair not in registry]
+    assert not unresolved, f"Election results cite unregistered sources: {unresolved[:10]}"
