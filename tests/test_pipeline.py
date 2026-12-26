@@ -345,21 +345,27 @@ def test_candidate_rows_reconcile_with_election_result_counts(conn):
 
 def test_result_winners_reconcile_with_candidate_rows(conn):
     """The summarized winner must exist in the candidate-level contest with matching votes and party."""
+    result_columns = {row[1] for row in conn.execute("PRAGMA table_info(election_results_ac)")}
+    vote_match = (
+        "AND (r.contest_status = 'Unopposed' OR c.votes = r.winner_votes)"
+        if "contest_status" in result_columns
+        else "AND c.votes = r.winner_votes"
+    )
     missing_winners = conn.execute(
-        """SELECT r.election_year, r.election_month, r.election_type, r.ac_key,
-                  r.winner_name, r.winner_party, r.winner_votes
-           FROM election_results_ac AS r
-           WHERE NOT EXISTS (
-               SELECT 1
-               FROM candidates AS c
-               WHERE c.election_year = r.election_year
-                 AND c.election_month IS r.election_month
-                 AND c.election_type = r.election_type
-                 AND c.ac_key = r.ac_key
-                 AND UPPER(TRIM(c.candidate_name)) = UPPER(TRIM(r.winner_name))
-                 AND c.party_code = r.winner_party
-                 AND (r.contest_status = 'Unopposed' OR c.votes = r.winner_votes)
-           )"""
+        f"""SELECT r.election_year, r.election_month, r.election_type, r.ac_key,
+                   r.winner_name, r.winner_party, r.winner_votes
+            FROM election_results_ac AS r
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM candidates AS c
+                WHERE c.election_year = r.election_year
+                  AND c.election_month IS r.election_month
+                  AND c.election_type = r.election_type
+                  AND c.ac_key = r.ac_key
+                  AND UPPER(TRIM(c.candidate_name)) = UPPER(TRIM(r.winner_name))
+                  AND c.party_code = r.winner_party
+                  {vote_match}
+            )"""
     ).fetchall()
     assert not missing_winners, f"Result winners not found in candidate rows: {missing_winners[:10]}"
 
