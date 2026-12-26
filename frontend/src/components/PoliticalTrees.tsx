@@ -16,6 +16,7 @@ import {
 import { CabinetsBundle, Fadnavis3FullBundle, MlaCareersBundle, PartyInfo, TreeEdge, TreeNode, TreesBundle } from '../types';
 import { partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
+import { InteractiveChartTooltip } from './InteractiveChartTooltip';
 
 interface PoliticalTreesProps {
   bundle: TreesBundle;
@@ -48,6 +49,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
     return [...bundle.nodes].sort((a, b) => b.degree - a.degree)[0] || null;
   });
   const [selectedEdge, setSelectedEdge] = useState<TreeEdge | null>(null);
+  const [selectedCareerYear, setSelectedCareerYear] = useState<number | null>(null);
 
   useEffect(() => {
     if (initialPersonId) {
@@ -619,11 +621,11 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
               <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Sitting MLA Re-election Rate (1978–2019)</div>
               <div className="h-[220px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={mlaCareers.incumbency_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                  <LineChart data={mlaCareers.incumbency_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }} onClick={(event: any) => { const year = Number(event?.activeLabel); if (Number.isFinite(year)) setSelectedCareerYear(year); }} style={{ cursor: "crosshair" }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                     <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                     <YAxis unit="%" domain={[20, 90]} tick={{ fontSize: 10, fill: '#52504A' }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                    <Tooltip content={<InteractiveChartTooltip suffix="%" precision={1} />} />
                     <Line isAnimationActive={false} type="monotone" dataKey="win_rate_pct" name="Incumbent Win %" stroke="#0F766E" strokeWidth={2.2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
@@ -633,7 +635,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
               <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Loyalist vs Turncoat Win Rate by Election</div>
               <div className="h-[220px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={mlaCareers.turncoat_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                  <BarChart data={mlaCareers.turncoat_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }} onClick={(event: any) => { const year = Number(event?.activeLabel); if (Number.isFinite(year)) setSelectedCareerYear(year); }} style={{ cursor: "crosshair" }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                     <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                     <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
@@ -647,7 +649,25 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2 border-t border-[#EFECE4] pt-4">
+          {selectedCareerYear !== null && (() => {
+            const incumbency = mlaCareers.incumbency_by_year.find((row) => row.year === selectedCareerYear);
+            const turncoat = mlaCareers.turncoat_by_year.find((row) => row.year === selectedCareerYear);
+            if (!incumbency && !turncoat) return null;
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#CFC9BC] bg-[#FAF9F6] px-4 py-3 text-[11px] tabular" aria-live="polite">
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">{selectedCareerYear} election · selected chart detail</div>
+                  <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[#171916]">
+                    {incumbency && <span>Incumbents re-contesting: <strong>{incumbency.recontesting.toLocaleString("en-IN")}</strong> · Won: <strong>{incumbency.won.toLocaleString("en-IN")}</strong> · Win rate: <strong>{incumbency.win_rate_pct.toFixed(1)}%</strong></span>}
+                    {turncoat && <span>Loyalists: <strong>{turncoat.same_party_pct.toFixed(1)}%</strong> ({turncoat.same_party_n} contests) · Turncoats: <strong>{turncoat.turncoat_pct.toFixed(1)}%</strong> ({turncoat.turncoat_n} contests)</span>}
+                  </div>
+                </div>
+                <button type="button" onClick={() => setSelectedCareerYear(null)} className="rounded border border-[#D6D3CB] px-2.5 py-1 font-medium text-[#52504A] hover:border-[#171916]">Clear selection</button>
+              </div>
+            );
+          })()}
+
+          <div className="grid gap-5 lg:grid-cols-2 border-t border-[#EFECE4] pt-4>
             <div className="overflow-x-auto">
               <div className="mb-2 text-[12px] font-semibold text-[#171916]">Longest-Serving MLAs (TCPD pid-linked, through 2019)</div>
               <table className="w-full text-left text-[11px]">
