@@ -1,0 +1,355 @@
+import React, { useState } from 'react';
+import { ArrowUpRight, BookOpen, Check, Download, Share2 } from 'lucide-react';
+import {
+  CoverageBundle,
+  DistrictMatrixBundle,
+  MapLayerId,
+  StrongholdsBundle,
+  TabId,
+} from '../types';
+import { SourceTag } from './SourceTag';
+
+interface ResearchDeskProps {
+  coverage: CoverageBundle | null;
+  districtMatrix: DistrictMatrixBundle | null;
+  strongholds: StrongholdsBundle | null;
+  asOfDate: string;
+  onJump: (target: { tab: TabId; year?: number | 'current'; layer?: MapLayerId }) => void;
+  onOpenSources: () => void;
+}
+
+interface Brief {
+  id: string;
+  tag: string;
+  title: string;
+  dek: string;
+  period: string;
+  level: string;
+  sample: string;
+  evidence: string[];
+  interpretation: string;
+  hypothesis: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  ctaLabel: string;
+  target: { tab: TabId; year?: number | 'current'; layer?: MapLayerId };
+}
+
+const BRIEFS: Brief[] = [
+  {
+    id: 'urban-turnout',
+    tag: 'Spatial Demography',
+    title: 'The Urban Turnout Paradox Across Maharashtra’s 35 Districts',
+    dek: 'More urbanised and LPG-connected districts recorded markedly lower 2024 Assembly turnout than agrarian districts.',
+    period: '2024 Assembly vs Census 2011 PCA',
+    level: 'District (n = 35; Palghar in Thane)',
+    sample: '288 constituencies aggregated to 35 districts',
+    evidence: [
+      'Urban share (%) vs 2024 turnout: r = −0.821 (p < 0.0001).',
+      'Farm workers (% of workers) vs 2024 turnout: r = +0.757 (p < 0.0001).',
+      'LPG/PNG households (%) vs 2024 turnout: r = −0.655 (p < 0.0001).',
+      'Registered sugar mills vs 2024 Mahayuti seat share: r = −0.332 (p = 0.0513).',
+    ],
+    interpretation:
+      'Maharashtra’s headline statewide turnout (66.5%) masks a sharp urban–agrarian participation gap. Aggregate correlations describe places, not individual voters.',
+    hypothesis:
+      'Does booth-level roll inflation (migration, duplicate urban entries) explain part of the Mumbai/Thane/Pune turnout deficit? Requires Form 20 & electoral-roll microdata to test.',
+    sourceLabel: 'ECI 2024 + Census 2011 PCA',
+    sourceUrl: 'https://censusindia.gov.in/',
+    ctaLabel: 'Open Census & Sugar Belt map',
+    target: { tab: 'map', year: 2024, layer: 'context' },
+  },
+  {
+    id: 'wealth-escalator',
+    tag: 'Political Finance',
+    title: 'The Decade-Long Wealth Shift Among Winning MLAs (2014–2024)',
+    dek: 'In nominal rupees, the share of matched winning legislators declaring under ₹5 crore fell by more than half across three elections.',
+    period: '2014, 2019 & 2024 Assemblies',
+    level: 'Matched winning candidates (self-declared)',
+    sample: '2014 n = 247 · 2019 n = 240 · 2024 n = 255',
+    evidence: [
+      'Winners declaring <₹5 Cr: 53.5% (2014) → 35.0% (2019) → 20.4% (2024).',
+      'Winners declaring ₹50 Cr+: 3.6% (2014) → 10.0% (2019) → 16.5% (2024).',
+      'Winners declaring >₹100 Cr: 1.6% (2014) → 3.8% (2019) → 6.7% (2024).',
+      'Repeat-winner matched pairs: 84 (2014–19) and 136 (2019–24).',
+    ],
+    interpretation:
+      'These are nominal self-declared INR figures (not CPI-adjusted). Even allowing for general inflation and land-value appreciation, entry into the upper tail shifted substantially.',
+    hypothesis:
+      'Are richer nominees crowding out lower-asset contenders at ticket-selection stage, or winning more often conditional on nomination? Testing requires full losing-candidate affidavits.',
+    sourceLabel: 'ADR / MyNeta Affidavits',
+    sourceUrl: 'https://www.myneta.info/Maharashtra2024/',
+    ctaLabel: 'Inspect wealth distribution',
+    target: { tab: 'caste' },
+  },
+  {
+    id: 'fortress-vs-flip',
+    tag: 'Electoral Geography',
+    title: '47 Fortress Seats vs 36 Hyper-Volatile Battlegrounds (2009–2024)',
+    dek: 'Under identical post-2008 boundaries, one in six seats never changed party — while one in eight flipped every single election.',
+    period: '2009, 2014, 2019 & 2024 (comparable era)',
+    level: 'Constituency (288 post-2008 ACs)',
+    sample: '1,152 constituency-election observations',
+    evidence: [
+      '47 Fortress strongholds (0 flips): BJP 23, SHS 8, NCP 8, INC 7, SP 1.',
+      '139 seats flipped once; 66 flipped twice; 36 flipped in all three transitions.',
+      '9 constituencies elected 4 different parties across 4 consecutive elections.',
+      'Global Moran’s I on swings was positive and significant (p < 0.02) in 2009→2014, 2014→2019, and 2019→2024.',
+    ],
+    interpretation:
+      'Split-party names (SHS vs SS-UBT; NCP vs NCP-SP) are kept strictly distinct, so some 2024 “flips” reflect faction realignment rather than full voter defection.',
+    hypothesis:
+      'Do multi-flip seats cluster in specific agro-ecological distress zones (cotton/soybean Vidarbha)? Requires ICRISAT/district price series to test directly.',
+    sourceLabel: 'TCPD / ECI (2009–2024)',
+    sourceUrl: 'https://lokdhaba.ashoka.edu.in/',
+    ctaLabel: 'Explore party trajectories',
+    target: { tab: 'parties' },
+  },
+  {
+    id: 'turncoats-age',
+    tag: 'Legislative Careers',
+    title: 'Do Party-Switchers Win More? Evidence From 3,737 Recontests',
+    dek: 'Across 1967–2019, same-party loyalists edged out turncoats in raw recontest win rates — while median winner age climbed steadily.',
+    period: '1967–2019 Assemblies (TCPD pid-linked)',
+    level: 'Individual candidate-election records',
+    sample: '3,111 loyalists · 626 turncoats · 288 winners/yr (age)',
+    evidence: [
+      'Recontest win rate: loyalists 41.7% (1,297 / 3,111) vs turncoats 37.4% (234 / 626).',
+      'Incumbent survival ranged from 33.0% (1978 post-Emergency) to 60.5% (1999); 55.9% in 2019.',
+      'Median winner age rose every cycle from 2004–2019: 48 → 49 → 50 → 51 years (mean 47.7 → 51.4).',
+      'Pre-election Logistic Regression (2014→2019, n = 227): held-out test AUC = 0.85, Brier = 0.161.',
+    ],
+    interpretation:
+      'Raw win-rate gaps do not isolate causal effects of switching — stronger incumbents may face different incentives to defect or stay.',
+    hypothesis:
+      'Will 2024 pid-linked data (once published by TCPD) reverse the historical turncoat gap after the 2022–2023 Shiv Sena and NCP splits?',
+    sourceLabel: 'TCPD Lok Dhaba (1962–2019)',
+    sourceUrl: 'https://lokdhaba.ashoka.edu.in/',
+    ctaLabel: 'Open careers & political trees',
+    target: { tab: 'trees' },
+  },
+  {
+    id: 'boundary-audit',
+    tag: 'Methods & QA',
+    title: 'Why Boundary QA Matters: Simplification Errors & the Pre-2008 Shift',
+    dek: 'An automated audit caught an invalid region polygon, ~99% preventable overlap error, one missing SC tag, and an ~7.8 km pre-2008 offset.',
+    period: 'Pre-2008 (1978–2004) & Post-2008 (2009+)',
+    level: 'Statewide vector geometry audit',
+    sample: '288 post-2008 · 288 pre-2008 · 35 districts · 5 regions',
+    evidence: [
+      'Switching from simplify(0.0025°) + 4dp to Albers 25m/50m + 5dp cut display overlap area by 99.2%–99.8% and eliminated the invalid Western Maharashtra polygon.',
+      'Analytical Queen contiguity / Moran’s I uses unsimplified geometry (30,404 post-2008 / 55,475 pre-2008 vertices).',
+      'AC 57 (Nagpur North) lacked “(SC)” in DataMeet’s shapefile; fixed against TCPD 2019 (now exactly 29 SC, 25 ST).',
+      'TCPD Maharashtra_pre2008ac.geojson shows IoU 0.9388 vs 2011 districts (~7.82 km southward offset), compared to IoU 0.9937 for DataMeet post-2008.',
+    ],
+    interpretation:
+      'No raw source files were altered. Pre-2008 ↔ 2011 district overlays carry an explicit historical and registration caveat.',
+    hypothesis:
+      'Digitised/georeferenced ECI 1978–2004 sheets or SHRUG ac07_id boundaries should replace the offset pre-2008 file once verified.',
+    sourceLabel: 'Milestone 1 Geometry QA',
+    sourceUrl: 'https://github.com/mivishvajeet/SattaGraph/tree/milestone-1/geometry-qa',
+    ctaLabel: 'Compare 2004 vs 2009 boundaries',
+    target: { tab: 'map', year: 2009, layer: 'party' },
+  },
+];
+
+function downloadText(filename: string, text: string, mime: string) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export const ResearchDesk: React.FC<ResearchDeskProps> = ({
+  coverage,
+  districtMatrix,
+  strongholds,
+  asOfDate,
+  onJump,
+  onOpenSources,
+}) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyShareLink = () => {
+    const url = window.location.href;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleDownloadDistrictCsv = () => {
+    if (!districtMatrix) return;
+    const cols = Object.keys(districtMatrix.districts[0] || {});
+    const lines = [
+      cols.join(','),
+      ...districtMatrix.districts.map((r) =>
+        cols.map((k) => JSON.stringify((r as any)[k] ?? '')).join(',')
+      ),
+    ];
+    downloadText('maharashtra_district_matrix_2024.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+  };
+
+  const handleDownloadStrongholdsCsv = () => {
+    if (!strongholds) return;
+    const lines = [
+      'ac_no,ac_name,district,region,2009,2014,2019,2024,flips,unique_parties',
+      ...strongholds.seats.map((r) =>
+        [r.ac_no, `"${r.ac_name}"`, `"${r.district || ''}"`, `"${r.region || ''}"`, r.p2009, r.p2014, r.p2019, r.p2024, r.flips, r.unique_parties].join(',')
+      ),
+    ];
+    downloadText('maharashtra_strongholds_2009_2024.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+  };
+
+  return (
+    <main className="mx-auto max-w-[1160px] px-4 py-8 space-y-8">
+      {/* Editorial Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#171916] pb-5">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A94332]">
+            SattaGraph Research Desk · Observatory Dispatches
+          </div>
+          <h1 className="font-editorial text-[34px] font-semibold tracking-tight text-[#171916] leading-tight mt-1">
+            Investigations, Data Explainers &amp; Reproducible Outputs
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-[13.5px] text-[#52504A]">
+            Every brief separates verified <strong>Evidence</strong>, analytical <strong>Interpretation</strong>, and testable <strong>Hypotheses</strong> — linked directly to the underlying maps, charts, and raw datasets (as of {asOfDate}).
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleCopyShareLink}
+            className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#171916] hover:bg-[#EFECE4]"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-[#496B58]" /> : <Share2 className="h-3.5 w-3.5" />}
+            {copied ? 'Link copied' : 'Copy shareable state'}
+          </button>
+          <button
+            onClick={onOpenSources}
+            className="inline-flex items-center gap-1.5 rounded bg-[#171916] px-3 py-1.5 text-[12px] font-medium text-[#F4F1E9] hover:opacity-90"
+          >
+            <BookOpen className="h-3.5 w-3.5" /> Sources &amp; Coverage
+          </button>
+        </div>
+      </header>
+
+      {/* Research Briefs */}
+      <section className="space-y-5">
+        {BRIEFS.map((b) => (
+          <article key={b.id} className="rounded-md border border-[#D6D3CB] bg-white p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                  <span className="text-[#A94332]">{b.tag}</span>
+                  <span className="text-[#A8A29E]">·</span>
+                  <span className="text-[#52504A]">{b.period}</span>
+                </div>
+                <h2 className="font-editorial text-[24px] font-semibold text-[#171916] leading-snug">{b.title}</h2>
+                <p className="text-[13.5px] text-[#52504A]">{b.dek}</p>
+              </div>
+              <SourceTag label={b.sourceLabel} url={b.sourceUrl} kind="official" />
+            </div>
+
+            <div className="flex flex-wrap gap-3 text-[11px] tabular border-y border-[#EFECE4] py-2 text-[#52504A]">
+              <span><strong>Unit / Level:</strong> {b.level}</span>
+              <span><strong>Sample:</strong> {b.sample}</span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3 text-[12.5px]">
+              <div className="rounded border-l-2 border-[#496B58] bg-[#496B58]/5 p-3 space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#283E32]">Evidence (Verified Data)</div>
+                <ul className="space-y-1 text-[#171916] list-disc list-inside text-[12px]">
+                  {b.evidence.map((ev, i) => (
+                    <li key={i}>{ev}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded border-l-2 border-[#A58A52] bg-[#A58A52]/8 p-3 space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#6A552A]">Interpretation</div>
+                <p className="text-[#171916] leading-relaxed text-[12px]">{b.interpretation}</p>
+              </div>
+              <div className="rounded border-l-2 border-[#A94332] bg-[#A94332]/5 p-3 space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#6E2318]">Open Hypothesis / Next Test</div>
+                <p className="text-[#171916] leading-relaxed text-[12px]">{b.hypothesis}</p>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                onClick={() => onJump(b.target)}
+                className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#171916] underline-offset-4 hover:underline"
+              >
+                {b.ctaLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      {/* Downloadable Research Outputs */}
+      <section className="rounded-md border border-[#D6D3CB] bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-editorial text-[22px] font-semibold text-[#171916]">Downloadable Research Outputs</h2>
+            <p className="text-[12px] text-[#52504A]">
+              Direct CSV &amp; JSON extracts served from the live observatory bundles — cite upstream sources listed in the Sources modal.
+            </p>
+          </div>
+          {coverage && (
+            <span className="tabular text-[11px] text-[#52504A]">
+              {Object.values(coverage.table_counts).reduce((a, b) => a + b, 0).toLocaleString('en-IN')} total DB rows
+            </span>
+          )}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-[12px]">
+          <button
+            onClick={handleDownloadDistrictCsv}
+            className="flex items-center justify-between rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3.5 py-2.5 text-left hover:border-[#171916]"
+          >
+            <div>
+              <div className="font-semibold text-[#171916]">District Cross-Dataset Matrix</div>
+              <div className="text-[10.5px] text-[#52504A]">35 districts · CSV · 2024 + PCA + Sugar</div>
+            </div>
+            <Download className="h-4 w-4 text-[#52504A]" />
+          </button>
+
+          <button
+            onClick={handleDownloadStrongholdsCsv}
+            className="flex items-center justify-between rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3.5 py-2.5 text-left hover:border-[#171916]"
+          >
+            <div>
+              <div className="font-semibold text-[#171916]">Strongholds &amp; Flips (2009–24)</div>
+              <div className="text-[10.5px] text-[#52504A]">288 post-delimitation ACs · CSV</div>
+            </div>
+            <Download className="h-4 w-4 text-[#52504A]" />
+          </button>
+
+          {[
+            ['census_2011_pca.json', 'Census 2011 PCA (35 Districts)', 'JSON · SC/ST/religion/ag/HH'],
+            ['mla_careers.json', 'MLA Careers & Turncoats', 'JSON · 1967–2019 TCPD'],
+            ['asset_distribution.json', 'Winner Wealth Bins', 'JSON · 2014/2019/2024'],
+            ['reserved_seats.json', 'SC & ST Reserved Series', 'JSON · 1962–2024'],
+            ['byelections.json', 'By-Elections Archive', 'JSON · 87 contests (1963–26)'],
+            ['district_correlations.json', 'Ecological Correlations', 'JSON · 20 Pearson r pairs'],
+          ].map(([file, title, sub]) => (
+            <a
+              key={file}
+              href={`/data/${file}`}
+              download={file}
+              className="flex items-center justify-between rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3.5 py-2.5 hover:border-[#171916]"
+            >
+              <div>
+                <div className="font-semibold text-[#171916]">{title}</div>
+                <div className="text-[10.5px] text-[#52504A]">{sub}</div>
+              </div>
+              <Download className="h-4 w-4 text-[#52504A]" />
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+};

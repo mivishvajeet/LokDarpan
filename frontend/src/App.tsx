@@ -38,6 +38,7 @@ import { MapExplorer } from './components/MapExplorer';
 import { PartyRiseFall } from './components/PartyRiseFall';
 import { CasteCabinetPower } from './components/CasteCabinetPower';
 import { PoliticalTrees } from './components/PoliticalTrees';
+import { ResearchDesk } from './components/ResearchDesk';
 import { SeatDrawer } from './components/SeatDrawer';
 import { SourcesModal } from './components/SourcesModal';
 
@@ -123,6 +124,7 @@ export const App: React.FC = () => {
       else if (e.key === '2') setActiveTab('parties');
       else if (e.key === '3') setActiveTab('caste');
       else if (e.key === '4') setActiveTab('trees');
+      else if (e.key === '5') setActiveTab('research');
       else if (e.key === '/') {
         e.preventDefault();
         (document.querySelector('header input[type="text"]') as HTMLInputElement | null)?.focus();
@@ -390,6 +392,21 @@ export const App: React.FC = () => {
           mlaCareers={mlaCareers}
           partyMap={partyMap}
           initialPersonId={focusPersonId}
+        />
+      )}
+
+      {activeTab === 'research' && (
+        <ResearchDesk
+          coverage={coverage}
+          districtMatrix={districtMatrix}
+          strongholds={strongholds}
+          asOfDate={meta.as_of_date}
+          onOpenSources={() => setSourcesOpen(true)}
+          onJump={(target) => {
+            if (target.year !== undefined) setSelectedYear(target.year);
+            if (target.layer) setLayer(target.layer);
+            setActiveTab(target.tab);
+          }}
         />
       )}
 

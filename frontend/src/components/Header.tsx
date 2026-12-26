@@ -16,6 +16,7 @@ const TABS: { id: TabId; label: string; short: string }[] = [
   { id: 'parties', label: 'Party Rise and Fall', short: 'Parties' },
   { id: 'caste', label: 'Caste and Cabinet Power', short: 'Caste & Power' },
   { id: 'trees', label: 'Ministers and Political Trees', short: 'Trees' },
+  { id: 'research', label: 'Research Desk', short: 'Research' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
