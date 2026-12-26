@@ -112,7 +112,7 @@ export const App: React.FC = () => {
 
   // Keep one canonical shareable URL for app navigation state.
   const lastUrlStateRef = useRef<{ tab: TabId; year: number | 'current'; layer: MapLayerId; seat: string | null } | null>(null);
-  const skipHistoryPushRef = useRef(false);
+  const replaceNextHistoryRef = useRef(false);
 
   useEffect(() => {
     const cur = new URLSearchParams(window.location.search);
@@ -128,20 +128,25 @@ export const App: React.FC = () => {
     const previous = lastUrlStateRef.current;
     const shouldPush =
       previous !== null &&
-      !skipHistoryPushRef.current &&
+      !replaceNextHistoryRef.current &&
       (previous.tab !== activeTab || previous.seat !== selectedSeatKey);
     if (shouldPush) window.history.pushState({ sattagraph: true }, '', nextUrl);
     else window.history.replaceState({ sattagraph: true }, '', nextUrl);
 
     lastUrlStateRef.current = { tab: activeTab, year: selectedYear, layer, seat: selectedSeatKey };
-    skipHistoryPushRef.current = false;
+    replaceNextHistoryRef.current = false;
   }, [activeTab, selectedYear, layer, selectedSeatKey]);
 
   // Restore app state when a shared URL is revisited with browser Back/Forward.
   useEffect(() => {
     const onPopState = () => {
       const restored = parseInitialParams(window.location.search, VALID_TABS, ELECTION_YEARS, VALID_LAYERS);
-      skipHistoryPushRef.current = true;
+      lastUrlStateRef.current = {
+        tab: restored.tab,
+        year: restored.year,
+        layer: restored.layer,
+        seat: restored.seat,
+      };
       setActiveTab(restored.tab);
       setSelectedYear(restored.year);
       setLayer(restored.layer);
@@ -319,7 +324,12 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!selectedSeatKey || !yearData || loadedYearRef.current !== effectiveYear || yearLoading) return;
     const existsInSelectedYear = yearData.seats.some((seat) => seat.ac_key === selectedSeatKey);
-    if (!existsInSelectedYear) setSelectedSeatKey(null);
+    if (!existsInSelectedYear) {
+      // This is reconciliation, not a new navigation step: replace the stale
+      // deep link rather than adding an invalid seat back into browser history.
+      replaceNextHistoryRef.current = true;
+      setSelectedSeatKey(null);
+    }
   }, [selectedSeatKey, yearData, yearLoading, effectiveYear]);
 
   const handleSelectSearch = useCallback(
