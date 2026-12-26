@@ -109,7 +109,10 @@ export const App: React.FC = () => {
   const yearCacheRef = useRef<Map<number, YearBundle>>(new Map());
   const [yearData, setYearData] = useState<YearBundle | null>(null);
 
-  // Shareable URL sync
+  // Keep one canonical shareable URL for app navigation state.
+  const lastUrlStateRef = useRef<{ tab: TabId; year: number | 'current'; layer: MapLayerId; seat: string | null } | null>(null);
+  const skipHistoryPushRef = useRef(false);
+
   useEffect(() => {
     const cur = new URLSearchParams(window.location.search);
     const p = new URLSearchParams();
@@ -120,8 +123,32 @@ export const App: React.FC = () => {
     if (cur.get('theme')) p.set('theme', cur.get('theme')!);
     if (cur.get('compare')) p.set('compare', cur.get('compare')!);
     const nextUrl = `${window.location.pathname}?${p.toString()}`;
-    window.history.replaceState(null, '', nextUrl);
+
+    const previous = lastUrlStateRef.current;
+    const shouldPush =
+      previous !== null &&
+      !skipHistoryPushRef.current &&
+      (previous.tab !== activeTab || previous.seat !== selectedSeatKey);
+    if (shouldPush) window.history.pushState({ sattagraph: true }, '', nextUrl);
+    else window.history.replaceState({ sattagraph: true }, '', nextUrl);
+
+    lastUrlStateRef.current = { tab: activeTab, year: selectedYear, layer, seat: selectedSeatKey };
+    skipHistoryPushRef.current = false;
   }, [activeTab, selectedYear, layer, selectedSeatKey]);
+
+  // Restore app state when a shared URL is revisited with browser Back/Forward.
+  useEffect(() => {
+    const onPopState = () => {
+      const restored = parseInitialParams(window.location.search, VALID_TABS, ELECTION_YEARS, VALID_LAYERS);
+      skipHistoryPushRef.current = true;
+      setActiveTab(restored.tab);
+      setSelectedYear(restored.year);
+      setLayer(restored.layer);
+      setSelectedSeatKey(restored.seat);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Keyboard navigation: 1-4 switch tabs, Left/Right step year on Map Explorer, / focuses search
   useEffect(() => {
@@ -282,6 +309,14 @@ export const App: React.FC = () => {
     if (!selectedSeatKey || !yearData) return null;
     return yearData.seats.find((s) => s.ac_key === selectedSeatKey) || null;
   }, [selectedSeatKey, yearData]);
+
+  // A constituency key is only valid within its own delimitation/election data.
+  // Clear it after the newly selected year's bundle has loaded if it is absent.
+  useEffect(() => {
+    if (!selectedSeatKey || !yearData || yearLoading) return;
+    const existsInSelectedYear = yearData.seats.some((seat) => seat.ac_key === selectedSeatKey);
+    if (!existsInSelectedYear) setSelectedSeatKey(null);
+  }, [selectedSeatKey, yearData, yearLoading]);
 
   const handleSelectSearch = useCallback(
     (item: SearchItem) => {
