@@ -270,7 +270,12 @@ def test_source_registry_and_coverage_metadata_are_consistent(conn):
     assert date.fromisoformat(coverage["as_of_date"])
     assert date.fromisoformat(meta["as_of_date"])
     assert coverage["as_of_date"] == meta["as_of_date"]
-    assert coverage["retrieved_on"] == meta["retrieved_on"]
+    meta_retrieved_on = date.fromisoformat(meta["retrieved_on"])
+    as_of_date = date.fromisoformat(coverage["as_of_date"])
+    source_retrieval_dates = [date.fromisoformat(row[3]) for row in registry_rows]
+    assert meta_retrieved_on <= as_of_date
+    assert max(source_retrieval_dates) <= as_of_date
+    assert meta_retrieved_on == max(source_retrieval_dates)
 
     existing_tables = {
         row[0]
