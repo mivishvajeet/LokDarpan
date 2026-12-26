@@ -68,6 +68,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
   const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
   const [selectedReelectionFeature, setSelectedReelectionFeature] = useState<string | null>(null);
+  const [selectedSwingSeat, setSelectedSwingSeat] = useState<string | null>(null);
   const [partyDrillYear, setPartyDrillYear] = useState<2009 | 2014 | 2019 | 2024>(2024);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
@@ -607,8 +608,11 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   {swingExtremes[String(selectedYear)].closest.slice(0, 8).map((c) => (
                     <tr
                       key={c.ac_key}
-                      onClick={() => onJumpToSeat?.(selectedYear, c.ac_key)}
-                      className="cursor-pointer hover:bg-[#FAF9F6]"
+                      onClick={() => setSelectedSwingSeat(`closest:${c.ac_key}`)}
+                      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedSwingSeat(`closest:${c.ac_key}`); } }}
+                      tabIndex={0}
+                      aria-selected={selectedSwingSeat === `closest:${c.ac_key}`}
+                      className={`cursor-pointer hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F766E] ${selectedSwingSeat === `closest:${c.ac_key}` ? 'bg-[#F0F5F2]' : ''}`}
                     >
                       <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{c.ac_name}</td>
                       <td className="py-1.5 px-1 font-sans">
@@ -649,8 +653,11 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                     {swingExtremes[String(selectedYear)].biggest_swings.slice(0, 8).map((s) => (
                       <tr
                         key={s.ac_key}
-                        onClick={() => onJumpToSeat?.(selectedYear, s.ac_key)}
-                        className="cursor-pointer hover:bg-[#FAF9F6]"
+                        onClick={() => setSelectedSwingSeat(`swing:${s.ac_key}`)}
+                        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedSwingSeat(`swing:${s.ac_key}`); } }}
+                        tabIndex={0}
+                        aria-selected={selectedSwingSeat === `swing:${s.ac_key}`}
+                        className={`cursor-pointer hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F766E] ${selectedSwingSeat === `swing:${s.ac_key}` ? 'bg-[#F0F5F2]' : ''}`}
                       >
                         <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{s.ac_name}</td>
                         <td className="py-1.5 px-1 font-sans text-[#52504A]">{s.winner_party_from} → {s.winner_party_to}</td>
@@ -664,6 +671,47 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               </div>
             )}
           </div>
+          {selectedSwingSeat && (() => {
+            const [kind, key] = selectedSwingSeat.split(':');
+            const snapshot = swingExtremes[String(selectedYear)];
+            const closest = kind === 'closest' ? snapshot.closest.find((item) => item.ac_key === key) : null;
+            const swing = kind === 'swing' ? snapshot.biggest_swings.find((item) => item.ac_key === key) : null;
+            const row = closest || swing;
+            if (!row) return null;
+            return (
+              <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2 lg:col-span-2" aria-live="polite">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">{closest ? 'Closest race' : 'Largest comparable swing'} · {selectedYear}</div>
+                    <div className="text-[14px] font-semibold text-[#171916]">{row.ac_name}</div>
+                    <div className="text-[10px] text-[#68645C]">{row.district || 'District not specified'}{row.region ? ` · ${row.region}` : ''}</div>
+                  </div>
+                  <div className="flex gap-3">
+                    <button type="button" onClick={() => onJumpToSeat?.(selectedYear, row.ac_key)} className="text-[10px] font-semibold text-[#0F766E] underline underline-offset-2">Open on map</button>
+                    <button type="button" onClick={() => setSelectedSwingSeat(null)} className="text-[10px] font-semibold text-[#52504A] underline underline-offset-2">Clear</button>
+                  </div>
+                </div>
+                {closest ? (
+                  <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Winning party</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{closest.winner_party}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Runner-up party</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{closest.runnerup_party || 'Not available'}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Victory margin</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{closest.margin_votes.toLocaleString('en-IN')} votes</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Margin of votes polled</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{closest.margin_pct.toFixed(2)}%</strong></div>
+                    {closest.winner_vote_pct !== null && <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Winner vote share</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{closest.winner_vote_pct.toFixed(2)}%</strong></div>}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Previous winner</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{swing.winner_party_from || 'Not available'}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Current winner</div><strong className="mt-0.5 block text-[14px] text-[#171916]">{swing.winner_party_to || 'Not available'}</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">NDA vote-share change</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swing.nda_vote_pct_change_pp > 0 ? '+' : ''}{swing.nda_vote_pct_change_pp.toFixed(2)} pp</strong></div>
+                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">UPA vote-share change</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swing.upa_vote_pct_change_pp > 0 ? '+' : ''}{swing.upa_vote_pct_change_pp.toFixed(2)} pp</strong></div>
+                    {swing.margin_pct !== null && <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Current victory margin</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{swing.margin_pct.toFixed(2)}%</strong></div>}
+                  </div>
+                )}
+                <p className="text-[10px] text-[#68645C]">Vote-share changes are percentage-point differences between comparable election cycles; they are not percentage growth rates.</p>
+              </div>
+            );
+          })()}
         </section>
       )}
 
