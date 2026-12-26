@@ -180,6 +180,21 @@ export const SeatDrawer: React.FC<SeatDrawerProps> = ({
           </div>
         </div>
 
+        {seat.ac_key === '1978-2004_148' && (
+          <div className="mt-2 rounded-md border border-[#D8B4A8] bg-[#F7EEEA] p-2.5 text-[11px] leading-relaxed text-[#6E2318]">
+            <div className="flex items-center gap-1.5 font-bold"><AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Historical boundary registration unresolved</div>
+            <p className="mt-1">Amgaon’s TCPD pre-2008 polygon overlaps Gondia by 59.27%, but only 76.91% of the polygon is covered by 2011 district boundaries; its centroid falls outside every district polygon. This is not a verified Gondia district assignment.</p>
+            <a className="mt-1 inline-flex items-center gap-1 font-semibold underline underline-offset-2" href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md" target="_blank" rel="noreferrer">Read the geometry case audit <ExternalLink className="h-3 w-3" /></a>
+          </div>
+        )}
+        {seat.ac_key === '1978-2004_278' && (
+          <div className="mt-2 rounded-md border border-[#D8B4A8] bg-[#F7EEEA] p-2.5 text-[11px] leading-relaxed text-[#6E2318]">
+            <div className="flex items-center gap-1.5 font-bold"><AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Historical boundary registration unresolved</div>
+            <p className="mt-1">Ichalkaranji’s TCPD pre-2008 polygon intersects the 2011 Kolhapur district polygon by only 3.24%; total district coverage is also 3.24%, and its centroid falls outside every district polygon. Do not interpret the town name or this small overlap as a verified Kolhapur assignment.</p>
+            <a className="mt-1 inline-flex items-center gap-1 font-semibold underline underline-offset-2" href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md" target="_blank" rel="noreferrer">Read the geometry case audit <ExternalLink className="h-3 w-3" /></a>
+          </div>
+        )}
+
         {/* Era Election-Year Switcher */}
         {onSelectYear && eraYears.length > 1 && (
           <div className="mt-2 flex flex-wrap gap-1">
