@@ -26,19 +26,27 @@ def build_election_vote_qa(conn: sqlite3.Connection) -> dict[str, Any]:
         ).fetchall()
     ]
 
+    # The checked-in export may predate the contest_status migration. Treat
+    # legacy databases as having no explicit unopposed classifications rather
+    # than failing the entire read-only audit.
+    result_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(election_results_ac)")
+    }
+    contest_filter = "AND contest_status IS NULL" if "contest_status" in result_columns else ""
+
     winner_below_runner_up = [
         dict(row)
         for row in conn.execute(
-            """SELECT election_year, election_type, ac_key, winner_name,
-                      winner_party, winner_votes, runnerup_name, runnerup_party,
-                      runnerup_votes, source_name, source_url, retrieved_on,
-                      verification_status
-               FROM election_results_ac
-               WHERE contest_status IS NULL
-                 AND winner_votes IS NOT NULL
-                 AND runnerup_votes IS NOT NULL
-                 AND winner_votes < runnerup_votes
-               ORDER BY election_year, election_type, ac_key"""
+            f"""SELECT election_year, election_type, ac_key, winner_name,
+                       winner_party, winner_votes, runnerup_name, runnerup_party,
+                       runnerup_votes, source_name, source_url, retrieved_on,
+                       verification_status
+                FROM election_results_ac
+                WHERE winner_votes IS NOT NULL
+                  AND runnerup_votes IS NOT NULL
+                  AND winner_votes < runnerup_votes
+                  {contest_filter}
+                ORDER BY election_year, election_type, ac_key"""
         ).fetchall()
     ]
 
@@ -52,7 +60,9 @@ def build_election_vote_qa(conn: sqlite3.Connection) -> dict[str, Any]:
             "Source values are preserved. Negative vote counts are flagged as "
             "out-of-domain values for review; this audit does not assign them "
             "a missing-value meaning or coerce them. Zero remains a valid "
-            "numeric value and is reported separately."
+            "numeric value and is reported separately. Legacy databases without "
+            "contest_status cannot exclude explicitly classified unopposed "
+            "contests from the winner-order check."
         ),
         "negative_candidate_vote_count": len(negative_candidates),
         "negative_candidate_votes": negative_candidates,
