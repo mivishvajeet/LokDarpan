@@ -299,3 +299,76 @@ def test_election_result_sources_resolve_to_registry(conn):
     ).fetchall()
     unresolved = [pair for pair in observed if pair not in registry]
     assert not unresolved, f"Election results cite unregistered sources: {unresolved[:10]}"
+
+
+
+def test_candidate_rows_reconcile_with_election_result_counts(conn):
+    """Every result row must have exactly the candidate rows reported for its contest."""
+    mismatches = conn.execute(
+        """WITH candidate_counts AS (
+               SELECT election_year, election_month, election_type, ac_key, COUNT(*) AS candidate_count
+               FROM candidates
+               GROUP BY election_year, election_month, election_type, ac_key
+           )
+           SELECT r.election_year, r.election_month, r.election_type, r.ac_key,
+                  r.n_candidates, COALESCE(c.candidate_count, 0) AS candidate_count
+           FROM election_results_ac AS r
+           LEFT JOIN candidate_counts AS c
+             ON c.election_year = r.election_year
+            AND c.election_month IS r.election_month
+            AND c.election_type = r.election_type
+            AND c.ac_key = r.ac_key
+           WHERE r.n_candidates IS NULL
+              OR r.n_candidates != COALESCE(c.candidate_count, 0)"""
+    ).fetchall()
+    assert not mismatches, f"Result/candidate count mismatches: {mismatches[:10]}"
+
+    orphan_groups = conn.execute(
+        """WITH candidate_groups AS (
+               SELECT election_year, election_month, election_type, ac_key, COUNT(*) AS candidate_count
+               FROM candidates
+               GROUP BY election_year, election_month, election_type, ac_key
+           )
+           SELECT c.election_year, c.election_month, c.election_type, c.ac_key, c.candidate_count
+           FROM candidate_groups AS c
+           LEFT JOIN election_results_ac AS r
+             ON r.election_year = c.election_year
+            AND r.election_month IS c.election_month
+            AND r.election_type = c.election_type
+            AND r.ac_key = c.ac_key
+           WHERE r.result_id IS NULL"""
+    ).fetchall()
+    assert not orphan_groups, f"Candidate contests without result summaries: {orphan_groups[:10]}"
+
+
+def test_result_winners_reconcile_with_candidate_rows(conn):
+    """The summarized winner must exist in the candidate-level contest with matching votes and party."""
+    missing_winners = conn.execute(
+        """SELECT r.election_year, r.election_month, r.election_type, r.ac_key,
+                  r.winner_name, r.winner_party, r.winner_votes
+           FROM election_results_ac AS r
+           WHERE NOT EXISTS (
+               SELECT 1
+               FROM candidates AS c
+               WHERE c.election_year = r.election_year
+                 AND c.election_month IS r.election_month
+                 AND c.election_type = r.election_type
+                 AND c.ac_key = r.ac_key
+                 AND UPPER(TRIM(c.candidate_name)) = UPPER(TRIM(r.winner_name))
+                 AND c.party_code = r.winner_party
+                 AND c.votes = r.winner_votes
+           )"""
+    ).fetchall()
+    assert not missing_winners, f"Result winners not found in candidate rows: {missing_winners[:10]}"
+
+
+def test_candidate_rows_have_no_exact_duplicate_contest_entries(conn):
+    duplicates = conn.execute(
+        """SELECT election_year, election_month, election_type, ac_key,
+                  UPPER(TRIM(candidate_name)) AS normalized_name, party_code, votes, COUNT(*) AS cnt
+           FROM candidates
+           GROUP BY election_year, election_month, election_type, ac_key,
+                    UPPER(TRIM(candidate_name)), party_code, votes
+           HAVING COUNT(*) > 1"""
+    ).fetchall()
+    assert not duplicates, f"Duplicate candidate entries: {duplicates[:10]}"
