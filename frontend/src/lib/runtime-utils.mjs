@@ -42,3 +42,11 @@ export function csvCell(value) {
 export function serializeCsv(headers, rows) {
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
+
+export async function fetchJson(path, signal, fetchImpl = fetch) {
+  const response = await fetchImpl(path, { signal });
+  if (!response.ok) {
+    throw new Error(`Unable to load ${path} (HTTP ${response.status})`);
+  }
+  return response.json();
+}
