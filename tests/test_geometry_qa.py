@@ -10,13 +10,15 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from pipeline.geo_builder import build_geometries
 from pipeline.geometry_qa import QA_JSON_OUT, QA_MD_OUT, _sha256, run_geometry_qa
 
 
 @pytest.fixture(scope="module")
 def qa_report():
-    if QA_JSON_OUT.exists():
-        return json.loads(QA_JSON_OUT.read_text(encoding="utf-8"))
+    # Rebuild display layers from raw source before auditing; never trust a
+    # previously committed QA report or stale GeoJSON in CI.
+    build_geometries()
     return run_geometry_qa()
 
 
@@ -51,6 +53,15 @@ def test_authoritative_sources_valid_and_complete(qa_report):
         assert lyr["overlap_pair_count"] == 0
     assert by_name["raw_post2008_ac"]["missing_sequence_numbers"] == []
     assert by_name["raw_pre2008_ac"]["missing_sequence_numbers"] == []
+
+
+def test_generated_display_layers_preserve_shared_boundaries(qa_report):
+    by_name = {l["layer_name"]: l for l in qa_report["layers"]}
+    for name in ("display_post2008_ac", "display_pre2008_ac", "display_districts"):
+        assert by_name[name]["overlap_pair_count"] == 0, (
+            f"{name} contains {by_name[name]['overlap_pair_count']} overlap pairs "
+            f"({by_name[name]['overlap_total_km2']} km²)"
+        )
 
 
 def test_analytical_geometries_match_unsimplified_source(qa_report):
