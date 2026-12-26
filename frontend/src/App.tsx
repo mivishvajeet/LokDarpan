@@ -263,7 +263,7 @@ export const App: React.FC = () => {
         setYearData(data);
         setYearLoading(false);
       })
-      .catch((err: unknown) => {
+      .catch(() => {
         if (controller.signal.aborted) return;
         setYearError(`Could not load election data for ${effectiveYear}.`);
         setYearLoading(false);
