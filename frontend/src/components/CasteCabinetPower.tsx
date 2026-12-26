@@ -218,7 +218,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 const cell = (val: number | null, rgb: string) => {
                   if (val == null) return <td className="px-3 py-2 text-center text-slate-300">—</td>;
                   const alpha = Math.min(0.82, Math.max(0.08, val / 60));
-                  const dark = val >= 30;
+                  const dark = val >= 38;
                   return (
                     <td
                       className="px-3 py-2 text-center font-semibold border border-[#FAF9F6]"

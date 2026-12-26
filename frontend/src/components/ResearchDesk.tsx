@@ -102,8 +102,8 @@ const BRIEFS: Brief[] = [
       'Do multi-flip seats cluster in specific agro-ecological distress zones (cotton/soybean Vidarbha)? Requires ICRISAT/district price series to test directly.',
     sourceLabel: 'TCPD / ECI (2009–2024)',
     sourceUrl: 'https://lokdhaba.ashoka.edu.in/',
-    ctaLabel: 'Explore party trajectories',
-    target: { tab: 'parties' },
+    ctaLabel: 'Open Strongholds (2009–24) map',
+    target: { tab: 'map', year: 2024, layer: 'strongholds' },
   },
   {
     id: 'turncoats-age',

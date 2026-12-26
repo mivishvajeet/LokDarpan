@@ -113,11 +113,14 @@ export const App: React.FC = () => {
 
   // Shareable URL sync
   useEffect(() => {
+    const cur = new URLSearchParams(window.location.search);
     const p = new URLSearchParams();
     p.set('tab', activeTab);
     p.set('year', String(selectedYear));
     p.set('layer', layer);
     if (selectedSeatKey) p.set('seat', selectedSeatKey);
+    if (cur.get('theme')) p.set('theme', cur.get('theme')!);
+    if (cur.get('compare')) p.set('compare', cur.get('compare')!);
     const nextUrl = `${window.location.pathname}?${p.toString()}`;
     window.history.replaceState(null, '', nextUrl);
   }, [activeTab, selectedYear, layer, selectedSeatKey]);

@@ -121,8 +121,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   const layerRef = useRef(layer);
 
   const [mapReady, setMapReady] = useState(false);
-  const [mapTheme, setMapTheme] = useState<MapThemeId>('light');
-  const [compareMode, setCompareMode] = useState(false);
+  const [mapTheme, setMapTheme] = useState<MapThemeId>(() => {
+    if (typeof window === 'undefined') return 'light';
+    return new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light';
+  });
+  const [compareMode, setCompareMode] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(new URLSearchParams(window.location.search).get('compare'));
+  });
   const [playSpeed, setPlaySpeed] = useState<0.5 | 1 | 2>(1);
   const [playing, setPlaying] = useState(false);
   const [layersOpen, setLayersOpen] = useState<boolean>(() =>
@@ -150,6 +156,27 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     yearData.seats.forEach((s) => c.set(s.winner_party, (c.get(s.winner_party) || 0) + 1));
     return Array.from(c.entries()).map(([party, seats]) => ({ party, seats }));
   }, [yearData]);
+
+  const [compareYears] = useState<[number, number] | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const raw = new URLSearchParams(window.location.search).get('compare');
+    if (!raw) return null;
+    const parts = raw.split(',').map((x) => Number(x.trim()));
+    if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+      return [parts[0], parts[1]];
+    }
+    return null;
+  });
+
+  // Sync theme/compare back into URL for shareable links
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (mapTheme === 'dark') p.set('theme', 'dark');
+    else p.delete('theme');
+    if (compareMode) p.set('compare', compareYears ? `${compareYears[0]},${compareYears[1]}` : `${effectiveYear === 2024 ? 2019 : 2009},${effectiveYear}`);
+    else p.delete('compare');
+    window.history.replaceState(null, '', `${window.location.pathname}?${p.toString()}`);
+  }, [mapTheme, compareMode, compareYears, effectiveYear]);
 
   // Auto-play slider (respects prefers-reduced-motion + configurable speed)
   useEffect(() => {
@@ -648,8 +675,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       {compareMode && (
         <div className="relative z-[900]">
           <ElectionCompare
-            initialYearA={effectiveYear === 2024 ? 2019 : effectiveYear === 2019 ? 2014 : 2009}
-            initialYearB={effectiveYear}
+            initialYearA={compareYears ? compareYears[0] : effectiveYear === 2024 ? 2019 : effectiveYear === 2019 ? 2014 : 2009}
+            initialYearB={compareYears ? compareYears[1] : effectiveYear}
             meta={meta}
             partyMap={partyMap}
             acGeoJson={acGeoJson}
