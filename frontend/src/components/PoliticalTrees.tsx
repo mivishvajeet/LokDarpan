@@ -667,7 +667,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
             );
           })()}
 
-          <div className="grid gap-5 lg:grid-cols-2 border-t border-[#EFECE4] pt-4>
+          <div className="grid gap-5 lg:grid-cols-2 border-t border-[#EFECE4] pt-4">
             <div className="overflow-x-auto">
               <div className="mb-2 text-[12px] font-semibold text-[#171916]">Longest-Serving MLAs (TCPD pid-linked, through 2019)</div>
               <table className="w-full text-left text-[11px]">
