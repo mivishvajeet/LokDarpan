@@ -485,7 +485,24 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     });
 
     mapRef.current = map;
+
+    // MapLibre listens for window resizes, but its container can also change
+    // size independently (responsive panels, orientation, browser chrome and
+    // the compare view). Observe the actual map element so the WebGL canvas
+    // always tracks its available layout box.
+    const mapContainer = mapElRef.current;
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && mapContainer
+        ? new ResizeObserver(() => {
+            if (mapContainer.clientWidth > 0 && mapContainer.clientHeight > 0) {
+              map.resize();
+            }
+          })
+        : null;
+    if (mapContainer) resizeObserver?.observe(mapContainer);
+
     return () => {
+      resizeObserver?.disconnect();
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
       map.remove();
@@ -701,7 +718,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </div>
       )}
       <div
-        className={compareMode ? 'hidden' : 'relative h-[calc(100vh-56px)] min-h-[560px] w-full max-w-full overflow-hidden transition-colors'}
+        className={compareMode ? 'hidden' : 'relative h-[calc(100dvh-56px)] min-h-[480px] w-full max-w-full overflow-hidden transition-colors md:h-[calc(100vh-56px)] md:min-h-[560px]'}
         style={{ backgroundColor: theme.bg }}
       >
       {/* MapLibre WebGL Canvas */}
