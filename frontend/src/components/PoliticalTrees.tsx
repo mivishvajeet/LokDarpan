@@ -639,7 +639,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                     <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                     <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                    <Tooltip content={<InteractiveChartTooltip suffix="%" precision={1} />} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar isAnimationActive={false} dataKey="same_party_pct" name="Same Party %" fill="#0F766E" radius={[2, 2, 0, 0]} />
                     <Bar isAnimationActive={false} dataKey="turncoat_pct" name="Turncoat %" fill="#C2410C" radius={[2, 2, 0, 0]} />
