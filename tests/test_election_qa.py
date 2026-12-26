@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import sqlite3
+import sys
 from pathlib import Path
+
+# Keep pipeline imports reliable when pytest collects this module first.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline.election_qa import build_election_vote_qa
 
