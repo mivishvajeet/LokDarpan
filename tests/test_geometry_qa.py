@@ -112,3 +112,24 @@ def test_frontend_geojson_contracts_preserved(qa_report):
         assert c["exists"] is True
         assert c["missing_keys"] == []
         assert c["has_top_level_id"] is True
+
+def test_known_unmatched_historical_district_cases_remain_auditable(qa_report):
+    """Keep low-confidence district overlays visible instead of guessing labels."""
+    ov = qa_report["pre2008_district_overlap"]
+    unmatched = {int(row["ac_no"]): row for row in ov["unmatched_centroids"]}
+
+    assert set(unmatched) == {148, 278}
+
+    amgaon = unmatched[148]
+    assert amgaon["ac_name"] == "Amgaon"
+    assert amgaon["reason"] == "centroid_outside_all_2011_districts"
+    assert amgaon["largest_overlap_district"] == "Gondia"
+    assert abs(amgaon["largest_overlap_pct"] - 59.27) < 0.02
+    assert abs(amgaon["total_covered_pct"] - 76.91) < 0.02
+
+    ichalkaranji = unmatched[278]
+    assert ichalkaranji["ac_name"] == "Ichalkaranji"
+    assert ichalkaranji["reason"] == "centroid_outside_all_2011_districts"
+    assert ichalkaranji["largest_overlap_district"] == "Kolhapur"
+    assert abs(ichalkaranji["largest_overlap_pct"] - 3.24) < 0.02
+    assert abs(ichalkaranji["total_covered_pct"] - 3.24) < 0.02

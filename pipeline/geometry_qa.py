@@ -449,6 +449,8 @@ def _audit_pre2008_district_overlap(
                 "ac_name": ac_name,
                 "largest_overlap_district": primary_dist,
                 "largest_overlap_pct": round(primary_pct, 2),
+                "total_covered_pct": round(total_covered_pct, 2),
+                "breakdown": [{"district": d, "pct": round(p, 2)} for d, p in overlaps[:4]],
                 "reason": "centroid_outside_all_2011_districts",
             })
         elif c_dist != primary_dist:
