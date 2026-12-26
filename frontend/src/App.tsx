@@ -472,6 +472,20 @@ export const App: React.FC = () => {
           />
         </Suspense>
       )}
+
+      <footer className="border-t border-[#D6D3CB] bg-[#FAF9F6] px-4 py-5">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-2 text-[11px] text-[#68645C] sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <span className="font-semibold text-[#171916]">SattaGraph</span>
+            <span className="mx-1.5 text-[#B8B1A4]">·</span>
+            An independent hobby project created by{' '}
+            <a href="https://mivishvajeet.github.io/" target="_blank" rel="noreferrer" className="font-semibold text-[#A94332] underline decoration-[#D8B4A8] underline-offset-2 hover:text-[#7D3025]">
+              mivishvajeet
+            </a>.
+          </p>
+          <p>Not affiliated with any government institution or political party.</p>
+        </div>
+      </footer>
     </div>
   );
 };

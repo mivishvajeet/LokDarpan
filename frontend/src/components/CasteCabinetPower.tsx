@@ -16,6 +16,7 @@ import { AffidavitsBundle, AssetDistributionBundle, AssetGrowthBundle, CasteBund
 import { fmtNum, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 import { CrossDatasetLab } from './CrossDatasetLab';
+import { InteractiveChartTooltip } from './InteractiveChartTooltip';
 
 interface CasteCabinetPowerProps {
   bundle: CasteBundle;
@@ -48,6 +49,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   const [weightMode, setWeightMode] = useState<'max' | 'sum'>('max');
   const [corrOutcome, setCorrOutcome] = useState<'turnout' | 'mahayuti'>('turnout');
   const [resvType, setResvType] = useState<'SC' | 'ST'>('SC');
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
   const censusRows = bundle.demographics.filter((d) => d.data_type_flag === 'Official Census 2011');
   const commRows = bundle.demographics.filter((d) => d.data_type_flag.startsWith('Commission Estimate'));
@@ -125,16 +127,29 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           </div>
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={regionChart} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+              <BarChart
+                data={regionChart}
+                margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+                onClick={(event) => {
+                  const region = event?.activePayload?.[0]?.payload?.region;
+                  if (typeof region === 'string') {
+                    setSelectedRegion((current) => current === region ? null : region);
+                  }
+                }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#D6D3CB" />
                 <XAxis dataKey="region" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 11, fill: '#52504A' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #D6D3CB', borderRadius: 8, fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip suffix="%" precision={2} />} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar isAnimationActive={false} dataKey="Portfolio Share %" fill="#171916" radius={[3, 3, 0, 0]} />
                 <Bar isAnimationActive={false} dataKey="Ruling MLA Share %" fill="#0F766E" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-[#68645C]">
+            <span>{selectedRegion ? `Selected: ${selectedRegion} · click the row or chart again to clear` : 'Select a region in the chart or table to highlight its record.'}</span>
+            {selectedRegion && <button onClick={() => setSelectedRegion(null)} className="font-semibold text-[#A94332] hover:underline">Clear selection</button>}
           </div>
           <div className="mt-3 overflow-x-auto border-t border-[#EFECE4] pt-2">
             <table className="w-full text-left text-[11px] tabular">
@@ -148,7 +163,12 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
               </thead>
               <tbody className="divide-y divide-[#EFECE4]">
                 {bundle.disparity.by_region.map((r) => (
-                  <tr key={r.region}>
+                  <tr
+                    key={r.region}
+                    onClick={() => setSelectedRegion((current) => current === r.region.replace(' and Mumbai MMR', ' & MMR') ? null : r.region.replace(' and Mumbai MMR', ' & MMR'))}
+                    className={selectedRegion === r.region.replace(' and Mumbai MMR', ' & MMR') ? 'bg-[#F3EBDD]' : 'hover:bg-[#FAF9F6]'}
+                    aria-selected={selectedRegion === r.region.replace(' and Mumbai MMR', ' & MMR')}
+                  >
                     <td className="py-1 font-sans font-medium text-[#171916]">{r.region.replace(' and Mumbai MMR', ' & MMR')}</td>
                     <td className="py-1 text-right">{r.ministers}</td>
                     <td className="py-1 text-right">{weightMode === 'max' ? r.max_weight_points : r.sum_weight_points}</td>
@@ -174,7 +194,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#D6D3CB" />
                 <XAxis dataKey="group" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 11, fill: '#52504A' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', border: '1px solid #D6D3CB', borderRadius: 8, fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip suffix="%" precision={2} />} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar isAnimationActive={false} dataKey="Portfolio Share %" fill="#4338CA" radius={[3, 3, 0, 0]} />
                 <Bar isAnimationActive={false} dataKey="Minister Share %" fill="#78716C" radius={[3, 3, 0, 0]} />
@@ -350,7 +370,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis type="category" dataKey="district" width={120} tick={{ fontSize: 11, fill: '#171916' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip precision={2} />} />
                 <Bar isAnimationActive={false} dataKey="factories" name="Registered Mills" fill="#B45309" radius={[0, 3, 3, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -381,7 +401,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                         <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                         <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                         <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                        <Tooltip content={<InteractiveChartTooltip precision={2} />} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Bar isAnimationActive={false} dataKey="Profit" fill="#0F766E" radius={[2, 2, 0, 0]} />
                         <Bar isAnimationActive={false} dataKey="Loss" fill="#C2410C" radius={[2, 2, 0, 0]} />
@@ -397,7 +417,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                         <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                         <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                         <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                        <Tooltip content={<InteractiveChartTooltip precision={2} />} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Bar isAnimationActive={false} dataKey="FRP" fill="#78716C" radius={[2, 2, 0, 0]} />
                         <Bar isAnimationActive={false} dataKey="Paid" fill="#B45309" radius={[2, 2, 0, 0]} />
@@ -506,7 +526,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                       <XAxis dataKey="party" tick={{ fontSize: 10, fill: '#52504A' }} />
                       <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
-                      <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                      <Tooltip content={<InteractiveChartTooltip precision={2} />} />
                       <Bar isAnimationActive={false} dataKey="median_growth_pct" name="Median Growth %" fill="#0F766E" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -598,10 +618,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                     <XAxis type="number" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={{ fontSize: 10, fill: '#52504A' }} />
                     <YAxis type="category" dataKey="pair" width={160} tick={{ fontSize: 10, fill: '#171916' }} />
                     <ReferenceLine x={0} stroke="#171916" strokeWidth={1} />
-                    <Tooltip
-                      contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }}
-                      formatter={(value: number) => [value.toFixed(3), 'Pearson r']}
-                    />
+                    <Tooltip content={<InteractiveChartTooltip precision={3} />} />
                     <Bar isAnimationActive={false} dataKey="r" radius={[2, 2, 2, 2]}>
                       {corrChart.map((entry, idx) => (
                         <Cell key={idx} fill={entry.r < 0 ? '#C2410C' : '#0F766E'} fillOpacity={entry.p_value < 0.05 ? 0.9 : 0.4} />
@@ -687,7 +704,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                   <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                   <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                  <Tooltip content={<InteractiveChartTooltip precision={2} />} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {stackKeys.map((k) => (
                     <Bar isAnimationActive={false} key={k} dataKey={k} stackId="r" fill={partyColor(k, partyMap)} />
