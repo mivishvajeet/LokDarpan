@@ -633,6 +633,33 @@ export interface ByElectionRow {
   source_url: string;
 }
 
+export interface ReservedSeatRow {
+  year: number;
+  total: number;
+  house_size: number;
+  seat_share_pct: number;
+  INC: number;
+  BJP: number;
+  SHS: number;
+  NCP: number;
+  'SS-UBT': number;
+  'NCP-SP': number;
+  PWPI: number;
+  JNP: number;
+  OTH: number;
+}
+
+export interface ReservedSeatsBundle {
+  source_name: string;
+  source_url: string;
+  census_2011_benchmarks: { SC: number; ST: number };
+  note: string;
+  series: {
+    SC: ReservedSeatRow[];
+    ST: ReservedSeatRow[];
+  };
+}
+
 export interface DistrictCorrelationsBundle {
   level: string;
   disclaimer: string;

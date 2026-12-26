@@ -99,6 +99,7 @@ def export_all(
         "gallagher.json",
         "district_correlations.json",
         "census_2011_pca.json",
+        "reserved_seats.json",
     ):
         p_opt = PROCESSED_DIR / opt_file
         if p_opt.exists():
@@ -352,14 +353,14 @@ def export_all(
         {"dataset": "1_Geo_Constituencies (1978–2004)", "period": "1978–2004", "status": "Filled", "detail": "288 exact vector polygons from TCPD pre2008Maps (288/288 match) spatial-joined to Census 2011 districts."},
         {"dataset": "1_Geo_Constituencies (1962–1972)", "period": "1962–1972", "status": "Partial", "detail": "All AC keys & names loaded; no open pre-1978 AC shapefiles exist, shown via district outlines + seat tile grid."},
         {"dataset": "2_Election_Results_AC (1962–2019)", "period": "1962–2019", "status": "Filled", "detail": "Official TCPD Lok Dhaba Maharashtra_AE (34,381 rows, 13 cycles + 68 by-elections): full electors, turnout, ENP, pid, terms, turncoat, deposit lost."},
-        {"dataset": "2_Election_Results_AC (2024 & 2022–26)", "period": "2024–2026", "status": "Filled", "detail": "288 seats (4,424 candidates) + 6 verified by-elections incl. Baramati & Rahuri (Apr/May 2026). AC-level female turnout NULL."},
+        {"dataset": "2_Election_Results_AC (2024 & 2022–26)", "period": "2024–2026", "status": "Filled", "detail": "288 seats (4,424 candidates) + 87 total verified by-elections (1963–2026) incl. Baramati & Rahuri (Apr/May 2026). AC-level female turnout NULL."},
         {"dataset": "1st Assembly (Bombay 1952/1957)", "period": "1952–1962", "status": "Partial", "detail": "CM term metadata + TCPD IED 1952/1957 Bombay State summary (339 seats in 1957) loaded."},
         {"dataset": "3_Politician_Master & Trees", "period": "1960–2026", "status": "Filled (curated)", "detail": "48 key CMs, Deputy CMs, Cabinet Ministers & dynastic/mentor nodes; 37 typed, source-tagged edges."},
         {"dataset": "4_Politician_Electoral_History", "period": "1962–2024", "status": "Filled", "detail": f"{table_counts.get('politician_electoral_history', 0):,} PID-linked rows + 742 ADR/MyNeta winner affidavit matches (2014/2019/2024 assets & pending cases) + 220 repeat-winner asset-growth pairs."},
         {"dataset": "5_Cabinets_and_Ministers", "period": "2014–2026", "status": "Filled (2014–26)", "detail": "4-ministry district hub timeline (Fadnavis I, MVA, Shinde, Fadnavis III: 42 ministers, 15 zero-minister districts, 36 Guardian Ministers) + all verified 2025–2026 transitions."},
         {"dataset": "6_CM_Regional_Gravity", "period": "1960–2026", "status": "Filled", "detail": "All 36 terms incl. 3 President's Rule periods, P.K. Sawant interim, 80-hr Nov 2019 term, MVA, Shinde & Fadnavis 3rd term."},
-        {"dataset": "7_Caste_Demographics & CSDS", "period": "2011–2024", "status": "Partial", "detail": "Census 2011 (36 districts + SC/ST/religion) + Gaikwad (2018) & Banthia (2022) commissions + CSDS–Lokniti 2014 matrix + 2014 regional Maratha-Kunbi split + 2024 headlines (n=3,959). Unreleased 2024 split-party cells kept NULL."},
-        {"dataset": "8_Political_Economy_Drivers", "period": "2011–2026", "status": "Filled (district)", "detail": "Official mahasugar.in 252 cooperative sugar factories across 26 districts + 2011–2016 profit/loss & FRP vs price paid. Kept strictly at district level; SHRUG v2.2 village covariates require manual login."},
+        {"dataset": "7_Caste_Demographics & CSDS", "period": "1962–2024", "status": "Partial", "detail": "Official Census 2011 PCA (35 districts, 112.37M pop: SC/ST/religion/farm workers/infrastructure) + SC/ST reserved-seat winners (1962–2024) + Gaikwad (2018) & Banthia (2022) commissions + CSDS–Lokniti 2014 matrix & 2024 headlines (n=3,959). Unreleased 2024 split-party cells kept NULL."},
+        {"dataset": "8_Political_Economy_Drivers", "period": "2011–2026", "status": "Filled (district)", "detail": "Official mahasugar.in 252 cooperative sugar factories across 26 districts + 2011–2016 profit/loss & FRP vs price paid + 20 district ecological correlations vs 2024 outcomes. SHRUG v2.2 village covariates require manual login."},
     ]
     _write_json(FRONTEND_DATA_DIR / "coverage.json", {"as_of_date": AS_OF_DATE, "table_counts": table_counts, "items": cov_rows})
 

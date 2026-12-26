@@ -56,7 +56,7 @@ npm run build --prefix frontend
 - Excel workbook: `data/exports/sattagraph_workbook.xlsx`
 - CSVs (15 tables): `data/exports/csv/*.csv`
 - Coverage report: `docs/DATA_COVERAGE_REPORT.md`
-- Static app bundles: `frontend/public/data/` (42 JSON/GeoJSON files)
+- Static app bundles: `frontend/public/data/` (43 JSON/GeoJSON files)
 
 ## Deployment
 Configured for both **Vercel** (`vercel.json`) and **GitHub Actions CI** (`.github/workflows/deploy.yml`). Deploy `frontend/dist/` directly to Vercel, Netlify, Cloudflare Pages, or GitHub Pages.

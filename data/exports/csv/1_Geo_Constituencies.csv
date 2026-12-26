@@ -55,7 +55,7 @@ ac_key,delimitation_era,ac_no,ac_name,district,region,urban_rural_tier,reservati
 2009+_054,2009+,54,Nagpur East,Nagpur,Vidarbha,Metro,GEN,21.14808,79.14604,2009+_054,210563.0,208386.0,32.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
 2009+_055,2009+,55,Nagpur Central,Nagpur,Vidarbha,Metro,GEN,21.14819,79.10332,2009+_055,168107.0,173022.0,40.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
 2009+_056,2009+,56,Nagpur West,Nagpur,Vidarbha,Metro,GEN,21.17095,79.05188,2009+_056,192075.0,196247.0,31.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
-2009+_057,2009+,57,Nagpur North,Nagpur,Vidarbha,Metro,GEN,21.18542,79.11316,2009+_057,212989.0,215752.0,104.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
+2009+_057,2009+,57,Nagpur North,Nagpur,Vidarbha,Metro,SC,21.18542,79.11316,2009+_057,212989.0,215752.0,104.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
 2009+_058,2009+,58,Kamthi,Nagpur,Vidarbha,Metro,GEN,21.16405,79.30174,2009+_058,251369.0,250383.0,18.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
 2009+_059,2009+,59,Ramtek,Nagpur,Vidarbha,Metro,GEN,21.46373,79.27801,2009+_059,143540.0,143389.0,2.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified
 2009+_060,2009+,60,Tumsar,Bhandara,Vidarbha,Rural,GEN,21.41337,79.68784,2009+_060,155410.0,154316.0,1.0,DataMeet Maps (India_AC & Census 2011 Districts),https://github.com/datameet/maps,2026-12-26,Verified

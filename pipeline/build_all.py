@@ -18,7 +18,7 @@ from pipeline.analytics import (
 )
 from pipeline.db_schema import SCHEMA_SQL_SQLITE
 from pipeline.export_bundle import export_all
-from pipeline.ecological_inference import compute_district_correlations
+from pipeline.ecological_inference import compute_district_correlations, compute_reserved_seats_series
 from pipeline.extract_census_pca import extract_census_pca
 from pipeline.extract_deep_analytics import (
     extract_asset_growth,
@@ -76,7 +76,8 @@ def main() -> None:
     extract_swing_extremes(conn)
     gal = extract_gallagher_index(conn)
     dc = compute_district_correlations(conn)
-    print(f"    -> District ecological correlations computed: {len(dc['correlations'])} pairs")
+    rs = compute_reserved_seats_series(conn)
+    print(f"    -> District ecological correlations computed: {len(dc['correlations'])} pairs | Reserved seats: SC={len(rs['series']['SC'])} yrs, ST={len(rs['series']['ST'])} yrs")
     print(f"    -> Gallagher Index computed for {len(gal)} elections (1962={gal[0]['gallagher']}, 1978={next(x['gallagher'] for x in gal if x['year']==1978)}, 2024={gal[-1]['gallagher']})")
 
     for m in spatial_analytics["morans_i"]:

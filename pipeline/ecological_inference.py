@@ -103,3 +103,63 @@ def compute_district_correlations(conn: sqlite3.Connection) -> dict[str, Any]:
         json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
     )
     return payload
+
+
+def compute_reserved_seats_series(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Official winning-party breakdown for SC and ST reserved seats (1962–2024)."""
+    rows = pd.read_sql_query(
+        """SELECT e.election_year AS year,
+                  g.reservation_status AS res,
+                  e.winner_party AS party,
+                  COUNT(*) AS seats
+           FROM election_results_ac e
+           JOIN geo_constituencies g ON e.ac_key = g.ac_key
+           WHERE e.election_type = 'General'
+             AND g.reservation_status IN ('SC', 'ST')
+           GROUP BY e.election_year, g.reservation_status, e.winner_party
+           ORDER BY e.election_year, g.reservation_status, seats DESC""",
+        conn,
+    )
+    houses = dict(
+        conn.execute(
+            "SELECT election_year, COUNT(*) FROM election_results_ac WHERE election_type='General' GROUP BY election_year"
+        ).fetchall()
+    )
+
+    def _bucket(p: str) -> str:
+        if p in ("INC", "BJP", "SHS", "NCP", "SS-UBT", "NCP-SP", "PWPI", "JNP"):
+            return p
+        return "OTH"
+
+    series: dict[str, list[dict[str, Any]]] = {"SC": [], "ST": []}
+    for res in ("SC", "ST"):
+        sub = rows[rows["res"] == res]
+        for yr in sorted(sub["year"].unique()):
+            yr_df = sub[sub["year"] == yr]
+            counts: dict[str, int] = {}
+            for _, r in yr_df.iterrows():
+                b = _bucket(str(r["party"]))
+                counts[b] = counts.get(b, 0) + int(r["seats"])
+            tot = int(yr_df["seats"].sum())
+            hsize = int(houses.get(int(yr), 288))
+            rec: dict[str, Any] = {
+                "year": int(yr),
+                "total": tot,
+                "house_size": hsize,
+                "seat_share_pct": round((tot / hsize) * 100.0, 2),
+            }
+            for k in ("INC", "BJP", "SHS", "NCP", "SS-UBT", "NCP-SP", "PWPI", "JNP", "OTH"):
+                rec[k] = counts.get(k, 0)
+            series[res].append(rec)
+
+    payload = {
+        "source_name": "TCPD Lok Dhaba (1962–2019) & ECI Reports (2024)",
+        "source_url": "https://lokdhaba.ashoka.edu.in/",
+        "census_2011_benchmarks": {"SC": 11.81, "ST": 9.35},
+        "note": "Official counts of reserved-seat winners only (excludes SC/ST candidates winning General seats). Compare seat share % against Census 2011 PCA state population share.",
+        "series": series,
+    }
+    (PROCESSED_DIR / "reserved_seats.json").write_text(
+        json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8"
+    )
+    return payload

@@ -207,3 +207,9 @@ def test_v25_extended_analytics_bundles():
 
     byel = json.loads((FE_DATA / "byelections.json").read_text())
     assert len(byel) >= 80
+
+    resv = json.loads((FE_DATA / "reserved_seats.json").read_text())
+    assert len(resv["series"]["SC"]) == 14
+    assert len(resv["series"]["ST"]) == 14
+    assert resv["series"]["SC"][-1]["total"] == 29
+    assert resv["series"]["ST"][-1]["total"] == 25

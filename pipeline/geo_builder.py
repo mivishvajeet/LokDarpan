@@ -63,12 +63,27 @@ def build_geometries() -> dict[str, Any]:
     mh_proj = mh.to_crs(epsg=32643)
     centroids_wgs = mh_proj.geometry.centroid.to_crs(epsg=4326)
 
+    # Cross-check post-2008 reservation status against official TCPD 2019 Constituency_Type
+    # (DataMeet India_AC omits the "(SC)" suffix on AC 57 Nagpur North).
+    tcpd_res_2009: dict[int, str] = {}
+    tcpd_path = RAW_DIR / "TCPD_Maharashtra_AE.csv.gz"
+    if tcpd_path.exists():
+        import pandas as pd
+        tdf = pd.read_csv(tcpd_path, usecols=["Year", "Poll_No", "Constituency_No", "Constituency_Type"], low_memory=False)
+        t19 = tdf[(tdf["Year"] == 2019) & (tdf["Poll_No"] == 0)].drop_duplicates("Constituency_No")
+        for _, tr in t19.iterrows():
+            ct = str(tr["Constituency_Type"]).strip().upper()
+            if ct in ("GEN", "SC", "ST"):
+                tcpd_res_2009[int(tr["Constituency_No"])] = ct
+
     records = []
     features = []
     for i, row in mh.iterrows():
         ac_no = int(row["AC_NO"])
         ac_key = f"2009+_{ac_no:03d}"
         clean_name, res_status = _clean_ac_name(row["AC_NAME"])
+        if ac_no in tcpd_res_2009:
+            res_status = tcpd_res_2009[ac_no]
         dkey = normalize_district_key(row["DIST_NAME"])
         dinfo = REGION_LOOKUP.get(dkey, {"district": dkey, "region": "Unknown", "tier_hint": "Rural", "old_name": None, "marathi": None})
         c_lat = round(float(centroids_wgs.iloc[i].y), 5)

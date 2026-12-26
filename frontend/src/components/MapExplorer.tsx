@@ -13,6 +13,8 @@ import {
 import {
   CabinetsBundle,
   CabinetsTimelineBundle,
+  CensusPcaBundle,
+  CensusPcaDistrict,
   DistrictDemoRow,
   Fadnavis3FullBundle,
   MapLayerId,
@@ -50,6 +52,7 @@ interface MapExplorerProps {
   distGeoJson: any;
   regionGeoJson: any;
   districtDemos?: DistrictDemoRow[];
+  censusPca?: CensusPcaBundle | null;
   sugarBundle?: SugarEconomyBundle | null;
   fadnavis3Full?: Fadnavis3FullBundle | null;
   cabinetsTimeline?: CabinetsTimelineBundle | null;
@@ -77,6 +80,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   distGeoJson,
   regionGeoJson,
   districtDemos = [],
+  censusPca = null,
   sugarBundle = null,
   fadnavis3Full = null,
   cabinetsTimeline = null,
@@ -88,7 +92,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   const mapRef = useRef<L.Map | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [contextMetric, setContextMetric] = useState<'literacy' | 'urban' | 'sex_ratio' | 'sugar'>('literacy');
+  const [contextMetric, setContextMetric] = useState<
+    'literacy' | 'urban' | 'sc' | 'st' | 'muslim' | 'buddhist' | 'farm' | 'lpg' | 'sex_ratio' | 'sugar'
+  >('literacy');
   const [closeThresh, setCloseThresh] = useState<3 | 5>(5);
   const [selectedMinistryId, setSelectedMinistryId] = useState<string>('2024');
 
@@ -194,6 +200,12 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     return m;
   }, [districtDemos]);
 
+  const pcaMap = useMemo(() => {
+    const m = new Map<string, CensusPcaDistrict>();
+    censusPca?.districts.forEach((d) => m.set(d.district, d));
+    return m;
+  }, [censusPca]);
+
   const sugarMap = useMemo(() => {
     const m = new Map<string, { factories: number; total_tcd: number }>();
     sugarBundle?.by_district.forEach((d) => m.set(d.district, d));
@@ -228,7 +240,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     if (!map || !group || !activeGeoJson || !distGeoJson) return;
     group.clearLayers();
 
-    // Context choropleth layer (Census 2011 Literacy / Urban / Sex Ratio / Sugar Mills)
+    // Context choropleth layer (10 official Census 2011 PCA / Sugar Belt district overlays)
     if (layer === 'context') {
       const ctxColor = (dname: string) => {
         if (contextMetric === 'sugar') {
@@ -240,9 +252,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           return '#F1EFEA';
         }
         const dm = distDemoMap.get(dname);
-        if (!dm) return '#E7E4DC';
+        const pc = pcaMap.get(dname);
         if (contextMetric === 'literacy') {
-          const v = dm.literacy_pct ?? 0;
+          const v = dm?.literacy_pct ?? 0;
           if (v >= 88) return '#0F766E';
           if (v >= 84) return '#14B8A6';
           if (v >= 79) return '#5EEAD4';
@@ -250,14 +262,62 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           return '#FEF3C7';
         }
         if (contextMetric === 'urban') {
-          const v = dm.urban_pct ?? 0;
+          const v = dm?.urban_pct ?? 0;
           if (v >= 65) return '#312E81';
           if (v >= 40) return '#4338CA';
           if (v >= 25) return '#818CF8';
           if (v >= 15) return '#C7D2FE';
           return '#EEF2FF';
         }
-        const v = dm.sex_ratio ?? 0;
+        if (contextMetric === 'sc') {
+          const v = pc?.sc_pct ?? 0;
+          if (v >= 16) return '#581C87';
+          if (v >= 13) return '#7E22CE';
+          if (v >= 10) return '#A855F7';
+          if (v >= 7) return '#D8B4FE';
+          return '#F3E8FF';
+        }
+        if (contextMetric === 'st') {
+          const v = pc?.st_pct ?? 0;
+          if (v >= 30) return '#7C2D12';
+          if (v >= 15) return '#C2410C';
+          if (v >= 8) return '#FB923C';
+          if (v >= 3) return '#FED7AA';
+          return '#FFF7ED';
+        }
+        if (contextMetric === 'muslim') {
+          const v = pc?.muslim_pct ?? 0;
+          if (v >= 16) return '#064E3B';
+          if (v >= 12) return '#047857';
+          if (v >= 8) return '#34D399';
+          if (v >= 5) return '#A7F3D0';
+          return '#ECFDF5';
+        }
+        if (contextMetric === 'buddhist') {
+          const v = pc?.buddhist_pct ?? 0;
+          if (v >= 12) return '#1E3A8A';
+          if (v >= 8) return '#1D4ED8';
+          if (v >= 5) return '#60A5FA';
+          if (v >= 2) return '#BFDBFE';
+          return '#EFF6FF';
+        }
+        if (contextMetric === 'farm') {
+          const v = pc?.farm_worker_pct_workers ?? 0;
+          if (v >= 75) return '#713F12';
+          if (v >= 65) return '#A16207';
+          if (v >= 50) return '#EAB308';
+          if (v >= 30) return '#FEF08A';
+          return '#F8FAFC';
+        }
+        if (contextMetric === 'lpg') {
+          const v = pc?.lpg_png_hh_pct ?? 0;
+          if (v >= 60) return '#0F766E';
+          if (v >= 45) return '#0D9488';
+          if (v >= 30) return '#5EEAD4';
+          if (v >= 20) return '#CCFBF1';
+          return '#FEF3C7';
+        }
+        const v = dm?.sex_ratio ?? 0;
         if (v >= 990) return '#0F766E';
         if (v >= 950) return '#5EEAD4';
         if (v >= 920) return '#E2E8F0';
@@ -274,16 +334,19 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         onEachFeature: (f, lyr) => {
           const dname = f?.properties?.district as string;
           const dm = distDemoMap.get(dname);
+          const pc = pcaMap.get(dname);
           const sg = sugarMap.get(dname);
           const gm = guardianMap.get(dname);
           lyr.bindTooltip(
-            `<div style="min-width:170px">
+            `<div style="min-width:190px">
               <div style="font-weight:700">${dname}</div>
               <div style="font-size:11px;color:#52504A">${f.properties.region}</div>
-              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:4px">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;margin-top:4px;line-height:1.45">
                 Pop 2011: ${dm?.population_2011?.toLocaleString('en-IN') ?? 'N/A'}<br/>
                 Literacy: ${dm?.literacy_pct ?? 'N/A'}% · Urban: ${dm?.urban_pct ?? 'N/A'}%<br/>
-                Sex ratio: ${dm?.sex_ratio ?? 'N/A'}<br/>
+                SC: ${pc?.sc_pct ?? '—'}% · ST: ${pc?.st_pct ?? '—'}% · Bud: ${pc?.buddhist_pct ?? '—'}%<br/>
+                Muslim: ${pc?.muslim_pct ?? '—'}% · Farm: ${pc?.farm_worker_pct_workers ?? '—'}%<br/>
+                LPG/PNG: ${pc?.lpg_png_hh_pct ?? '—'}% · Sex ratio: ${dm?.sex_ratio ?? 'N/A'}<br/>
                 Sugar mills: <strong>${sg?.factories ?? 0}</strong> (${sg?.total_tcd?.toLocaleString('en-IN') ?? 0} TCD)
                 ${gm ? `<br/>Guardian Min: ${gm.minister}` : ''}
               </div>
@@ -523,6 +586,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     contextMetric,
     closeThresh,
     distDemoMap,
+    pcaMap,
     sugarMap,
     hubMap,
     guardianMap,
@@ -716,12 +780,18 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           )}
           {layer === 'context' && (
             <div className="space-y-1.5">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">District Overlay</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">District Overlay (35 Census Dists)</div>
               <div className="flex flex-wrap gap-1">
                 {(
                   [
-                    ['literacy', 'Literacy %'],
+                    ['literacy', 'Literacy'],
                     ['urban', 'Urban %'],
+                    ['sc', 'SC %'],
+                    ['st', 'ST %'],
+                    ['muslim', 'Muslim %'],
+                    ['buddhist', 'Buddhist %'],
+                    ['farm', 'Farm %'],
+                    ['lpg', 'LPG %'],
                     ['sex_ratio', 'Sex Ratio'],
                     ['sugar', 'Sugar Mills'],
                   ] as const
@@ -737,8 +807,26 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                   </button>
                 ))}
               </div>
+              <div className="flex items-center gap-1 pt-0.5">
+                {({
+                  literacy: ['#FEF3C7', '#CCFBF1', '#5EEAD4', '#14B8A6', '#0F766E'],
+                  urban: ['#EEF2FF', '#C7D2FE', '#818CF8', '#4338CA', '#312E81'],
+                  sc: ['#F3E8FF', '#D8B4FE', '#A855F7', '#7E22CE', '#581C87'],
+                  st: ['#FFF7ED', '#FED7AA', '#FB923C', '#C2410C', '#7C2D12'],
+                  muslim: ['#ECFDF5', '#A7F3D0', '#34D399', '#047857', '#064E3B'],
+                  buddhist: ['#EFF6FF', '#BFDBFE', '#60A5FA', '#1D4ED8', '#1E3A8A'],
+                  farm: ['#F8FAFC', '#FEF08A', '#EAB308', '#A16207', '#713F12'],
+                  lpg: ['#FEF3C7', '#CCFBF1', '#5EEAD4', '#0D9488', '#0F766E'],
+                  sex_ratio: ['#FDBA74', '#E2E8F0', '#5EEAD4', '#0F766E'],
+                  sugar: ['#F1EFEA', '#FCD34D', '#D97706', '#B45309', '#7C2D12'],
+                }[contextMetric]).map((col, idx) => (
+                  <span key={idx} className="h-2 flex-1 rounded-sm" style={{ backgroundColor: col }} />
+                ))}
+              </div>
               <div className="text-[10px] text-[#52504A]">
-                {contextMetric === 'sugar' ? '252 mills · mahasugar.in (district level)' : 'Official Census 2011 (36 districts)'}
+                {contextMetric === 'sugar'
+                  ? 'Low → High · 252 mills · mahasugar.in'
+                  : 'Low → High · Census 2011 PCA (district level)'}
               </div>
             </div>
           )}

@@ -12,7 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AlertCircle } from 'lucide-react';
-import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, CensusPcaBundle, DistrictCorrelationsBundle, PartyInfo, SugarEconomyBundle } from '../types';
+import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, CensusPcaBundle, DistrictCorrelationsBundle, PartyInfo, ReservedSeatsBundle, SugarEconomyBundle } from '../types';
 import { fmtNum, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 
@@ -23,6 +23,7 @@ interface CasteCabinetPowerProps {
   assetGrowthBundle?: AssetGrowthBundle | null;
   districtCorrelations?: DistrictCorrelationsBundle | null;
   censusPca?: CensusPcaBundle | null;
+  reservedSeats?: ReservedSeatsBundle | null;
   partyMap: Map<string, PartyInfo>;
 }
 
@@ -33,11 +34,13 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   assetGrowthBundle,
   districtCorrelations,
   censusPca,
+  reservedSeats,
   partyMap,
 }) => {
   const [growthPair, setGrowthPair] = useState<'2019-2024' | '2014-2019'>('2019-2024');
   const [weightMode, setWeightMode] = useState<'max' | 'sum'>('max');
   const [corrOutcome, setCorrOutcome] = useState<'turnout' | 'mahayuti'>('turnout');
+  const [resvType, setResvType] = useState<'SC' | 'ST'>('SC');
 
   const censusRows = bundle.demographics.filter((d) => d.data_type_flag === 'Official Census 2011');
   const commRows = bundle.demographics.filter((d) => d.data_type_flag.startsWith('Commission Estimate'));
@@ -634,6 +637,56 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   <strong className="text-[#141414]">Scope &amp; Ecological Inference (<code>pyei</code>):</strong> {districtCorrelations.level}. Darker bars denote p &lt; 0.05. {districtCorrelations.pyei_status}
                 </div>
               </div>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* Official SC & ST Reserved-Seat Party Control (1962–2024) */}
+      {reservedSeats && reservedSeats.series[resvType].length > 0 && (() => {
+        const sRows = reservedSeats.series[resvType];
+        const latest = sRows[sRows.length - 1];
+        const bench = reservedSeats.census_2011_benchmarks[resvType];
+        const stackKeys = ['INC', 'BJP', 'SHS', 'NCP', 'SS-UBT', 'NCP-SP', 'PWPI', 'JNP', 'OTH'] as const;
+        return (
+          <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                  {resvType}-Reserved Constituencies — Party Control (1962–2024)
+                </h2>
+                <p className="text-[12px] text-[#52504A]">
+                  {latest.total} of {latest.house_size} seats in 2024 ({latest.seat_share_pct}%) vs Census 2011 state {resvType} share ({bench}%). {reservedSeats.note}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                  {(['SC', 'ST'] as const).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setResvType(t)}
+                      className={`rounded px-2.5 py-0.5 font-medium ${resvType === t ? 'bg-[#141414] text-white' : 'text-[#52504A]'}`}
+                    >
+                      {t} Reserved
+                    </button>
+                  ))}
+                </div>
+                <SourceTag label="Official ECI / TCPD" url={reservedSeats.source_url} kind="official" />
+              </div>
+            </div>
+            <div className="h-[260px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={sRows} margin={{ top: 5, right: 12, left: -12, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                  <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
+                  <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  {stackKeys.map((k) => (
+                    <Bar key={k} dataKey={k} stackId="r" fill={partyColor(k, partyMap)} />
+                  ))}
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </section>
         );
