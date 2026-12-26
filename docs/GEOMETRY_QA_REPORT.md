@@ -17,62 +17,52 @@
 | `raw_post2008_ac` | 288 | 288 | `EPSG:4326` | 0 | 0 | **0** | 0 | 4 | 0 (0.0 km²) | 5 (0.0) | 306,902.28 |
 | `raw_pre2008_ac` | 288 | 288 | `EPSG:4326` | 0 | 0 | **0** | 0 | 288 | 0 (0.0 km²) | 99 (0.0) | 310,142.81 |
 | `raw_2011_districts` | 35 | 35 | `EPSG:4326` | 0 | 0 | **0** | 0 | 3 | 0 (0.0 km²) | 2 (21.9534) | 307,661.75 |
-| `display_post2008_ac` | 288 | 288 | `EPSG:4326` | 0 | 0 | **0** | 0 | 4 | 205 (29.7601 km²) | 233 (48.1908) | 306,880.32 |
-| `display_pre2008_ac` | 288 | 288 | `EPSG:4326` | 0 | 0 | **0** | 0 | 4 | 427 (133.4205 km²) | 746 (138.9083) | 310,132.42 |
-| `display_districts` | 35 | 35 | `EPSG:4326` | 0 | 0 | **0** | 0 | 3 | 68 (86.1833 km²) | 252 (133.998) | 307,591.58 |
-| `display_regions` | 5 | 5 | `EPSG:4326` | 0 | 0 | **1** | 0 | 1 | 7 (39.7499 km²) | 246 (142.947) | 307,504.12 |
-
-### Invalid Geometries Detected in Source (Pre-`buffer(0)`)
-
-**`display_regions`** (1 invalid):
-- `Western Maharashtra` (Western Maharashtra): Too few points in geometry component[74.6647 18.0006]
+| `display_post2008_ac` | 288 | 288 | `EPSG:4326` | 0 | 0 | **0** | 0 | 4 | 34 (0.2432 km²) | 25 (0.4001) | 306,902.16 |
+| `display_pre2008_ac` | 288 | 288 | `EPSG:4326` | 0 | 0 | **0** | 0 | 4 | 59 (0.4158 km²) | 42 (0.3871) | 310,142.80 |
+| `display_districts` | 35 | 35 | `EPSG:4326` | 0 | 0 | **0** | 0 | 3 | 26 (0.4415 km²) | 36 (22.4305) | 307,661.44 |
+| `display_regions` | 5 | 5 | `EPSG:4326` | 0 | 0 | **0** | 0 | 1 | 2 (0.0718 km²) | 5 (22.0244) | 307,661.52 |
 
 ### Largest Polygon Overlaps (> 100 m²)
 
-**`display_post2008_ac`** (205 pairs, total `29.7601 km²`):
-- `74` (Chimur) ∩ `75` (Warora): **1.70705 km²** (170.705 ha)
-- `199` (Daund) ∩ `201` (Baramati): **0.88234 km²** (88.234 ha)
-- `22` (Buldhana) ∩ `23` (Chikhli): **0.66939 km²** (66.939 ha)
-- `281` (Miraj) ∩ `287` (Tasgaon-Kavathe Mahankal): **0.62516 km²** (62.516 ha)
-- `134` (Bhiwandi Rural) ∩ `148` (Thane): **0.59856 km²** (59.856 ha)
-- `9` (Shirpur) ∩ `15` (Amalner): **0.57143 km²** (57.143 ha)
-- `208` (Vadgaon Sheri) ∩ `214` (Pune Cantonment): **0.5456 km²** (54.56 ha)
-- `20` (Muktainagar) ∩ `21` (Malkapur): **0.53681 km²** (53.681 ha)
-- `205` (Chinchwad) ∩ `209` (Shivajinagar): **0.53237 km²** (53.237 ha)
-- `60` (Tumsar) ∩ `61` (Bhandara): **0.48368 km²** (48.368 ha)
+**`display_post2008_ac`** (34 pairs, total `0.2432 km²`):
+- `249` (Solapur City Central) ∩ `250` (Akkalkot): **0.11799 km²** (11.799 ha)
+- `28` (Akot) ∩ `40` (Daryapur): **0.02991 km²** (2.991 ha)
+- `258` (Man) ∩ `286` (Khanapur): **0.01388 km²** (1.388 ha)
+- `250` (Akkalkot) ∩ `251` (Solapur South): **0.01114 km²** (1.114 ha)
+- `223` (Rahuri) ∩ `231` (Ashti): **0.00881 km²** (0.881 ha)
+- `165` (Andheri West) ∩ `166` (Andheri East): **0.00724 km²** (0.724 ha)
+- `216` (Akole) ∩ `217` (Sangamner): **0.00639 km²** (0.639 ha)
+- `168` (Chandivali) ∩ `174` (Kurla): **0.00565 km²** (0.565 ha)
+- `248` (Solapur City North) ∩ `250` (Akkalkot): **0.00522 km²** (0.522 ha)
+- `158` (Jogeshwari East) ∩ `165` (Andheri West): **0.00392 km²** (0.392 ha)
 
-**`display_pre2008_ac`** (427 pairs, total `133.4205 km²`):
-- `204` (Udgir) ∩ `205` (Her): **2.15204 km²** (215.204 ha)
-- `66` (Igatpuri) ∩ `239` (Nagar-Akola): **1.41887 km²** (141.887 ha)
-- `185` (Ambad) ∩ `196` (Georai): **1.4027 km²** (140.27 ha)
-- `253` (Daund) ∩ `255` (Baramati): **1.35558 km²** (135.558 ha)
-- `198` (Beed) ∩ `200` (Chausala): **1.34942 km²** (134.942 ha)
-- `110` (Borgaon Manju) ∩ `116` (Murtajapur): **1.30104 km²** (130.104 ha)
-- `164` (Darwha) ∩ `165` (Digras): **1.28287 km²** (128.287 ha)
-- `54` (Belapur) ∩ `60` (Bhiwandi): **1.25394 km²** (125.394 ha)
-- `183` (Pathri) ∩ `197` (Manjlegaon): **1.16096 km²** (116.096 ha)
-- `129` (Wardha) ∩ `130` (Hinganghat): **1.13651 km²** (113.651 ha)
+**`display_pre2008_ac`** (59 pairs, total `0.4158 km²`):
+- `188` (Bhokardan) ∩ `194` (Aurangabad East): **0.06069 km²** (6.069 ha)
+- `189` (Sillod) ∩ `194` (Aurangabad East): **0.05185 km²** (5.185 ha)
+- `106` (Mehkar) ∩ `112` (Balapur): **0.03151 km²** (3.151 ha)
+- `268` (Shirala) ∩ `269` (Walva): **0.02836 km²** (2.836 ha)
+- `219` (Mangalvedhe) ∩ `220` (Mohol): **0.02282 km²** (2.282 ha)
+- `28` (Parel) ∩ `29` (Shivadi): **0.02136 km²** (2.136 ha)
+- `95` (Jalgaon) ∩ `98` (Bhusawal): **0.01968 km²** (1.968 ha)
+- `90` (Chalisgaon) ∩ `190` (Kannad): **0.01443 km²** (1.443 ha)
+- `229` (Ahmednagar South) ∩ `230` (Ahmednagar North): **0.01428 km²** (1.428 ha)
+- `219` (Mangalvedhe) ∩ `223` (Pandharpur): **0.01249 km²** (1.249 ha)
 
-**`display_districts`** (68 pairs, total `86.1833 km²`):
-- `Ahilyanagar` (Ahilyanagar) ∩ `Beed` (Beed): **4.95145 km²** (495.145 ha)
-- `Pune` (Pune) ∩ `Solapur` (Solapur): **4.17367 km²** (417.367 ha)
-- `Akola` (Akola) ∩ `Buldhana` (Buldhana): **3.27578 km²** (327.578 ha)
-- `Nashik` (Nashik) ∩ `Thane` (Thane): **3.15687 km²** (315.687 ha)
-- `Buldhana` (Buldhana) ∩ `Jalna` (Jalna): **3.06479 km²** (306.479 ha)
-- `Buldhana` (Buldhana) ∩ `Washim` (Washim): **3.01591 km²** (301.591 ha)
-- `Hingoli` (Hingoli) ∩ `Nanded` (Nanded): **2.99085 km²** (299.085 ha)
-- `Sangli` (Sangli) ∩ `Solapur` (Solapur): **2.8554 km²** (285.54 ha)
-- `Bhandara` (Bhandara) ∩ `Gondia` (Gondia): **2.79449 km²** (279.449 ha)
-- `Chandrapur` (Chandrapur) ∩ `Wardha` (Wardha): **2.78072 km²** (278.072 ha)
+**`display_districts`** (26 pairs, total `0.4415 km²`):
+- `Pune` (Pune) ∩ `Satara` (Satara): **0.06627 km²** (6.627 ha)
+- `Pune` (Pune) ∩ `Solapur` (Solapur): **0.0519 km²** (5.19 ha)
+- `Beed` (Beed) ∩ `Dharashiv` (Dharashiv): **0.04116 km²** (4.116 ha)
+- `Hingoli` (Hingoli) ∩ `Nanded` (Nanded): **0.03508 km²** (3.508 ha)
+- `Buldhana` (Buldhana) ∩ `Jalgaon` (Jalgaon): **0.03083 km²** (3.083 ha)
+- `Raigad` (Raigad) ∩ `Thane` (Thane): **0.02742 km²** (2.742 ha)
+- `Mumbai Suburban` (Mumbai Suburban) ∩ `Raigad` (Raigad): **0.02473 km²** (2.473 ha)
+- `Nashik` (Nashik) ∩ `Thane` (Thane): **0.02324 km²** (2.324 ha)
+- `Ahilyanagar` (Ahilyanagar) ∩ `Beed` (Beed): **0.02011 km²** (2.011 ha)
+- `Sangli` (Sangli) ∩ `Solapur` (Solapur): **0.01842 km²** (1.842 ha)
 
-**`display_regions`** (7 pairs, total `39.7499 km²`):
-- `Konkan and Mumbai MMR` (Konkan and Mumbai MMR) ∩ `Western Maharashtra` (Western Maharashtra): **11.72729 km²** (1172.729 ha)
-- `Marathwada` (Marathwada) ∩ `Vidarbha` (Vidarbha): **11.21322 km²** (1121.322 ha)
-- `Marathwada` (Marathwada) ∩ `Western Maharashtra` (Western Maharashtra): **9.79047 km²** (979.047 ha)
-- `Konkan and Mumbai MMR` (Konkan and Mumbai MMR) ∩ `North Maharashtra` (North Maharashtra): **3.39292 km²** (339.292 ha)
-- `North Maharashtra` (North Maharashtra) ∩ `Vidarbha` (Vidarbha): **2.274 km²** (227.4 ha)
-- `Marathwada` (Marathwada) ∩ `North Maharashtra` (North Maharashtra): **0.94931 km²** (94.931 ha)
-- `North Maharashtra` (North Maharashtra) ∩ `Western Maharashtra` (Western Maharashtra): **0.40271 km²** (40.271 ha)
+**`display_regions`** (2 pairs, total `0.0718 km²`):
+- `Marathwada` (Marathwada) ∩ `Western Maharashtra` (Western Maharashtra): **0.06102 km²** (6.102 ha)
+- `North Maharashtra` (North Maharashtra) ∩ `Vidarbha` (Vidarbha): **0.01079 km²** (1.079 ha)
 
 ## 3. Simplification & Coordinate-Rounding Error Analysis
 
@@ -179,7 +169,7 @@ Evaluated in metres using Maharashtra-centred Albers Equal-Area Conic against un
 ## 6. Frontend GeoJSON Contract Check
 | File | Features | Size (KB) | Top-level `id` | Missing Keys |
 |---|---:|---:|---|---|
-| `geo_ac_2009.geojson` | 288 | 626.9 | True | `[]` |
-| `geo_ac_pre2008.geojson` | 288 | 490.9 | True | `[]` |
-| `geo_districts.geojson` | 35 | 146.1 | True | `[]` |
-| `geo_regions.geojson` | 5 | 70.8 | True | `[]` |
+| `geo_ac_2009.geojson` | 288 | 695.8 | True | `[]` |
+| `geo_ac_pre2008.geojson` | 288 | 1018.7 | True | `[]` |
+| `geo_districts.geojson` | 35 | 547.7 | True | `[]` |
+| `geo_regions.geojson` | 5 | 269.3 | True | `[]` |

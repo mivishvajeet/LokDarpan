@@ -17,6 +17,16 @@ PROCESSED_DIR = Path("data/processed")
 
 REGION_LOOKUP = {d["raw_key"]: d for d in DISTRICT_REGION_MAP}
 
+# Maharashtra-centred Albers Equal-Area Conic (matches pipeline/geometry_qa.py)
+# Avoids UTM 43N/44N seam distortion across 72.6E-80.9E.
+MH_ALBERS_PROJ = (
+    "+proj=aea +lat_0=19 +lon_0=76.5 +lat_1=16 +lat_2=22 "
+    "+x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
+)
+DISPLAY_AC_TOL_M = 25.0
+DISPLAY_AGG_TOL_M = 50.0
+DISPLAY_COORD_DP = 5
+
 
 def _clean_ac_name(raw_name: str) -> tuple[str, str]:
     """Return (clean_name, reservation_status) from DataMeet AC_NAME."""
@@ -32,12 +42,30 @@ def _clean_ac_name(raw_name: str) -> tuple[str, str]:
     return s, res
 
 
-def _round_coords(obj: Any) -> Any:
+def _round_coords(obj: Any, dp: int = DISPLAY_COORD_DP) -> Any:
     if isinstance(obj, list):
         if obj and isinstance(obj[0], (int, float)):
-            return [round(obj[0], 4), round(obj[1], 4)]
-        return [_round_coords(x) for x in obj]
+            return [round(obj[0], dp), round(obj[1], dp)]
+        return [_round_coords(x, dp) for x in obj]
     return obj
+
+
+def _simplify_metric_to_geojson(geom_wgs84: Any, tol_m: float, dp: int = DISPLAY_COORD_DP) -> dict[str, Any]:
+    """Simplify geometry in Maharashtra Albers Equal-Area (metres), reproject to WGS84,
+    validate topology, and round coordinates cleanly to `dp` decimal places.
+    """
+    geom_m = gpd.GeoSeries([geom_wgs84], crs="EPSG:4326").to_crs(MH_ALBERS_PROJ).iloc[0]
+    simp_m = geom_m.simplify(tol_m, preserve_topology=True)
+    if simp_m.is_empty:
+        simp_m = geom_m
+    if not simp_m.is_valid:
+        simp_m = simp_m.buffer(0)
+    simp_wgs = gpd.GeoSeries([simp_m], crs=MH_ALBERS_PROJ).to_crs(epsg=4326).iloc[0]
+    if not simp_wgs.is_valid:
+        simp_wgs = simp_wgs.buffer(0)
+    gj = json.loads(gpd.GeoSeries([simp_wgs]).to_json())["features"][0]["geometry"]
+    gj["coordinates"] = _round_coords(gj["coordinates"], dp)
+    return gj
 
 
 def build_geometries() -> dict[str, Any]:
@@ -89,11 +117,7 @@ def build_geometries() -> dict[str, Any]:
         c_lat = round(float(centroids_wgs.iloc[i].y), 5)
         c_lon = round(float(centroids_wgs.iloc[i].x), 5)
 
-        geom_simp = row["geometry"].simplify(0.0025, preserve_topology=True)
-        if geom_simp.is_empty:
-            geom_simp = row["geometry"]
-        gj = json.loads(gpd.GeoSeries([geom_simp]).to_json())["features"][0]["geometry"]
-        gj["coordinates"] = _round_coords(gj["coordinates"])
+        gj = _simplify_metric_to_geojson(row["geometry"], DISPLAY_AC_TOL_M, DISPLAY_COORD_DP)
 
         props = {
             "ac_key": ac_key,
@@ -152,11 +176,7 @@ def build_geometries() -> dict[str, Any]:
             dinfo = REGION_LOOKUP.get(dkey, {"district": None, "region": None, "tier_hint": None})
             c_lat = round(float(pre_centroids.iloc[i].geometry.y), 5)
             c_lon = round(float(pre_centroids.iloc[i].geometry.x), 5)
-            geom_simp = row["geometry"].simplify(0.0025, preserve_topology=True)
-            if geom_simp.is_empty:
-                geom_simp = row["geometry"]
-            gj = json.loads(gpd.GeoSeries([geom_simp]).to_json())["features"][0]["geometry"]
-            gj["coordinates"] = _round_coords(gj["coordinates"])
+            gj = _simplify_metric_to_geojson(row["geometry"], DISPLAY_AC_TOL_M, DISPLAY_COORD_DP)
             props = {
                 "ac_key": ac_key,
                 "ac_no": ac_no,
@@ -187,13 +207,10 @@ def build_geometries() -> dict[str, Any]:
     for _, row in mhd.iterrows():
         dkey = normalize_district_key(row["DISTRICT"])
         dinfo = REGION_LOOKUP.get(dkey, {"district": str(row["DISTRICT"]), "region": "Unknown", "old_name": None, "marathi": None})
-        geom_simp = row["geometry"].simplify(0.005, preserve_topology=True)
-        if geom_simp.is_empty:
-            geom_simp = row["geometry"]
-        region_geoms.setdefault(dinfo["region"], []).append(geom_simp)
-        gj = json.loads(gpd.GeoSeries([geom_simp]).to_json())["features"][0]["geometry"]
-        gj["coordinates"] = _round_coords(gj["coordinates"])
-        c = geom_simp.representative_point()
+        # Accumulate UNSIMPLIFIED authoritative district geometries for region dissolve
+        region_geoms.setdefault(dinfo["region"], []).append(row["geometry"])
+        gj = _simplify_metric_to_geojson(row["geometry"], DISPLAY_AGG_TOL_M, DISPLAY_COORD_DP)
+        c = row["geometry"].representative_point()
         dist_features.append({
             "type": "Feature",
             "id": dkey,
@@ -216,10 +233,12 @@ def build_geometries() -> dict[str, Any]:
 
     reg_features = []
     for region_name, geoms in sorted(region_geoms.items()):
-        merged = unary_union(geoms).simplify(0.006, preserve_topology=True)
-        c = merged.representative_point()
-        gj = json.loads(gpd.GeoSeries([merged]).to_json())["features"][0]["geometry"]
-        gj["coordinates"] = _round_coords(gj["coordinates"])
+        # Dissolve in Albers Equal-Area metres from authoritative district polygons, then simplify cleanly
+        geoms_m = gpd.GeoSeries(geoms, crs="EPSG:4326").to_crs(MH_ALBERS_PROJ).tolist()
+        merged_m = unary_union(geoms_m).buffer(0)
+        merged_wgs = gpd.GeoSeries([merged_m], crs=MH_ALBERS_PROJ).to_crs(epsg=4326).iloc[0]
+        c = merged_wgs.representative_point()
+        gj = _simplify_metric_to_geojson(merged_wgs, DISPLAY_AGG_TOL_M, DISPLAY_COORD_DP)
         reg_features.append({
             "type": "Feature",
             "id": region_name,

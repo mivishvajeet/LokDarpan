@@ -805,222 +805,222 @@
           "parts": 5
         }
       ],
-      "vertex_count_total": 29763,
-      "total_area_km2": 306880.32,
-      "union_area_km2": 306850.56,
-      "min_area_km2": 2.64,
-      "max_area_km2": 7690.94,
+      "vertex_count_total": 30316,
+      "total_area_km2": 306902.16,
+      "union_area_km2": 306901.92,
+      "min_area_km2": 2.592,
+      "max_area_km2": 7689.85,
       "bounds_wgs84": [
-        72.6547,
-        15.6076,
-        80.8982,
-        22.0302
+        72.65471,
+        15.60763,
+        80.89818,
+        22.03024
       ],
-      "overlap_pair_count": 205,
-      "overlap_total_km2": 29.7601,
+      "overlap_pair_count": 34,
+      "overlap_total_km2": 0.2432,
       "top_overlaps": [
         {
-          "id_a": "74",
-          "name_a": "Chimur",
-          "id_b": "75",
-          "name_b": "Warora",
-          "overlap_km2": 1.70705,
-          "overlap_ha": 170.705
+          "id_a": "249",
+          "name_a": "Solapur City Central",
+          "id_b": "250",
+          "name_b": "Akkalkot",
+          "overlap_km2": 0.11799,
+          "overlap_ha": 11.799
         },
         {
-          "id_a": "199",
-          "name_a": "Daund",
-          "id_b": "201",
-          "name_b": "Baramati",
-          "overlap_km2": 0.88234,
-          "overlap_ha": 88.234
+          "id_a": "28",
+          "name_a": "Akot",
+          "id_b": "40",
+          "name_b": "Daryapur",
+          "overlap_km2": 0.02991,
+          "overlap_ha": 2.991
         },
         {
-          "id_a": "22",
-          "name_a": "Buldhana",
-          "id_b": "23",
-          "name_b": "Chikhli",
-          "overlap_km2": 0.66939,
-          "overlap_ha": 66.939
+          "id_a": "258",
+          "name_a": "Man",
+          "id_b": "286",
+          "name_b": "Khanapur",
+          "overlap_km2": 0.01388,
+          "overlap_ha": 1.388
         },
         {
-          "id_a": "281",
-          "name_a": "Miraj",
-          "id_b": "287",
-          "name_b": "Tasgaon-Kavathe Mahankal",
-          "overlap_km2": 0.62516,
-          "overlap_ha": 62.516
+          "id_a": "250",
+          "name_a": "Akkalkot",
+          "id_b": "251",
+          "name_b": "Solapur South",
+          "overlap_km2": 0.01114,
+          "overlap_ha": 1.114
         },
         {
-          "id_a": "134",
-          "name_a": "Bhiwandi Rural",
-          "id_b": "148",
-          "name_b": "Thane",
-          "overlap_km2": 0.59856,
-          "overlap_ha": 59.856
+          "id_a": "223",
+          "name_a": "Rahuri",
+          "id_b": "231",
+          "name_b": "Ashti",
+          "overlap_km2": 0.00881,
+          "overlap_ha": 0.881
         },
         {
-          "id_a": "9",
-          "name_a": "Shirpur",
-          "id_b": "15",
-          "name_b": "Amalner",
-          "overlap_km2": 0.57143,
-          "overlap_ha": 57.143
+          "id_a": "165",
+          "name_a": "Andheri West",
+          "id_b": "166",
+          "name_b": "Andheri East",
+          "overlap_km2": 0.00724,
+          "overlap_ha": 0.724
         },
         {
-          "id_a": "208",
-          "name_a": "Vadgaon Sheri",
-          "id_b": "214",
-          "name_b": "Pune Cantonment",
-          "overlap_km2": 0.5456,
-          "overlap_ha": 54.56
+          "id_a": "216",
+          "name_a": "Akole",
+          "id_b": "217",
+          "name_b": "Sangamner",
+          "overlap_km2": 0.00639,
+          "overlap_ha": 0.639
         },
         {
-          "id_a": "20",
-          "name_a": "Muktainagar",
-          "id_b": "21",
-          "name_b": "Malkapur",
-          "overlap_km2": 0.53681,
-          "overlap_ha": 53.681
+          "id_a": "168",
+          "name_a": "Chandivali",
+          "id_b": "174",
+          "name_b": "Kurla",
+          "overlap_km2": 0.00565,
+          "overlap_ha": 0.565
         },
         {
-          "id_a": "205",
-          "name_a": "Chinchwad",
-          "id_b": "209",
-          "name_b": "Shivajinagar",
-          "overlap_km2": 0.53237,
-          "overlap_ha": 53.237
+          "id_a": "248",
+          "name_a": "Solapur City North",
+          "id_b": "250",
+          "name_b": "Akkalkot",
+          "overlap_km2": 0.00522,
+          "overlap_ha": 0.522
         },
         {
-          "id_a": "60",
-          "name_a": "Tumsar",
-          "id_b": "61",
-          "name_b": "Bhandara",
-          "overlap_km2": 0.48368,
-          "overlap_ha": 48.368
+          "id_a": "158",
+          "name_a": "Jogeshwari East",
+          "id_b": "165",
+          "name_b": "Andheri West",
+          "overlap_km2": 0.00392,
+          "overlap_ha": 0.392
         },
         {
-          "id_a": "240",
-          "name_a": "Umarga",
-          "id_b": "241",
-          "name_b": "Tuljapur",
-          "overlap_km2": 0.4688,
-          "overlap_ha": 46.88
+          "id_a": "106",
+          "name_a": "Phulambri",
+          "id_b": "108",
+          "name_b": "AurangabadWest",
+          "overlap_km2": 0.00371,
+          "overlap_ha": 0.371
         },
         {
-          "id_a": "257",
-          "name_a": "Koregaon",
-          "id_b": "262",
-          "name_b": "Satara",
-          "overlap_km2": 0.45492,
-          "overlap_ha": 45.492
+          "id_a": "85",
+          "name_a": "Bhokar",
+          "id_b": "88",
+          "name_b": "Loha",
+          "overlap_km2": 0.0036,
+          "overlap_ha": 0.36
         },
         {
-          "id_a": "270",
-          "name_a": "Sawantwadi",
-          "id_b": "271",
-          "name_b": "Chandgad",
-          "overlap_km2": 0.44242,
-          "overlap_ha": 44.242
+          "id_a": "28",
+          "name_a": "Akot",
+          "id_b": "41",
+          "name_b": "Melghat",
+          "overlap_km2": 0.00353,
+          "overlap_ha": 0.353
         },
         {
-          "id_a": "218",
-          "name_a": "Shirdi",
-          "id_b": "223",
-          "name_b": "Rahuri",
-          "overlap_km2": 0.39065,
-          "overlap_ha": 39.065
+          "id_a": "174",
+          "name_a": "Kurla",
+          "id_b": "175",
+          "name_b": "Kalina",
+          "overlap_km2": 0.00327,
+          "overlap_ha": 0.327
         },
         {
-          "id_a": "6",
-          "name_a": "Dhule Rural",
-          "id_b": "8",
-          "name_b": "Sindkheda",
-          "overlap_km2": 0.36926,
-          "overlap_ha": 36.926
+          "id_a": "87",
+          "name_a": "Nanded South",
+          "id_b": "88",
+          "name_b": "Loha",
+          "overlap_km2": 0.00323,
+          "overlap_ha": 0.323
         }
       ],
-      "internal_hole_count": 233,
-      "internal_hole_area_km2": 48.1908,
+      "internal_hole_count": 25,
+      "internal_hole_area_km2": 0.4001,
       "smallest_10_features": [
         {
           "id": "171",
           "name": "Mankhurd Shivaji Nagar",
-          "area_km2": 2.64,
-          "perimeter_km": 10.64,
-          "polsby_popper": 0.2932,
-          "vertices": 9
+          "area_km2": 2.592,
+          "perimeter_km": 10.63,
+          "polsby_popper": 0.2881,
+          "vertices": 10
         },
         {
           "id": "178",
           "name": "Dharavi",
-          "area_km2": 3.072,
-          "perimeter_km": 7.41,
-          "polsby_popper": 0.7037,
-          "vertices": 5
+          "area_km2": 3.391,
+          "perimeter_km": 7.71,
+          "polsby_popper": 0.7175,
+          "vertices": 7
         },
         {
           "id": "170",
           "name": "Ghatkopar East",
-          "area_km2": 3.398,
-          "perimeter_km": 14.09,
-          "polsby_popper": 0.2151,
-          "vertices": 15
+          "area_km2": 3.478,
+          "perimeter_km": 14.12,
+          "polsby_popper": 0.2191,
+          "vertices": 16
         },
         {
           "id": "186",
           "name": "Mumbadevi",
-          "area_km2": 3.73,
-          "perimeter_km": 12.39,
-          "polsby_popper": 0.3051,
-          "vertices": 12
-        },
-        {
-          "id": "181",
-          "name": "Mahim",
-          "area_km2": 4.294,
-          "perimeter_km": 10.82,
-          "polsby_popper": 0.4612,
-          "vertices": 9
+          "area_km2": 3.772,
+          "perimeter_km": 12.47,
+          "polsby_popper": 0.3046,
+          "vertices": 14
         },
         {
           "id": "176",
           "name": "Vandre East",
-          "area_km2": 4.427,
-          "perimeter_km": 11.68,
-          "polsby_popper": 0.4081,
-          "vertices": 8
+          "area_km2": 4.025,
+          "perimeter_km": 11.74,
+          "polsby_popper": 0.3668,
+          "vertices": 10
+        },
+        {
+          "id": "181",
+          "name": "Mahim",
+          "area_km2": 4.263,
+          "perimeter_km": 10.84,
+          "polsby_popper": 0.4559,
+          "vertices": 10
         },
         {
           "id": "156",
           "name": "Vikhroli",
-          "area_km2": 4.852,
-          "perimeter_km": 11.47,
-          "polsby_popper": 0.4638,
+          "area_km2": 4.858,
+          "perimeter_km": 11.46,
+          "polsby_popper": 0.4645,
           "vertices": 12
         },
         {
           "id": "174",
           "name": "Kurla",
-          "area_km2": 4.988,
-          "perimeter_km": 12.31,
-          "polsby_popper": 0.4139,
-          "vertices": 10
+          "area_km2": 5.025,
+          "perimeter_km": 12.35,
+          "polsby_popper": 0.4137,
+          "vertices": 11
         },
         {
           "id": "182",
           "name": "Worli",
-          "area_km2": 5.832,
-          "perimeter_km": 13.77,
-          "polsby_popper": 0.3867,
-          "vertices": 11
+          "area_km2": 5.966,
+          "perimeter_km": 13.81,
+          "polsby_popper": 0.3933,
+          "vertices": 12
         },
         {
           "id": "143",
           "name": "Dombivali",
-          "area_km2": 6.131,
-          "perimeter_km": 10.35,
-          "polsby_popper": 0.7186,
+          "area_km2": 6.115,
+          "perimeter_km": 10.34,
+          "polsby_popper": 0.7182,
           "vertices": 6
         }
       ],
@@ -1028,82 +1028,82 @@
         {
           "id": "130",
           "name": "Palghar",
-          "area_km2": 711.299,
-          "perimeter_km": 266.36,
+          "area_km2": 711.443,
+          "perimeter_km": 266.37,
           "polsby_popper": 0.126,
-          "vertices": 181
+          "vertices": 183
         },
         {
           "id": "231",
           "name": "Ashti",
-          "area_km2": 2664.451,
-          "perimeter_km": 514.36,
+          "area_km2": 2664.534,
+          "perimeter_km": 514.34,
           "polsby_popper": 0.1266,
-          "vertices": 269
+          "vertices": 271
         },
         {
           "id": "58",
           "name": "Kamthi",
-          "area_km2": 1052.288,
-          "perimeter_km": 321.72,
-          "polsby_popper": 0.1278,
-          "vertices": 201
+          "area_km2": 1052.365,
+          "perimeter_km": 322.4,
+          "polsby_popper": 0.1272,
+          "vertices": 210
         },
         {
           "id": "273",
           "name": "Kagal",
-          "area_km2": 760.429,
-          "perimeter_km": 262.33,
-          "polsby_popper": 0.1389,
-          "vertices": 161
-        },
-        {
-          "id": "268",
-          "name": "Kankavli",
-          "area_km2": 1977.646,
-          "perimeter_km": 407.43,
-          "polsby_popper": 0.1497,
-          "vertices": 242
+          "area_km2": 760.854,
+          "perimeter_km": 262.48,
+          "polsby_popper": 0.1388,
+          "vertices": 166
         },
         {
           "id": "193",
           "name": "Shrivardhan",
-          "area_km2": 1132.908,
-          "perimeter_km": 308.18,
-          "polsby_popper": 0.1499,
-          "vertices": 189
+          "area_km2": 1132.535,
+          "perimeter_km": 308.89,
+          "polsby_popper": 0.1492,
+          "vertices": 204
+        },
+        {
+          "id": "268",
+          "name": "Kankavli",
+          "area_km2": 1977.805,
+          "perimeter_km": 407.45,
+          "polsby_popper": 0.1497,
+          "vertices": 243
         },
         {
           "id": "203",
           "name": "Bhor",
-          "area_km2": 2450.979,
-          "perimeter_km": 449.13,
+          "area_km2": 2451.394,
+          "perimeter_km": 449.11,
           "polsby_popper": 0.1527,
-          "vertices": 246
+          "vertices": 250
         },
         {
           "id": "103",
           "name": "Bhokardan",
-          "area_km2": 1577.006,
-          "perimeter_km": 353.08,
+          "area_km2": 1577.87,
+          "perimeter_km": 353.17,
           "polsby_popper": 0.159,
-          "vertices": 213
+          "vertices": 217
         },
         {
           "id": "223",
           "name": "Rahuri",
-          "area_km2": 1463.797,
+          "area_km2": 1464.001,
           "perimeter_km": 336.06,
           "polsby_popper": 0.1629,
-          "vertices": 174
+          "vertices": 175
         },
         {
           "id": "35",
           "name": "Karanja",
-          "area_km2": 1684.146,
-          "perimeter_km": 357.02,
-          "polsby_popper": 0.166,
-          "vertices": 211
+          "area_km2": 1683.945,
+          "perimeter_km": 357.11,
+          "polsby_popper": 0.1659,
+          "vertices": 212
         }
       ]
     },
@@ -1149,305 +1149,305 @@
           "parts": 2
         }
       ],
-      "vertex_count_total": 24075,
-      "total_area_km2": 310132.42,
-      "union_area_km2": 309999.0,
-      "min_area_km2": 1.041,
-      "max_area_km2": 8176.45,
+      "vertex_count_total": 51270,
+      "total_area_km2": 310142.8,
+      "union_area_km2": 310142.38,
+      "min_area_km2": 1.35,
+      "max_area_km2": 8180.67,
       "bounds_wgs84": [
-        72.6419,
+        72.64186,
         15.5238,
-        80.9335,
-        22.0152
+        80.93356,
+        22.0162
       ],
-      "overlap_pair_count": 427,
-      "overlap_total_km2": 133.4205,
+      "overlap_pair_count": 59,
+      "overlap_total_km2": 0.4158,
       "top_overlaps": [
         {
-          "id_a": "204",
-          "name_a": "Udgir",
-          "id_b": "205",
-          "name_b": "Her",
-          "overlap_km2": 2.15204,
-          "overlap_ha": 215.204
+          "id_a": "188",
+          "name_a": "Bhokardan",
+          "id_b": "194",
+          "name_b": "Aurangabad East",
+          "overlap_km2": 0.06069,
+          "overlap_ha": 6.069
         },
         {
-          "id_a": "66",
-          "name_a": "Igatpuri",
-          "id_b": "239",
-          "name_b": "Nagar-Akola",
-          "overlap_km2": 1.41887,
-          "overlap_ha": 141.887
+          "id_a": "189",
+          "name_a": "Sillod",
+          "id_b": "194",
+          "name_b": "Aurangabad East",
+          "overlap_km2": 0.05185,
+          "overlap_ha": 5.185
         },
         {
-          "id_a": "185",
-          "name_a": "Ambad",
-          "id_b": "196",
-          "name_b": "Georai",
-          "overlap_km2": 1.4027,
-          "overlap_ha": 140.27
+          "id_a": "106",
+          "name_a": "Mehkar",
+          "id_b": "112",
+          "name_b": "Balapur",
+          "overlap_km2": 0.03151,
+          "overlap_ha": 3.151
         },
         {
-          "id_a": "253",
-          "name_a": "Daund",
-          "id_b": "255",
-          "name_b": "Baramati",
-          "overlap_km2": 1.35558,
-          "overlap_ha": 135.558
+          "id_a": "268",
+          "name_a": "Shirala",
+          "id_b": "269",
+          "name_b": "Walva",
+          "overlap_km2": 0.02836,
+          "overlap_ha": 2.836
         },
         {
-          "id_a": "198",
-          "name_a": "Beed",
-          "id_b": "200",
-          "name_b": "Chausala",
-          "overlap_km2": 1.34942,
-          "overlap_ha": 134.942
+          "id_a": "219",
+          "name_a": "Mangalvedhe",
+          "id_b": "220",
+          "name_b": "Mohol",
+          "overlap_km2": 0.02282,
+          "overlap_ha": 2.282
         },
         {
-          "id_a": "110",
-          "name_a": "Borgaon Manju",
-          "id_b": "116",
-          "name_b": "Murtajapur",
-          "overlap_km2": 1.30104,
-          "overlap_ha": 130.104
+          "id_a": "28",
+          "name_a": "Parel",
+          "id_b": "29",
+          "name_b": "Shivadi",
+          "overlap_km2": 0.02136,
+          "overlap_ha": 2.136
         },
         {
-          "id_a": "164",
-          "name_a": "Darwha",
-          "id_b": "165",
-          "name_b": "Digras",
-          "overlap_km2": 1.28287,
-          "overlap_ha": 128.287
+          "id_a": "95",
+          "name_a": "Jalgaon",
+          "id_b": "98",
+          "name_b": "Bhusawal",
+          "overlap_km2": 0.01968,
+          "overlap_ha": 1.968
         },
         {
-          "id_a": "54",
-          "name_a": "Belapur",
-          "id_b": "60",
-          "name_b": "Bhiwandi",
-          "overlap_km2": 1.25394,
-          "overlap_ha": 125.394
+          "id_a": "90",
+          "name_a": "Chalisgaon",
+          "id_b": "190",
+          "name_b": "Kannad",
+          "overlap_km2": 0.01443,
+          "overlap_ha": 1.443
         },
         {
-          "id_a": "183",
-          "name_a": "Pathri",
-          "id_b": "197",
-          "name_b": "Manjlegaon",
-          "overlap_km2": 1.16096,
-          "overlap_ha": 116.096
+          "id_a": "229",
+          "name_a": "Ahmednagar South",
+          "id_b": "230",
+          "name_b": "Ahmednagar North",
+          "overlap_km2": 0.01428,
+          "overlap_ha": 1.428
         },
         {
-          "id_a": "129",
-          "name_a": "Wardha",
-          "id_b": "130",
-          "name_b": "Hinganghat",
-          "overlap_km2": 1.13651,
-          "overlap_ha": 113.651
+          "id_a": "219",
+          "name_a": "Mangalvedhe",
+          "id_b": "223",
+          "name_b": "Pandharpur",
+          "overlap_km2": 0.01249,
+          "overlap_ha": 1.249
         },
         {
-          "id_a": "167",
-          "name_a": "Umarkhed",
-          "id_b": "169",
-          "name_b": "Hadgaon",
-          "overlap_km2": 1.10893,
-          "overlap_ha": 110.893
+          "id_a": "208",
+          "name_a": "Paranda",
+          "id_b": "221",
+          "name_b": "Barshi",
+          "overlap_km2": 0.01087,
+          "overlap_ha": 1.087
         },
         {
-          "id_a": "186",
-          "name_a": "Jalna",
-          "id_b": "187",
-          "name_b": "Badnapur",
-          "overlap_km2": 1.09538,
-          "overlap_ha": 109.538
+          "id_a": "97",
+          "name_a": "Jamner",
+          "id_b": "189",
+          "name_b": "Sillod",
+          "overlap_km2": 0.01025,
+          "overlap_ha": 1.025
         },
         {
-          "id_a": "227",
-          "name_a": "Karjat",
-          "id_b": "228",
-          "name_b": "Shrigonda",
-          "overlap_km2": 1.06825,
-          "overlap_ha": 106.825
+          "id_a": "88",
+          "name_a": "Kusumba",
+          "id_b": "91",
+          "name_b": "Parola",
+          "overlap_km2": 0.0096,
+          "overlap_ha": 0.96
         },
         {
-          "id_a": "198",
-          "name_a": "Beed",
-          "id_b": "231",
-          "name_b": "Pathardi",
-          "overlap_km2": 1.06272,
-          "overlap_ha": 106.272
+          "id_a": "35",
+          "name_a": "Dharavi",
+          "id_b": "38",
+          "name_b": "Vileparle",
+          "overlap_km2": 0.00956,
+          "overlap_ha": 0.956
         },
         {
-          "id_a": "78",
-          "name_a": "Kalvan",
-          "id_b": "79",
-          "name_b": "Baglan",
-          "overlap_km2": 1.04624,
-          "overlap_ha": 104.624
+          "id_a": "175",
+          "name_a": "Kandhar",
+          "id_b": "179",
+          "name_b": "Basmath",
+          "overlap_km2": 0.00804,
+          "overlap_ha": 0.804
         }
       ],
-      "internal_hole_count": 746,
-      "internal_hole_area_km2": 138.9083,
+      "internal_hole_count": 42,
+      "internal_hole_area_km2": 0.3871,
       "smallest_10_features": [
         {
           "id": "22",
           "name": "Khetwadi",
-          "area_km2": 1.041,
-          "perimeter_km": 4.33,
-          "polsby_popper": 0.6985,
-          "vertices": 5
+          "area_km2": 1.35,
+          "perimeter_km": 4.61,
+          "polsby_popper": 0.7984,
+          "vertices": 10
         },
         {
           "id": "21",
           "name": "Mubadevi",
-          "area_km2": 1.467,
-          "perimeter_km": 6.58,
-          "polsby_popper": 0.4258,
-          "vertices": 5
+          "area_km2": 1.933,
+          "perimeter_km": 6.71,
+          "polsby_popper": 0.5389,
+          "vertices": 10
         },
         {
           "id": "50",
           "name": "Ghatkopar",
-          "area_km2": 1.971,
-          "perimeter_km": 7.35,
-          "polsby_popper": 0.4589,
-          "vertices": 6
+          "area_km2": 2.077,
+          "perimeter_km": 7.61,
+          "polsby_popper": 0.4504,
+          "vertices": 12
         },
         {
           "id": "37",
           "name": "Kherwadi",
-          "area_km2": 2.584,
-          "perimeter_km": 8.41,
-          "polsby_popper": 0.4587,
-          "vertices": 5
-        },
-        {
-          "id": "48",
-          "name": "Nehrunagar",
-          "area_km2": 2.65,
-          "perimeter_km": 8.41,
-          "polsby_popper": 0.4705,
-          "vertices": 9
+          "area_km2": 2.463,
+          "perimeter_km": 8.48,
+          "polsby_popper": 0.4301,
+          "vertices": 8
         },
         {
           "id": "23",
           "name": "Opera House",
-          "area_km2": 2.87,
-          "perimeter_km": 8.47,
-          "polsby_popper": 0.5029,
-          "vertices": 8
+          "area_km2": 2.476,
+          "perimeter_km": 8.78,
+          "polsby_popper": 0.4032,
+          "vertices": 16
+        },
+        {
+          "id": "48",
+          "name": "Nehrunagar",
+          "area_km2": 2.557,
+          "perimeter_km": 8.81,
+          "polsby_popper": 0.4136,
+          "vertices": 15
         },
         {
           "id": "42",
           "name": "Goregaon",
-          "area_km2": 3.821,
-          "perimeter_km": 8.3,
-          "polsby_popper": 0.6977,
-          "vertices": 5
-        },
-        {
-          "id": "41",
-          "name": "Andheri",
-          "area_km2": 4.515,
-          "perimeter_km": 9.69,
-          "polsby_popper": 0.6041,
-          "vertices": 5
+          "area_km2": 4.024,
+          "perimeter_km": 8.47,
+          "polsby_popper": 0.7048,
+          "vertices": 12
         },
         {
           "id": "20",
           "name": "Umarkhadi",
-          "area_km2": 4.776,
-          "perimeter_km": 10.29,
-          "polsby_popper": 0.5663,
-          "vertices": 8
+          "area_km2": 4.242,
+          "perimeter_km": 10.36,
+          "polsby_popper": 0.4965,
+          "vertices": 12
+        },
+        {
+          "id": "41",
+          "name": "Andheri",
+          "area_km2": 5.112,
+          "perimeter_km": 10.35,
+          "polsby_popper": 0.5998,
+          "vertices": 18
         },
         {
           "id": "39",
           "name": "Amboli",
-          "area_km2": 5.139,
-          "perimeter_km": 11.16,
-          "polsby_popper": 0.5188,
-          "vertices": 9
+          "area_km2": 5.355,
+          "perimeter_km": 11.37,
+          "polsby_popper": 0.5204,
+          "vertices": 16
         }
       ],
       "narrowest_10_features": [
         {
           "id": "6",
           "name": "Ratnagiri",
-          "area_km2": 1052.06,
-          "perimeter_km": 321.59,
-          "polsby_popper": 0.1278,
-          "vertices": 184
+          "area_km2": 1053.957,
+          "perimeter_km": 329.15,
+          "polsby_popper": 0.1222,
+          "vertices": 489
         },
         {
           "id": "13",
           "name": "Shriwardhan",
-          "area_km2": 782.938,
-          "perimeter_km": 276.6,
-          "polsby_popper": 0.1286,
-          "vertices": 128
+          "area_km2": 783.793,
+          "perimeter_km": 281.86,
+          "polsby_popper": 0.124,
+          "vertices": 357
         },
         {
           "id": "17",
           "name": "Panvel",
-          "area_km2": 756.515,
-          "perimeter_km": 239.48,
-          "polsby_popper": 0.1658,
-          "vertices": 131
+          "area_km2": 758.807,
+          "perimeter_km": 244.1,
+          "polsby_popper": 0.16,
+          "vertices": 330
         },
         {
           "id": "199",
           "name": "Ashti",
-          "area_km2": 1951.55,
-          "perimeter_km": 372.11,
-          "polsby_popper": 0.1771,
-          "vertices": 163
+          "area_km2": 1949.838,
+          "perimeter_km": 377.47,
+          "polsby_popper": 0.172,
+          "vertices": 358
         },
         {
           "id": "51",
           "name": "Bhandup",
-          "area_km2": 16.957,
-          "perimeter_km": 34.48,
-          "polsby_popper": 0.1792,
-          "vertices": 19
+          "area_km2": 16.85,
+          "perimeter_km": 34.77,
+          "polsby_popper": 0.1751,
+          "vertices": 31
         },
         {
           "id": "231",
           "name": "Pathardi",
-          "area_km2": 1085.389,
-          "perimeter_km": 275.05,
-          "polsby_popper": 0.1803,
-          "vertices": 144
+          "area_km2": 1088.418,
+          "perimeter_km": 279.15,
+          "polsby_popper": 0.1755,
+          "vertices": 283
         },
         {
           "id": "5",
           "name": "Rajapur",
-          "area_km2": 1463.98,
-          "perimeter_km": 316.88,
-          "polsby_popper": 0.1832,
-          "vertices": 144
+          "area_km2": 1465.726,
+          "perimeter_km": 322.27,
+          "polsby_popper": 0.1773,
+          "vertices": 402
+        },
+        {
+          "id": "62",
+          "name": "Palghar",
+          "area_km2": 464.59,
+          "perimeter_km": 180.75,
+          "polsby_popper": 0.1787,
+          "vertices": 228
         },
         {
           "id": "63",
           "name": "Dahanu",
-          "area_km2": 966.748,
-          "perimeter_km": 255.04,
-          "polsby_popper": 0.1868,
-          "vertices": 142
-        },
-        {
-          "id": "95",
-          "name": "Jalgaon",
-          "area_km2": 750.536,
-          "perimeter_km": 223.65,
-          "polsby_popper": 0.1886,
-          "vertices": 91
+          "area_km2": 968.846,
+          "perimeter_km": 259.86,
+          "polsby_popper": 0.1803,
+          "vertices": 312
         },
         {
           "id": "286",
           "name": "Kagal",
-          "area_km2": 486.536,
-          "perimeter_km": 179.79,
-          "polsby_popper": 0.1891,
-          "vertices": 106
+          "area_km2": 486.652,
+          "perimeter_km": 183.19,
+          "polsby_popper": 0.1822,
+          "vertices": 254
         }
       ]
     },
@@ -1488,305 +1488,305 @@
           "parts": 2
         }
       ],
-      "vertex_count_total": 7865,
-      "total_area_km2": 307591.58,
-      "union_area_km2": 307505.4,
-      "min_area_km2": 149.283,
-      "max_area_km2": 17062.54,
+      "vertex_count_total": 27867,
+      "total_area_km2": 307661.44,
+      "union_area_km2": 307661.0,
+      "min_area_km2": 149.265,
+      "max_area_km2": 17053.93,
       "bounds_wgs84": [
-        72.6444,
-        15.6068,
-        80.8995,
-        22.029
+        72.64293,
+        15.60679,
+        80.89956,
+        22.02903
       ],
-      "overlap_pair_count": 68,
-      "overlap_total_km2": 86.1833,
+      "overlap_pair_count": 26,
+      "overlap_total_km2": 0.4415,
       "top_overlaps": [
         {
-          "id_a": "Ahilyanagar",
-          "name_a": "Ahilyanagar",
-          "id_b": "Beed",
-          "name_b": "Beed",
-          "overlap_km2": 4.95145,
-          "overlap_ha": 495.145
+          "id_a": "Pune",
+          "name_a": "Pune",
+          "id_b": "Satara",
+          "name_b": "Satara",
+          "overlap_km2": 0.06627,
+          "overlap_ha": 6.627
         },
         {
           "id_a": "Pune",
           "name_a": "Pune",
           "id_b": "Solapur",
           "name_b": "Solapur",
-          "overlap_km2": 4.17367,
-          "overlap_ha": 417.367
+          "overlap_km2": 0.0519,
+          "overlap_ha": 5.19
         },
         {
-          "id_a": "Akola",
-          "name_a": "Akola",
-          "id_b": "Buldhana",
-          "name_b": "Buldhana",
-          "overlap_km2": 3.27578,
-          "overlap_ha": 327.578
-        },
-        {
-          "id_a": "Nashik",
-          "name_a": "Nashik",
-          "id_b": "Thane",
-          "name_b": "Thane",
-          "overlap_km2": 3.15687,
-          "overlap_ha": 315.687
-        },
-        {
-          "id_a": "Buldhana",
-          "name_a": "Buldhana",
-          "id_b": "Jalna",
-          "name_b": "Jalna",
-          "overlap_km2": 3.06479,
-          "overlap_ha": 306.479
-        },
-        {
-          "id_a": "Buldhana",
-          "name_a": "Buldhana",
-          "id_b": "Washim",
-          "name_b": "Washim",
-          "overlap_km2": 3.01591,
-          "overlap_ha": 301.591
+          "id_a": "Beed",
+          "name_a": "Beed",
+          "id_b": "Dharashiv",
+          "name_b": "Dharashiv",
+          "overlap_km2": 0.04116,
+          "overlap_ha": 4.116
         },
         {
           "id_a": "Hingoli",
           "name_a": "Hingoli",
           "id_b": "Nanded",
           "name_b": "Nanded",
-          "overlap_km2": 2.99085,
-          "overlap_ha": 299.085
+          "overlap_km2": 0.03508,
+          "overlap_ha": 3.508
+        },
+        {
+          "id_a": "Buldhana",
+          "name_a": "Buldhana",
+          "id_b": "Jalgaon",
+          "name_b": "Jalgaon",
+          "overlap_km2": 0.03083,
+          "overlap_ha": 3.083
+        },
+        {
+          "id_a": "Raigad",
+          "name_a": "Raigad",
+          "id_b": "Thane",
+          "name_b": "Thane",
+          "overlap_km2": 0.02742,
+          "overlap_ha": 2.742
+        },
+        {
+          "id_a": "Mumbai Suburban",
+          "name_a": "Mumbai Suburban",
+          "id_b": "Raigad",
+          "name_b": "Raigad",
+          "overlap_km2": 0.02473,
+          "overlap_ha": 2.473
+        },
+        {
+          "id_a": "Nashik",
+          "name_a": "Nashik",
+          "id_b": "Thane",
+          "name_b": "Thane",
+          "overlap_km2": 0.02324,
+          "overlap_ha": 2.324
+        },
+        {
+          "id_a": "Ahilyanagar",
+          "name_a": "Ahilyanagar",
+          "id_b": "Beed",
+          "name_b": "Beed",
+          "overlap_km2": 0.02011,
+          "overlap_ha": 2.011
         },
         {
           "id_a": "Sangli",
           "name_a": "Sangli",
           "id_b": "Solapur",
           "name_b": "Solapur",
-          "overlap_km2": 2.8554,
-          "overlap_ha": 285.54
+          "overlap_km2": 0.01842,
+          "overlap_ha": 1.842
         },
         {
-          "id_a": "Bhandara",
-          "name_a": "Bhandara",
-          "id_b": "Gondia",
-          "name_b": "Gondia",
-          "overlap_km2": 2.79449,
-          "overlap_ha": 279.449
+          "id_a": "Hingoli",
+          "name_a": "Hingoli",
+          "id_b": "Yavatmal",
+          "name_b": "Yavatmal",
+          "overlap_km2": 0.01505,
+          "overlap_ha": 1.505
         },
         {
-          "id_a": "Chandrapur",
-          "name_a": "Chandrapur",
-          "id_b": "Wardha",
-          "name_b": "Wardha",
-          "overlap_km2": 2.78072,
-          "overlap_ha": 278.072
+          "id_a": "Kolhapur",
+          "name_a": "Kolhapur",
+          "id_b": "Sangli",
+          "name_b": "Sangli",
+          "overlap_km2": 0.01407,
+          "overlap_ha": 1.407
         },
         {
-          "id_a": "Sangli",
-          "name_a": "Sangli",
-          "id_b": "Satara",
-          "name_b": "Satara",
-          "overlap_km2": 2.4333,
-          "overlap_ha": 243.33
+          "id_a": "Amravati",
+          "name_a": "Amravati",
+          "id_b": "Yavatmal",
+          "name_b": "Yavatmal",
+          "overlap_km2": 0.01187,
+          "overlap_ha": 1.187
         },
         {
-          "id_a": "Chandrapur",
-          "name_a": "Chandrapur",
-          "id_b": "Gadchiroli",
-          "name_b": "Gadchiroli",
-          "overlap_km2": 2.35083,
-          "overlap_ha": 235.083
+          "id_a": "Buldhana",
+          "name_a": "Buldhana",
+          "id_b": "Washim",
+          "name_b": "Washim",
+          "overlap_km2": 0.01068,
+          "overlap_ha": 1.068
         },
         {
-          "id_a": "Ahilyanagar",
-          "name_a": "Ahilyanagar",
-          "id_b": "Chhatrapati Sambhajinagar",
-          "name_b": "Chhatrapati Sambhajinagar",
-          "overlap_km2": 2.16282,
-          "overlap_ha": 216.282
-        },
-        {
-          "id_a": "Ratnagiri",
-          "name_a": "Ratnagiri",
-          "id_b": "Sindhudurg",
-          "name_b": "Sindhudurg",
-          "overlap_km2": 2.06243,
-          "overlap_ha": 206.243
-        },
-        {
-          "id_a": "Ahilyanagar",
-          "name_a": "Ahilyanagar",
-          "id_b": "Dharashiv",
-          "name_b": "Dharashiv",
-          "overlap_km2": 1.93282,
-          "overlap_ha": 193.282
+          "id_a": "Chhatrapati Sambhajinagar",
+          "name_a": "Chhatrapati Sambhajinagar",
+          "id_b": "Jalna",
+          "name_b": "Jalna",
+          "overlap_km2": 0.01065,
+          "overlap_ha": 1.065
         }
       ],
-      "internal_hole_count": 252,
-      "internal_hole_area_km2": 133.998,
+      "internal_hole_count": 36,
+      "internal_hole_area_km2": 22.4305,
       "smallest_10_features": [
         {
           "id": "Mumbai City",
           "name": "Mumbai City",
-          "area_km2": 149.283,
-          "perimeter_km": 62.44,
-          "polsby_popper": 0.4812,
-          "vertices": 19
+          "area_km2": 149.265,
+          "perimeter_km": 64.18,
+          "polsby_popper": 0.4554,
+          "vertices": 58
         },
         {
           "id": "Mumbai Suburban",
           "name": "Mumbai Suburban",
-          "area_km2": 454.414,
-          "perimeter_km": 105.03,
-          "polsby_popper": 0.5176,
-          "vertices": 31
+          "area_km2": 452.66,
+          "perimeter_km": 108.33,
+          "polsby_popper": 0.4847,
+          "vertices": 108
         },
         {
           "id": "Bhandara",
           "name": "Bhandara",
-          "area_km2": 3857.118,
-          "perimeter_km": 431.67,
-          "polsby_popper": 0.2601,
-          "vertices": 143
+          "area_km2": 3858.954,
+          "perimeter_km": 451.0,
+          "polsby_popper": 0.2384,
+          "vertices": 480
         },
         {
           "id": "Hingoli",
           "name": "Hingoli",
-          "area_km2": 4693.407,
-          "perimeter_km": 455.04,
-          "polsby_popper": 0.2848,
-          "vertices": 177
+          "area_km2": 4690.432,
+          "perimeter_km": 477.85,
+          "polsby_popper": 0.2581,
+          "vertices": 561
         },
         {
           "id": "Sindhudurg",
           "name": "Sindhudurg",
-          "area_km2": 5062.891,
-          "perimeter_km": 576.17,
-          "polsby_popper": 0.1917,
-          "vertices": 202
+          "area_km2": 5071.46,
+          "perimeter_km": 607.92,
+          "polsby_popper": 0.1724,
+          "vertices": 782
         },
         {
           "id": "Washim",
           "name": "Washim",
-          "area_km2": 5190.923,
-          "perimeter_km": 548.67,
-          "polsby_popper": 0.2167,
-          "vertices": 200
+          "area_km2": 5196.181,
+          "perimeter_km": 571.89,
+          "polsby_popper": 0.1997,
+          "vertices": 695
         },
         {
           "id": "Akola",
           "name": "Akola",
-          "area_km2": 5412.59,
-          "perimeter_km": 532.22,
-          "polsby_popper": 0.2401,
-          "vertices": 213
+          "area_km2": 5406.681,
+          "perimeter_km": 560.07,
+          "polsby_popper": 0.2166,
+          "vertices": 715
         },
         {
           "id": "Gondia",
           "name": "Gondia",
-          "area_km2": 5466.373,
-          "perimeter_km": 463.1,
-          "polsby_popper": 0.3203,
-          "vertices": 149
+          "area_km2": 5472.068,
+          "perimeter_km": 481.54,
+          "polsby_popper": 0.2965,
+          "vertices": 553
         },
         {
           "id": "Nandurbar",
           "name": "Nandurbar",
-          "area_km2": 5892.496,
-          "perimeter_km": 638.24,
-          "polsby_popper": 0.1818,
-          "vertices": 211
+          "area_km2": 5901.303,
+          "perimeter_km": 662.67,
+          "polsby_popper": 0.1689,
+          "vertices": 691
         },
         {
           "id": "Wardha",
           "name": "Wardha",
-          "area_km2": 6311.583,
-          "perimeter_km": 444.58,
-          "polsby_popper": 0.4013,
-          "vertices": 154
+          "area_km2": 6309.242,
+          "perimeter_km": 466.55,
+          "polsby_popper": 0.3642,
+          "vertices": 598
         }
       ],
       "narrowest_10_features": [
         {
           "id": "Kolhapur",
           "name": "Kolhapur",
-          "area_km2": 7669.892,
-          "perimeter_km": 851.94,
-          "polsby_popper": 0.1328,
-          "vertices": 327
+          "area_km2": 7670.245,
+          "perimeter_km": 906.11,
+          "polsby_popper": 0.1174,
+          "vertices": 1248
         },
         {
           "id": "Nanded",
           "name": "Nanded",
-          "area_km2": 10607.585,
-          "perimeter_km": 970.83,
-          "polsby_popper": 0.1414,
-          "vertices": 327
+          "area_km2": 10595.877,
+          "perimeter_km": 1012.9,
+          "polsby_popper": 0.1298,
+          "vertices": 980
         },
         {
           "id": "Solapur",
           "name": "Solapur",
-          "area_km2": 14893.337,
-          "perimeter_km": 1139.6,
-          "polsby_popper": 0.1441,
-          "vertices": 369
+          "area_km2": 14904.452,
+          "perimeter_km": 1189.0,
+          "polsby_popper": 0.1325,
+          "vertices": 1337
         },
         {
           "id": "Sangli",
           "name": "Sangli",
-          "area_km2": 8559.234,
-          "perimeter_km": 858.65,
-          "polsby_popper": 0.1459,
-          "vertices": 279
+          "area_km2": 8562.646,
+          "perimeter_km": 895.43,
+          "polsby_popper": 0.1342,
+          "vertices": 973
         },
         {
           "id": "Ahilyanagar",
           "name": "Ahilyanagar",
-          "area_km2": 17062.545,
-          "perimeter_km": 1210.5,
-          "polsby_popper": 0.1463,
-          "vertices": 418
+          "area_km2": 17053.932,
+          "perimeter_km": 1263.44,
+          "polsby_popper": 0.1343,
+          "vertices": 1452
         },
         {
           "id": "Nandurbar",
           "name": "Nandurbar",
-          "area_km2": 5892.496,
-          "perimeter_km": 638.24,
-          "polsby_popper": 0.1818,
-          "vertices": 211
-        },
-        {
-          "id": "Dharashiv",
-          "name": "Dharashiv",
-          "area_km2": 7561.14,
-          "perimeter_km": 710.7,
-          "polsby_popper": 0.1881,
-          "vertices": 227
+          "area_km2": 5901.303,
+          "perimeter_km": 662.67,
+          "polsby_popper": 0.1689,
+          "vertices": 691
         },
         {
           "id": "Sindhudurg",
           "name": "Sindhudurg",
-          "area_km2": 5062.891,
-          "perimeter_km": 576.17,
-          "polsby_popper": 0.1917,
-          "vertices": 202
+          "area_km2": 5071.46,
+          "perimeter_km": 607.92,
+          "polsby_popper": 0.1724,
+          "vertices": 782
+        },
+        {
+          "id": "Dharashiv",
+          "name": "Dharashiv",
+          "area_km2": 7564.936,
+          "perimeter_km": 738.76,
+          "polsby_popper": 0.1742,
+          "vertices": 839
         },
         {
           "id": "Beed",
           "name": "Beed",
-          "area_km2": 11038.332,
-          "perimeter_km": 845.06,
-          "polsby_popper": 0.1942,
-          "vertices": 275
+          "area_km2": 11045.42,
+          "perimeter_km": 883.79,
+          "polsby_popper": 0.1777,
+          "vertices": 1024
         },
         {
           "id": "Washim",
           "name": "Washim",
-          "area_km2": 5190.923,
-          "perimeter_km": 548.67,
-          "polsby_popper": 0.2167,
-          "vertices": 200
+          "area_km2": 5196.181,
+          "perimeter_km": 571.89,
+          "polsby_popper": 0.1997,
+          "vertices": 695
         }
       ]
     },
@@ -1803,14 +1803,8 @@
       "extra_sequence_numbers": [],
       "null_geometries": 0,
       "empty_geometries": 0,
-      "invalid_geometry_count": 1,
-      "invalid_geometries": [
-        {
-          "id": "Western Maharashtra",
-          "name": "Western Maharashtra",
-          "reason": "Too few points in geometry component[74.6647 18.0006]"
-        }
-      ],
+      "invalid_geometry_count": 0,
+      "invalid_geometries": [],
       "geometry_type_distribution": {
         "MultiPolygon": 1,
         "Polygon": 4
@@ -1823,161 +1817,121 @@
           "parts": 4
         }
       ],
-      "vertex_count_total": 4012,
-      "total_area_km2": 307504.12,
-      "union_area_km2": 307464.37,
-      "min_area_km2": 30565.533,
-      "max_area_km2": 97361.08,
+      "vertex_count_total": 13895,
+      "total_area_km2": 307661.52,
+      "union_area_km2": 307661.44,
+      "min_area_km2": 30612.831,
+      "max_area_km2": 97407.83,
       "bounds_wgs84": [
-        72.6444,
-        15.6068,
-        80.8995,
-        22.029
+        72.64293,
+        15.60679,
+        80.89956,
+        22.02903
       ],
-      "overlap_pair_count": 7,
-      "overlap_total_km2": 39.7499,
+      "overlap_pair_count": 2,
+      "overlap_total_km2": 0.0718,
       "top_overlaps": [
         {
-          "id_a": "Konkan and Mumbai MMR",
-          "name_a": "Konkan and Mumbai MMR",
-          "id_b": "Western Maharashtra",
-          "name_b": "Western Maharashtra",
-          "overlap_km2": 11.72729,
-          "overlap_ha": 1172.729
-        },
-        {
-          "id_a": "Marathwada",
-          "name_a": "Marathwada",
-          "id_b": "Vidarbha",
-          "name_b": "Vidarbha",
-          "overlap_km2": 11.21322,
-          "overlap_ha": 1121.322
-        },
-        {
           "id_a": "Marathwada",
           "name_a": "Marathwada",
           "id_b": "Western Maharashtra",
           "name_b": "Western Maharashtra",
-          "overlap_km2": 9.79047,
-          "overlap_ha": 979.047
-        },
-        {
-          "id_a": "Konkan and Mumbai MMR",
-          "name_a": "Konkan and Mumbai MMR",
-          "id_b": "North Maharashtra",
-          "name_b": "North Maharashtra",
-          "overlap_km2": 3.39292,
-          "overlap_ha": 339.292
+          "overlap_km2": 0.06102,
+          "overlap_ha": 6.102
         },
         {
           "id_a": "North Maharashtra",
           "name_a": "North Maharashtra",
           "id_b": "Vidarbha",
           "name_b": "Vidarbha",
-          "overlap_km2": 2.274,
-          "overlap_ha": 227.4
-        },
-        {
-          "id_a": "Marathwada",
-          "name_a": "Marathwada",
-          "id_b": "North Maharashtra",
-          "name_b": "North Maharashtra",
-          "overlap_km2": 0.94931,
-          "overlap_ha": 94.931
-        },
-        {
-          "id_a": "North Maharashtra",
-          "name_a": "North Maharashtra",
-          "id_b": "Western Maharashtra",
-          "name_b": "Western Maharashtra",
-          "overlap_km2": 0.40271,
-          "overlap_ha": 40.271
+          "overlap_km2": 0.01079,
+          "overlap_ha": 1.079
         }
       ],
-      "internal_hole_count": 246,
-      "internal_hole_area_km2": 142.947,
+      "internal_hole_count": 5,
+      "internal_hole_area_km2": 22.0244,
       "smallest_10_features": [
         {
           "id": "Konkan and Mumbai MMR",
           "name": "Konkan and Mumbai MMR",
-          "area_km2": 30565.533,
-          "perimeter_km": 1969.22,
-          "polsby_popper": 0.0991,
-          "vertices": 670
+          "area_km2": 30612.831,
+          "perimeter_km": 2014.51,
+          "polsby_popper": 0.0948,
+          "vertices": 2600
         },
         {
           "id": "North Maharashtra",
           "name": "North Maharashtra",
-          "area_km2": 40381.65,
-          "perimeter_km": 1626.97,
-          "polsby_popper": 0.1917,
-          "vertices": 468
+          "area_km2": 40415.47,
+          "perimeter_km": 1679.64,
+          "polsby_popper": 0.18,
+          "vertices": 1923
         },
         {
           "id": "Marathwada",
           "name": "Marathwada",
-          "area_km2": 64863.758,
-          "perimeter_km": 2847.48,
-          "polsby_popper": 0.1005,
-          "vertices": 951
+          "area_km2": 64871.524,
+          "perimeter_km": 2742.48,
+          "polsby_popper": 0.1084,
+          "vertices": 3074
         },
         {
           "id": "Western Maharashtra",
           "name": "Western Maharashtra",
-          "area_km2": 74332.097,
-          "perimeter_km": 3005.78,
-          "polsby_popper": 0.1034,
-          "vertices": 1032
+          "area_km2": 74353.86,
+          "perimeter_km": 2919.6,
+          "polsby_popper": 0.1096,
+          "vertices": 3542
         },
         {
           "id": "Vidarbha",
           "name": "Vidarbha",
-          "area_km2": 97361.082,
-          "perimeter_km": 2830.66,
-          "polsby_popper": 0.1527,
-          "vertices": 891
+          "area_km2": 97407.83,
+          "perimeter_km": 2559.41,
+          "polsby_popper": 0.1869,
+          "vertices": 2756
         }
       ],
       "narrowest_10_features": [
         {
           "id": "Konkan and Mumbai MMR",
           "name": "Konkan and Mumbai MMR",
-          "area_km2": 30565.533,
-          "perimeter_km": 1969.22,
-          "polsby_popper": 0.0991,
-          "vertices": 670
+          "area_km2": 30612.831,
+          "perimeter_km": 2014.51,
+          "polsby_popper": 0.0948,
+          "vertices": 2600
         },
         {
           "id": "Marathwada",
           "name": "Marathwada",
-          "area_km2": 64863.758,
-          "perimeter_km": 2847.48,
-          "polsby_popper": 0.1005,
-          "vertices": 951
+          "area_km2": 64871.524,
+          "perimeter_km": 2742.48,
+          "polsby_popper": 0.1084,
+          "vertices": 3074
         },
         {
           "id": "Western Maharashtra",
           "name": "Western Maharashtra",
-          "area_km2": 74332.097,
-          "perimeter_km": 3005.78,
-          "polsby_popper": 0.1034,
-          "vertices": 1032
-        },
-        {
-          "id": "Vidarbha",
-          "name": "Vidarbha",
-          "area_km2": 97361.082,
-          "perimeter_km": 2830.66,
-          "polsby_popper": 0.1527,
-          "vertices": 891
+          "area_km2": 74353.86,
+          "perimeter_km": 2919.6,
+          "polsby_popper": 0.1096,
+          "vertices": 3542
         },
         {
           "id": "North Maharashtra",
           "name": "North Maharashtra",
-          "area_km2": 40381.65,
-          "perimeter_km": 1626.97,
-          "polsby_popper": 0.1917,
-          "vertices": 468
+          "area_km2": 40415.47,
+          "perimeter_km": 1679.64,
+          "polsby_popper": 0.18,
+          "vertices": 1923
+        },
+        {
+          "id": "Vidarbha",
+          "name": "Vidarbha",
+          "area_km2": 97407.83,
+          "perimeter_km": 2559.41,
+          "polsby_popper": 0.1869,
+          "vertices": 2756
         }
       ]
     }
@@ -5928,7 +5882,7 @@
       "file": "geo_ac_2009.geojson",
       "exists": true,
       "feature_count": 288,
-      "size_kb": 626.9,
+      "size_kb": 695.8,
       "missing_keys": [],
       "has_top_level_id": true
     },
@@ -5936,7 +5890,7 @@
       "file": "geo_ac_pre2008.geojson",
       "exists": true,
       "feature_count": 288,
-      "size_kb": 490.9,
+      "size_kb": 1018.7,
       "missing_keys": [],
       "has_top_level_id": true
     },
@@ -5944,7 +5898,7 @@
       "file": "geo_districts.geojson",
       "exists": true,
       "feature_count": 35,
-      "size_kb": 146.1,
+      "size_kb": 547.7,
       "missing_keys": [],
       "has_top_level_id": true
     },
@@ -5952,7 +5906,7 @@
       "file": "geo_regions.geojson",
       "exists": true,
       "feature_count": 5,
-      "size_kb": 70.8,
+      "size_kb": 269.3,
       "missing_keys": [],
       "has_top_level_id": true
     }
