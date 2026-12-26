@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const frontendDir = resolve(process.cwd(), 'frontend');
+// Resolve from this test file, not process.cwd(): npm --prefix runs scripts
+// with the package directory as cwd, so appending 'frontend' breaks the cwd.
+const frontendDir = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const baseUrl = 'http://127.0.0.1:4173';
 
 // Reuse the Node executable that launched this test, and invoke npm through
