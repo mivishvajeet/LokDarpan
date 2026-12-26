@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   ChevronLeft,
   ChevronRight,
+  Columns2,
   Layers,
   Moon,
   Pause,
@@ -13,6 +14,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { ElectionCompare } from './ElectionCompare';
 import {
   CabinetsBundle,
   CabinetsTimelineBundle,
@@ -114,6 +116,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
   const [mapReady, setMapReady] = useState(false);
   const [mapTheme, setMapTheme] = useState<MapThemeId>('light');
+  const [compareMode, setCompareMode] = useState(false);
+  const [playSpeed, setPlaySpeed] = useState<0.5 | 1 | 2>(1);
   const [playing, setPlaying] = useState(false);
   const [contextMetric, setContextMetric] = useState<ContextMetricId>('literacy');
   const [closeThresh, setCloseThresh] = useState<3 | 5>(5);
@@ -138,16 +142,18 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     return Array.from(c.entries()).map(([party, seats]) => ({ party, seats }));
   }, [yearData]);
 
-  // Auto-play slider (respects prefers-reduced-motion)
+  // Auto-play slider (respects prefers-reduced-motion + configurable speed)
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || compareMode) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const baseMs = reduced ? 2400 : 1600;
+    const intervalMs = Math.round(baseMs / playSpeed);
     const t = window.setInterval(() => {
       const idx = SLIDER_STEPS.indexOf(selectedYear);
       onYearChange(SLIDER_STEPS[(idx + 1) % SLIDER_STEPS.length]);
-    }, reduced ? 2400 : 1600);
+    }, intervalMs);
     return () => window.clearInterval(t);
-  }, [playing, selectedYear, onYearChange]);
+  }, [playing, compareMode, playSpeed, selectedYear, onYearChange]);
 
   const seatsByKey = useMemo(() => {
     const m = new Map<string, SeatResult>();
@@ -597,13 +603,39 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     }
   }, [mapReady, theme, hasPolygons, layer, activeMinisters, seatsByKey, partyMap, regionGeoJson, regionalStats, electionMeta]);
 
+  // Ensure WebGL canvas resizes cleanly after returning from Compare overlay
+  useEffect(() => {
+    if (!compareMode && mapRef.current) {
+      mapRef.current.resize();
+    }
+  }, [compareMode]);
+
   const sliderIndex = SLIDER_STEPS.indexOf(selectedYear);
 
   return (
-    <div
-      className="relative h-[calc(100vh-56px)] min-h-[560px] w-full overflow-hidden transition-colors"
-      style={{ backgroundColor: theme.bg }}
-    >
+    <>
+      {compareMode && (
+        <div className="relative z-[900]">
+          <ElectionCompare
+            initialYearA={effectiveYear === 2024 ? 2019 : effectiveYear === 2019 ? 2014 : 2009}
+            initialYearB={effectiveYear}
+            meta={meta}
+            partyMap={partyMap}
+            acGeoJson={acGeoJson}
+            pre2008GeoJson={pre2008GeoJson}
+            regionGeoJson={regionGeoJson}
+            onExit={() => setCompareMode(false)}
+            onInspectSeat={(yr, seat) => {
+              onYearChange(yr);
+              onSelectSeat(seat);
+            }}
+          />
+        </div>
+      )}
+      <div
+        className={compareMode ? 'hidden' : 'relative h-[calc(100vh-56px)] min-h-[560px] w-full overflow-hidden transition-colors'}
+        style={{ backgroundColor: theme.bg }}
+      >
       {/* MapLibre WebGL Canvas */}
       <div ref={mapElRef} className="h-full w-full" aria-label="Maharashtra constituency map (MapLibre GL)" />
 
@@ -665,6 +697,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         <div className="flex items-center justify-between gap-1 rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 py-1.5 shadow-sm backdrop-blur-sm">
           <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">MapLibre GL · WebGL</span>
           <div className="flex items-center gap-1">
+            <button
+              onClick={() => setCompareMode(true)}
+              title="Open synchronized split-screen election comparison"
+              aria-label="Compare two elections side by side"
+              className="inline-flex items-center gap-1 rounded border border-[#171916] bg-[#171916] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#F4F1E9] hover:opacity-90"
+            >
+              <Columns2 className="h-3 w-3" /> Compare
+            </button>
             <button
               onClick={() => setMapTheme((t) => (t === 'light' ? 'dark' : 'light'))}
               title="Toggle light / dark cartographic theme"
@@ -1024,7 +1064,23 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         >
           <ChevronRight className="h-4 w-4" />
         </button>
+
+        <div className="hidden md:flex items-center rounded border border-[#D6D3CB] bg-white p-0.5 text-[10px] tabular">
+          {([0.5, 1, 2] as const).map((sp) => (
+            <button
+              key={sp}
+              onClick={() => setPlaySpeed(sp)}
+              title={`Playback speed ${sp}x`}
+              className={`rounded px-1.5 py-0.5 font-semibold ${
+                playSpeed === sp ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#52504A] hover:text-[#171916]'
+              }`}
+            >
+              {sp}×
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
