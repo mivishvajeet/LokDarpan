@@ -50,6 +50,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   const [corrOutcome, setCorrOutcome] = useState<'turnout' | 'mahayuti'>('turnout');
   const [selectedCorrelation, setSelectedCorrelation] = useState<string | null>(null);
   const [resvType, setResvType] = useState<'SC' | 'ST'>('SC');
+  const [selectedReservedYear, setSelectedReservedYear] = useState<number | string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [selectedCasteGroup, setSelectedCasteGroup] = useState<string | null>(null);
 
@@ -768,7 +769,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   {(['SC', 'ST'] as const).map((t) => (
                     <button
                       key={t}
-                      onClick={() => setResvType(t)}
+                      onClick={() => { setResvType(t); setSelectedReservedYear(null); }}
                       className={`rounded px-2.5 py-0.5 font-medium ${resvType === t ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                     >
                       {t} Reserved
@@ -780,7 +781,17 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
             </div>
             <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={sRows} margin={{ top: 5, right: 12, left: -12, bottom: 5 }}>
+                <BarChart
+                  data={sRows}
+                  margin={{ top: 5, right: 12, left: -12, bottom: 5 }}
+                  onClick={(event) => {
+                    const year = event?.activePayload?.[0]?.payload?.year;
+                    if (typeof year === 'number' || typeof year === 'string') {
+                      setSelectedReservedYear((current) => current === year ? null : year);
+                    }
+                  }}
+                  style={{ cursor: 'pointer' }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                   <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                   <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
@@ -792,6 +803,58 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE4] pt-2.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span className="mr-1 text-[#68645C]">Inspect year:</span>
+                {sRows.map((row) => (
+                  <button
+                    key={row.year}
+                    type="button"
+                    aria-pressed={selectedReservedYear === row.year}
+                    onClick={() => setSelectedReservedYear((current) => current === row.year ? null : row.year)}
+                    className={`rounded border px-2 py-1 transition-colors ${selectedReservedYear === row.year ? 'border-[#171916] bg-[#171916] text-white' : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#A94332]'}`}
+                  >
+                    {row.year}
+                  </button>
+                ))}
+              </div>
+              {selectedReservedYear !== null && (
+                <button type="button" onClick={() => setSelectedReservedYear(null)} className="text-[10px] font-semibold text-[#A94332] underline underline-offset-2">Clear selection</button>
+              )}
+            </div>
+            {selectedReservedYear !== null && (() => {
+              const selected = sRows.find((row) => row.year === selectedReservedYear);
+              if (!selected) return null;
+              const partyBreakdown = stackKeys
+                .map((party) => ({ party, seats: Number(selected[party as keyof typeof selected] ?? 0) }))
+                .filter((item) => item.seats > 0)
+                .sort((a, b) => b.seats - a.seats);
+              return (
+                <div className="rounded-md border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-3" aria-live="polite">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#68645C]">{resvType}-reserved seat breakdown</div>
+                      <div className="mt-1 text-[14px] font-semibold text-[#171916]">{selected.year}</div>
+                    </div>
+                    <div className="text-right text-[11px] tabular">
+                      <strong className="text-[18px] text-[#171916]">{selected.total}/{selected.house_size}</strong>
+                      <div className="text-[9px] text-[#68645C]">Seats · {selected.seat_share_pct}% of House</div>
+                    </div>
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {partyBreakdown.map((item) => (
+                      <div key={item.party} className="flex items-center justify-between rounded border border-[#E7E4DC] bg-white px-2.5 py-2 text-[11px]">
+                        <span className="flex items-center gap-2 font-medium text-[#171916]">
+                          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: partyColor(item.party, partyMap) }} />
+                          {item.party}
+                        </span>
+                        <strong className="tabular">{item.seats} seats</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </section>
         );
       })()}
