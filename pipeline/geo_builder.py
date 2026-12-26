@@ -23,8 +23,10 @@ MH_ALBERS_PROJ = (
     "+proj=aea +lat_0=19 +lon_0=76.5 +lat_1=16 +lat_2=22 "
     "+x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
 )
-DISPLAY_AC_TOL_M = 25.0
-DISPLAY_AGG_TOL_M = 50.0
+# Keep shared constituency/district edges intact in display GeoJSON.
+# Independent per-feature simplification creates measurable overlaps/gaps.
+DISPLAY_AC_TOL_M = 0.0
+DISPLAY_AGG_TOL_M = 0.0
 DISPLAY_COORD_DP = 5
 
 

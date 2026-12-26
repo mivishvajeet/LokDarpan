@@ -7,9 +7,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import geopandas as gpd
-from shapely.geometry import box
+from shapely.geometry import box, shape
 
-from pipeline.geo_builder import MH_ALBERS_PROJ, _centroids_wgs84
+from pipeline.geo_builder import (
+    DISPLAY_AC_TOL_M,
+    MH_ALBERS_PROJ,
+    _centroids_wgs84,
+    _simplify_metric_to_geojson,
+)
 
 
 def test_centroids_use_maharashtra_albers_across_state_extent():
@@ -30,3 +35,17 @@ def test_centroids_use_maharashtra_albers_across_state_extent():
     assert len(actual) == 2
     for got, want in zip(actual, expected):
         assert got.distance(want) < 1e-9
+
+
+def test_display_geometry_preserves_shared_edges_without_overlap():
+    """Per-feature display processing must not create overlaps along shared borders."""
+    left = box(76.0, 18.0, 76.5, 18.5)
+    right = box(76.5, 18.0, 77.0, 18.5)
+
+    left_display = shape(_simplify_metric_to_geojson(left, DISPLAY_AC_TOL_M))
+    right_display = shape(_simplify_metric_to_geojson(right, DISPLAY_AC_TOL_M))
+
+    assert left_display.is_valid
+    assert right_display.is_valid
+    assert left_display.intersection(right_display).area == 0
+    assert left_display.union(right_display).area > 0
