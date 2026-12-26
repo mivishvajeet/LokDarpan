@@ -106,6 +106,7 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
   const [yKey, setYKey] = useState<NumKey>('avg_turnout_pct');
   const [bivarPair, setBivarPair] = useState<'urban_turnout' | 'sugar_mahayuti' | 'farm_assets'>('urban_turnout');
   const [mapTip, setMapTip] = useState<{ x: number; y: number; text: string } | null>(null);
+  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
 
   const xMeta = X_OPTS.find((o) => o.key === xKey) || X_OPTS[0];
   const yMeta = Y_OPTS.find((o) => o.key === yKey) || Y_OPTS[0];
@@ -240,7 +241,7 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
 
             <div className="h-[270px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 10, right: 16, left: -6, bottom: 10 }}>
+                <ScatterChart margin={{ top: 10, right: 16, left: -6, bottom: 10 }} onClick={(event: any) => { const district = event?.activePayload?.[0]?.payload?.district; if (district) setSelectedDistrict(String(district)); }} style={{ cursor: 'pointer' }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                   <XAxis type="number" dataKey="x" name={xMeta.label} unit={xMeta.unit === '%' ? '%' : ''} tick={{ fontSize: 10, fill: '#52504A' }} />
                   <YAxis type="number" dataKey="y" name={yMeta.label} unit={yMeta.unit === '%' ? '%' : ''} tick={{ fontSize: 10, fill: '#52504A' }} />
@@ -327,6 +328,9 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
                     stroke="#F4F1E9"
                     strokeWidth={1.0}
                     className="cursor-pointer transition-opacity hover:opacity-80"
+                    stroke={selectedDistrict === bp.district ? "#171916" : "#F4F1E9"}
+                    strokeWidth={selectedDistrict === bp.district ? 2.5 : 1}
+                    onClick={() => setSelectedDistrict(bp.district)}
                     onMouseMove={(e) => {
                       const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
                       if (!rect) return;
@@ -367,7 +371,34 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
         </div>
       )}
 
-      {/* Row 2: Winner Declared Wealth Distribution (2014 vs 2019 vs 2024) */}
+      {selectedDistrict && matrix && (() => {
+        const row = districtLookup.get(selectedDistrict);
+        if (!row) return null;
+        const scatter = scatterData.find((item) => item.district === selectedDistrict);
+        const bivarX = row[bivarCfg.x];
+        const bivarY = row[bivarCfg.y];
+        return (
+          <section className="rounded-md border border-[#B9AE98] bg-[#FAF9F6] p-4 space-y-3" aria-live="polite">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#68645C]">District inspection · linked chart and map selection</div>
+                <h3 className="mt-0.5 font-editorial text-[20px] font-semibold text-[#171916]">{row.district}</h3>
+                <p className="text-[11px] text-[#52504A]">{row.region} · {row.seats} Assembly seats</p>
+              </div>
+              <button type="button" onClick={() => setSelectedDistrict(null)} className="rounded border border-[#D6D3CB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#52504A] hover:border-[#171916]">Clear selection</button>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-[11px]">
+              <div className="rounded border border-[#E2DDD2] bg-white p-2.5"><div className="text-[#68645C]">Scatter · {xMeta.label}</div><strong className="mt-1 block tabular text-[16px] text-[#171916]">{scatter ? scatter.x.toLocaleString('en-IN') : 'Not available'} {scatter ? xMeta.unit : ''}</strong></div>
+              <div className="rounded border border-[#E2DDD2] bg-white p-2.5"><div className="text-[#68645C]">Scatter · {yMeta.label}</div><strong className="mt-1 block tabular text-[16px] text-[#171916]">{scatter ? scatter.y.toLocaleString('en-IN') : 'Not available'} {scatter ? yMeta.unit : ''}</strong></div>
+              <div className="rounded border border-[#E2DDD2] bg-white p-2.5"><div className="text-[#68645C]">Bivariate · {bivarCfg.xLbl}</div><strong className="mt-1 block tabular text-[16px] text-[#171916]">{bivarX == null ? 'Not available' : bivarX.toLocaleString('en-IN')}</strong></div>
+              <div className="rounded border border-[#E2DDD2] bg-white p-2.5"><div className="text-[#68645C]">Bivariate · {bivarCfg.yLbl}</div><strong className="mt-1 block tabular text-[16px] text-[#171916]">{bivarY == null ? 'Not available' : bivarY.toLocaleString('en-IN')}</strong></div>
+            </div>
+            <p className="text-[10px] text-[#68645C]">District-level aggregates only. Selecting a district does not imply an individual-level relationship or causation.</p>
+          </section>
+        );
+      })()}
+
+            {/* Row 2: Winner Declared Wealth Distribution (2014 vs 2019 vs 2024) */}
       {assetDist && (
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
