@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { parseInitialParams } from './lib/runtime-utils.mjs';
+import { fetchJson, parseInitialParams } from './lib/runtime-utils.mjs';
 import {
   AffidavitsBundle,
   AnalyticsBundle,
@@ -54,14 +54,6 @@ const TabFallback: React.FC<{ label: string }> = ({ label }) => (
 
 const VALID_TABS: readonly TabId[] = ['map', 'parties', 'caste', 'trees', 'research'];
 const VALID_LAYERS: readonly MapLayerId[] = ['party', 'swing', 'cabinet', 'kingmakers', 'strongholds', 'context'];
-
-async function fetchJson<T = any>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
-  if (!response.ok) {
-    throw new Error(`Unable to load ${path} (HTTP ${response.status})`);
-  }
-  return response.json() as Promise<T>;
-}
 
 export const App: React.FC = () => {
   const init = useMemo(
