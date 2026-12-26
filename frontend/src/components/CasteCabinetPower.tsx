@@ -50,6 +50,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   const [corrOutcome, setCorrOutcome] = useState<'turnout' | 'mahayuti'>('turnout');
   const [resvType, setResvType] = useState<'SC' | 'ST'>('SC');
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const [selectedCasteGroup, setSelectedCasteGroup] = useState<string | null>(null);
 
   const censusRows = bundle.demographics.filter((d) => d.data_type_flag === 'Official Census 2011');
   const commRows = bundle.demographics.filter((d) => d.data_type_flag.startsWith('Commission Estimate'));
@@ -190,7 +191,17 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           </div>
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={casteChart} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+              <BarChart
+                data={casteChart}
+                margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+                onClick={(event) => {
+                  const group = event?.activePayload?.[0]?.payload?.group;
+                  if (typeof group === 'string') {
+                    setSelectedCasteGroup((current) => current === group ? null : group);
+                  }
+                }}
+                style={{ cursor: 'pointer' }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#D6D3CB" />
                 <XAxis dataKey="group" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 11, fill: '#52504A' }} />
@@ -201,6 +212,37 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[#EFECE4] pt-2.5 text-[10px]">
+            <span className="mr-1 text-[#68645C]">Inspect group:</span>
+            {casteChart.map((row) => (
+              <button
+                key={row.group}
+                type="button"
+                aria-pressed={selectedCasteGroup === row.group}
+                onClick={() => setSelectedCasteGroup((current) => current === row.group ? null : row.group)}
+                className={`rounded border px-2 py-1 transition-colors ${selectedCasteGroup === row.group ? 'border-[#171916] bg-[#171916] text-white' : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#A94332]'}`}
+              >
+                {row.group}
+              </button>
+            ))}
+          </div>
+          {selectedCasteGroup && (() => {
+            const row = casteChart.find((item) => item.group === selectedCasteGroup);
+            if (!row) return null;
+            return (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2.5" aria-live="polite">
+                <div>
+                  <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#68645C]">Group inspection</div>
+                  <div className="mt-0.5 text-[13px] font-semibold text-[#171916]">{row.group}</div>
+                </div>
+                <div className="flex flex-wrap gap-4 text-[11px] tabular">
+                  <div><span className="block text-[9px] text-[#68645C]">Portfolio share</span><strong className="text-[15px] text-[#4338CA]">{row['Portfolio Share %'].toFixed(2)}%</strong></div>
+                  <div><span className="block text-[9px] text-[#68645C]">Tracked minister share</span><strong className="text-[15px] text-[#52504A]">{row['Minister Share %'].toFixed(2)}%</strong></div>
+                </div>
+                <button type="button" onClick={() => setSelectedCasteGroup(null)} className="text-[10px] font-semibold text-[#A94332] underline underline-offset-2">Clear selection</button>
+              </div>
+            );
+          })()}
           <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EFECE4] pt-2.5 text-[11px]">
             {bundle.disparity.by_party.map((p) => (
               <span key={p.party} className="inline-flex items-center gap-1.5 rounded bg-[#FAF9F6] border border-[#D6D3CB] px-2 py-1 tabular">
