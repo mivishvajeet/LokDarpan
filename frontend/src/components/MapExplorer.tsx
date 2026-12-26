@@ -653,8 +653,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       prevSelectedIdRef.current = activeSelectedKey;
     };
 
-    map.on('idle', applySelection);
-    applySelection();
+    if (map.isSourceLoaded('ac-src')) applySelection();
+    else map.once('idle', applySelection);
     return () => {
       map.off('idle', applySelection);
     };
