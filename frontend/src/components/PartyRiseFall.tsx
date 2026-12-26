@@ -479,7 +479,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-semibold text-[#171916]">Pedersen Volatility (%)</h2>
-              <p className="text-[11px] text-[#52504A]">Raw vs lineage-harmonized.</p>
+              <p className="text-[11px] text-[#52504A]">Raw vs lineage-harmonized. Hover for values.</p>
             </div>
             <SourceTag label="Derived" kind="derived" />
           </div>
@@ -489,7 +489,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                 <XAxis dataKey="pair" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip suffix="%" precision={2} />} />
                 <Bar isAnimationActive={false} dataKey="Raw" fill="#D97706" radius={[2, 2, 0, 0]} />
                 <Bar isAnimationActive={false} dataKey="Lineage" fill="#0F766E" radius={[2, 2, 0, 0]} />
               </BarChart>
@@ -501,17 +501,17 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-semibold text-[#171916]">Deposits Forfeited (%)</h2>
-              <p className="text-[11px] text-[#52504A]">TCPD 1962–2019 (33,802 cands).</p>
+              <p className="text-[11px] text-[#52504A]">TCPD 1962–2019 (33,802 cands). Click a year to sync the election snapshot.</p>
             </div>
             <SourceTag label="TCPD" kind="official" />
           </div>
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={deposits} margin={{ top: 5, right: 6, left: -16, bottom: 5 }}>
+              <BarChart data={deposits} margin={{ top: 5, right: 6, left: -16, bottom: 5 }} onClick={(event) => { const year = Number(event?.activeLabel); if (Number.isFinite(year)) setSelectedYear(year); }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                 <XAxis dataKey="year" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} domain={[0, 100]} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip suffix="%" precision={2} />} />
                 <Bar isAnimationActive={false} dataKey="forfeited_pct" name="Forfeited %" fill="#9A3412" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -522,17 +522,17 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-semibold text-[#171916]">Gallagher Disproportionality</h2>
-              <p className="text-[11px] text-[#52504A]">FPTP vote→seat distortion (higher = steeper sweep).</p>
+              <p className="text-[11px] text-[#52504A]">FPTP vote→seat distortion (higher = steeper sweep). Click a year to sync the snapshot.</p>
             </div>
             <SourceTag label="Derived" kind="derived" />
           </div>
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={gallagher} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+              <LineChart data={gallagher} margin={{ top: 5, right: 10, left: -16, bottom: 5 }} onClick={(event) => { const year = Number(event?.activeLabel); if (Number.isFinite(year)) setSelectedYear(year); }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                 <XAxis dataKey="year" tick={{ fontSize: 9, fill: '#52504A' }} />
                 <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip precision={3} />} />
                 <Line isAnimationActive={false} type="monotone" dataKey="gallagher" name="Gallagher Index" stroke="#171916" strokeWidth={2.2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
@@ -543,17 +543,17 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-semibold text-[#171916]">Women MLAs Elected (1962–2024)</h2>
-              <p className="text-[11px] text-[#52504A]">All 14 Assembly cycles computed from candidate sex fields (TCPD & ECI).</p>
+              <p className="text-[11px] text-[#52504A]">All 14 Assembly cycles computed from candidate sex fields (TCPD & ECI). Click a year to inspect its election snapshot.</p>
             </div>
             <SourceTag label="Official" kind="official" />
           </div>
           <div className="h-[180px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={womenTrend} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+              <BarChart data={womenTrend} margin={{ top: 5, right: 10, left: -16, bottom: 5 }} onClick={(event) => { const year = Number(event?.activeLabel); if (Number.isFinite(year)) setSelectedYear(year); }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                 <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
                 <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip precision={0} />} />
                 <Bar isAnimationActive={false} dataKey="Won" name="Women MLAs Won" fill="#4338CA" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -667,7 +667,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   <XAxis dataKey="pair" tick={{ fontSize: 10, fill: '#52504A' }} />
                   <YAxis tick={{ fontSize: 10, fill: '#52504A' }} />
                   <ReferenceLine y={0} stroke="#171916" />
-                  <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                  <Tooltip content={<InteractiveChartTooltip precision={3} />} />
                   <Bar isAnimationActive={false} dataKey="I" name="Moran's I" fill="#0F766E" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
