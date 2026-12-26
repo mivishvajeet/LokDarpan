@@ -358,7 +358,7 @@ def test_result_winners_reconcile_with_candidate_rows(conn):
                  AND c.ac_key = r.ac_key
                  AND UPPER(TRIM(c.candidate_name)) = UPPER(TRIM(r.winner_name))
                  AND c.party_code = r.winner_party
-                 AND c.votes = r.winner_votes
+                 AND (r.contest_status = 'Unopposed' OR c.votes = r.winner_votes)
            )"""
     ).fetchall()
     assert not missing_winners, f"Result winners not found in candidate rows: {missing_winners[:10]}"
