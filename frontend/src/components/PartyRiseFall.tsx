@@ -17,7 +17,7 @@ import { AnalyticsBundle, Bombay1957Bundle, ByElectionRow, DepositRow, PartiesBu
 import { ELECTION_YEARS, REGIONS, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 import { InteractiveChartTooltip } from './InteractiveChartTooltip';
-import { Hemicycle } from './Hemicycle';
+import { Hemicycle, HemicyclePreset } from './Hemicycle';
 import { PartyFlowChart } from './PartyFlowChart';
 
 interface PartyRiseFallProps {
@@ -64,6 +64,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [activeParties, setActiveParties] = useState<string[]>(DEFAULT_ON);
   const [eraId, setEraId] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2024);
+  const [hemiHover, setHemiHover] = useState<string | null>(null);
+  const [hemiSelected, setHemiSelected] = useState<string[]>([]);
   const [selectedParty, setSelectedParty] = useState<string>('BJP');
   const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
   const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
@@ -98,10 +100,73 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
     [bundle.yearly_summary, selectedYear]
   );
 
-  const strikeTable = useMemo(
-    () => bundle.series.filter((s) => s.year === selectedYear && s.won > 0).sort((a, b) => b.won - a.won),
-    [bundle.series, selectedYear]
-  );
+  const strikeTable = useMemo(() => {
+    const yrIdx = ELECTION_YEARS.indexOf(selectedYear as (typeof ELECTION_YEARS)[number]);
+    const prevYr = yrIdx > 0 ? ELECTION_YEARS[yrIdx - 1] : null;
+    const prevMap = new Map<string, number>();
+    if (prevYr != null) {
+      bundle.series.filter((s) => s.year === prevYr).forEach((s) => prevMap.set(s.party, s.won));
+    }
+    return bundle.series
+      .filter((s) => s.year === selectedYear && s.won > 0)
+      .sort((a, b) => b.won - a.won)
+      .map((s) => ({
+        ...s,
+        delta_seats: prevYr != null ? s.won - (prevMap.get(s.party) || 0) : null,
+      }));
+  }, [bundle.series, selectedYear]);
+
+  const coalitionPresets = useMemo<HemicyclePreset[]>(() => {
+    if (selectedYear === 2024) {
+      return [
+        { id: 'mahayuti', label: 'Mahayuti', parties: ['BJP', 'SHS', 'NCP'] },
+        { id: 'mva', label: 'MVA', parties: ['SS-UBT', 'INC', 'NCP-SP'] },
+        { id: 'yuti-old', label: 'Old Yuti', parties: ['BJP', 'SHS', 'SS-UBT'] },
+      ];
+    }
+    if (selectedYear === 2019) {
+      return [
+        { id: 'mva', label: 'MVA', parties: ['SHS', 'NCP', 'INC'] },
+        { id: 'nda', label: 'Pre-poll NDA', parties: ['BJP', 'SHS'] },
+        { id: 'upa', label: 'INC+NCP', parties: ['INC', 'NCP'] },
+      ];
+    }
+    if (selectedYear === 2014) {
+      return [
+        { id: 'yuti', label: 'BJP+SHS', parties: ['BJP', 'SHS'] },
+        { id: 'df', label: 'INC+NCP', parties: ['INC', 'NCP'] },
+      ];
+    }
+    if (selectedYear >= 1999 && selectedYear <= 2009) {
+      return [
+        { id: 'df', label: 'INC+NCP', parties: ['INC', 'NCP'] },
+        { id: 'yuti', label: 'Yuti', parties: ['SHS', 'BJP'] },
+      ];
+    }
+    if (selectedYear === 1995 || selectedYear === 1990) {
+      return [
+        { id: 'yuti', label: 'Yuti (SHS+BJP)', parties: ['SHS', 'BJP'] },
+        { id: 'inc', label: 'INC', parties: ['INC'] },
+      ];
+    }
+    if (selectedYear === 1978) {
+      return [
+        { id: 'jnp-pdf', label: 'JNP+PWPI', parties: ['JNP', 'PWPI'] },
+        { id: 'inc-all', label: 'INC(I)+INC', parties: ['INC(I)', 'INC'] },
+      ];
+    }
+    return [{ id: 'inc', label: 'INC', parties: ['INC'] }];
+  }, [selectedYear]);
+
+  const toggleHemiParty = (party: string) => {
+    setHemiSelected((prev) => (prev.includes(party) ? prev.filter((p) => p !== party) : [...prev, party]));
+  };
+
+  const selectSnapshotYear = (yr: number) => {
+    setSelectedYear(yr);
+    setHemiSelected([]);
+    setHemiHover(null);
+  };
 
   const volData = useMemo(
     () =>
@@ -405,7 +470,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             {ELECTION_YEARS.map((y) => (
               <button
                 key={y}
-                onClick={() => setSelectedYear(y)}
+                onClick={() => selectSnapshotYear(y)}
                 className={`rounded border px-2 py-0.5 text-[11px] tabular font-semibold transition-colors ${
                   selectedYear === y
                     ? 'border-[#171916] bg-[#171916] text-[#FAF9F6]'
@@ -418,11 +483,24 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           </div>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[340px_1fr] items-center">
+        <div className="grid gap-5 lg:grid-cols-[440px_1fr] items-start">
           <Hemicycle
-            seatCounts={strikeTable.map((s) => ({ party: s.party, seats: s.won }))}
+            seatCounts={strikeTable.map((s) => ({
+              party: s.party,
+              seats: s.won,
+              vote_share_pct: s.vote_share_pct,
+              delta_seats: s.delta_seats,
+            }))}
             houseSize={selectedYear === 1962 ? 264 : selectedYear <= 1972 ? 270 : 288}
+            year={selectedYear}
             partyMap={partyMap}
+            hoveredParty={hemiHover}
+            onHoverParty={setHemiHover}
+            selectedParties={hemiSelected}
+            onToggleParty={toggleHemiParty}
+            onSetSelectedParties={setHemiSelected}
+            presets={coalitionPresets}
+            onOpenPartyOnMap={onFilterPartyOnMap}
           />
           <div className="space-y-4">
             {yearSummary && (
@@ -437,40 +515,96 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             )}
 
             <div className="overflow-x-auto border-t border-[#EFECE4] pt-3">
+              <div className="mb-1.5 flex items-center justify-between text-[10px] text-[#77736B]">
+                <span>Hover any row to spotlight seats · Click any row to add/remove in coalition</span>
+                {hemiSelected.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setHemiSelected([])}
+                    className="font-semibold text-[#A94332] hover:underline"
+                  >
+                    Clear selection
+                  </button>
+                )}
+              </div>
               <table className="w-full text-left text-[12px]">
                 <thead className="border-b border-[#D6D3CB] text-[#52504A]">
                   <tr>
                     <th className="py-1 pr-2">Party</th>
                     <th className="py-1 px-2 text-right">Won</th>
+                    <th className="py-1 px-2 text-right">Δ</th>
                     <th className="py-1 px-2 text-right">Contested</th>
                     <th className="py-1 px-2 text-right">Strike %</th>
                     <th className="py-1 pl-2 text-right">Vote %</th>
                     <th className="py-1 pl-2 text-right">Map</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1EFEA] tabular">
-                  {strikeTable.slice(0, 8).map((r) => (
-                    <tr key={r.party} className="hover:bg-[#FAF9F6]">
-                      <td className="py-1.5 pr-2 font-sans font-semibold text-[#171916]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: partyColor(r.party, partyMap) }} />
-                          {r.party}
-                        </span>
-                      </td>
-                      <td className="py-1.5 px-2 text-right font-bold">{r.won}</td>
-                      <td className="py-1.5 px-2 text-right text-[#52504A]">{r.contested}</td>
-                      <td className="py-1.5 px-2 text-right">{r.strike_rate_pct.toFixed(1)}%</td>
-                      <td className="py-1.5 pl-2 text-right">{r.vote_share_pct.toFixed(2)}%</td>
-                      <td className="py-1.5 pl-2 text-right">
-                        <button
-                          onClick={() => onFilterPartyOnMap(r.party)}
-                          className="inline-flex items-center gap-0.5 text-[11px] font-sans font-medium text-teal-800 hover:underline"
+                <tbody className="divide-y divide-[#F1EFEA] tabular" onMouseLeave={() => setHemiHover(null)}>
+                  {strikeTable.slice(0, 9).map((r) => {
+                    const inCoalition = hemiSelected.includes(r.party);
+                    const isHvr = hemiHover === r.party;
+                    return (
+                      <tr
+                        key={r.party}
+                        onMouseEnter={() => setHemiHover(r.party)}
+                        onClick={() => toggleHemiParty(r.party)}
+                        className={`cursor-pointer transition-colors ${
+                          inCoalition ? 'bg-[#EAE5DA]' : isHvr ? 'bg-[#FAF9F6]' : 'hover:bg-[#FAF9F6]'
+                        }`}
+                      >
+                        <td className="py-1.5 pr-2 font-sans font-semibold text-[#171916]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full shrink-0"
+                              style={{
+                                backgroundColor: partyColor(r.party, partyMap),
+                                boxShadow: inCoalition ? '0 0 0 2px #171916' : undefined,
+                              }}
+                            />
+                            {r.party}
+                            {inCoalition && (
+                              <span className="rounded bg-[#171916] px-1 py-0 text-[8.5px] font-bold uppercase text-[#F4F1E9]">
+                                IN
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-1.5 px-2 text-right font-bold">{r.won}</td>
+                        <td
+                          className={`py-1.5 px-2 text-right text-[11px] font-semibold ${
+                            r.delta_seats == null || r.delta_seats === 0
+                              ? 'text-[#77736B]'
+                              : r.delta_seats > 0
+                              ? 'text-[#496B58]'
+                              : 'text-[#A94332]'
+                          }`}
                         >
-                          View <ExternalLink className="h-3 w-3" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                          {r.delta_seats == null
+                            ? '—'
+                            : r.delta_seats > 0
+                            ? `+${r.delta_seats}`
+                            : r.delta_seats === 0
+                            ? '0'
+                            : r.delta_seats}
+                        </td>
+                        <td className="py-1.5 px-2 text-right text-[#52504A]">{r.contested}</td>
+                        <td className="py-1.5 px-2 text-right">{r.strike_rate_pct.toFixed(1)}%</td>
+                        <td className="py-1.5 pl-2 text-right">{r.vote_share_pct.toFixed(2)}%</td>
+                        <td className="py-1.5 pl-2 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onFilterPartyOnMap(r.party);
+                            }}
+                            className="inline-flex items-center gap-0.5 text-[11px] font-sans font-medium text-teal-800 hover:underline"
+                          >
+                            View <ExternalLink className="h-3 w-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
