@@ -123,6 +123,18 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
     [bundle.yearly_summary]
   );
 
+  const gallagherPartyRows = useMemo(
+    () =>
+      bundle.series
+        .filter((row) => row.year === selectedYear && (row.votes > 0 || row.won > 0))
+        .map((row) => ({
+          ...row,
+          distortion_pp: row.seat_share_pct - row.vote_share_pct,
+        }))
+        .sort((a, b) => Math.abs(b.distortion_pp) - Math.abs(a.distortion_pp)),
+    [bundle.series, selectedYear]
+  );
+
   const regionalMatrix = useMemo(() => {
     const partyCols = ['BJP', 'SHS', 'NCP', 'SS-UBT', 'INC', 'NCP-SP', 'IND', 'OTH'];
     if (selectedYear < 2009) return [];
@@ -561,6 +573,51 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <Line isAnimationActive={false} type="monotone" dataKey="gallagher" name="Gallagher Index" stroke="#171916" strokeWidth={2.2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
+          </div>
+          <div className="border-t border-[#E7E4DC] pt-3 space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h3 className="text-[12px] font-semibold text-[#171916]">{selectedYear} · Party vote-to-seat conversion</h3>
+                <p className="text-[10px] text-[#68645C]">Seat share minus vote share, in percentage points. Select a party to filter the map.</p>
+              </div>
+              <span className="text-[10px] text-[#68645C]">{gallagherPartyRows.length} parties with recorded votes or seats</span>
+            </div>
+            {gallagherPartyRows.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[420px] text-[10px]">
+                  <thead>
+                    <tr className="border-b border-[#E7E4DC] text-left text-[#68645C]">
+                      <th className="py-1.5 pr-2 font-medium">Party</th>
+                      <th className="px-2 py-1.5 text-right font-medium">Vote share</th>
+                      <th className="px-2 py-1.5 text-right font-medium">Seat share</th>
+                      <th className="pl-2 py-1.5 text-right font-medium">Conversion gap</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1EFEA]">
+                    {gallagherPartyRows.map((row) => {
+                      const party = partyMap.get(row.party);
+                      return (
+                        <tr key={row.party}>
+                          <td className="py-1.5 pr-2">
+                            <button type="button" onClick={() => onFilterPartyOnMap(row.party)} className="inline-flex items-center gap-1.5 font-semibold text-[#171916] underline decoration-[#B9B5AA] underline-offset-2 hover:text-[#0F766E]">
+                              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: party?.color_hex || '#777777' }} />
+                              {party?.short_label || row.party}
+                            </button>
+                          </td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.vote_share_pct.toFixed(2)}%</td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.seat_share_pct.toFixed(2)}%</td>
+                          <td className={`pl-2 py-1.5 text-right font-semibold tabular-nums ${row.distortion_pp > 0 ? 'text-teal-800' : row.distortion_pp < 0 ? 'text-orange-800' : 'text-[#68645C]'}`}>
+                            {row.distortion_pp > 0 ? '+' : ''}{row.distortion_pp.toFixed(2)} pp
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-[10px] text-[#68645C]">No party-level vote and seat records are available for this election.</p>
+            )}
           </div>
         </div>
 
