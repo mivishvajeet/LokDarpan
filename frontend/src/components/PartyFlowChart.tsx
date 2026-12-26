@@ -102,7 +102,6 @@ export const PartyFlowChart: React.FC<PartyFlowChartProps> = ({ partyMap, onSele
               x2={x(l.end)}
               y2={l.y}
               stroke={l.color}
-              strokeWidth="8"
               strokeLinecap="round"
               opacity={activeLane?.code === l.code ? 1 : 0.78}
               strokeWidth={activeLane?.code === l.code ? 11 : 8}
