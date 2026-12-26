@@ -57,7 +57,7 @@ export const InteractiveChartTooltip: React.FC<InteractiveChartTooltipProps> = (
         ))}
       </div>
       <div className="mt-2 border-t border-[#E7E3DA] pt-1.5 text-[9px] uppercase tracking-[0.1em] text-[#969187]">
-        Select a mark to inspect
+        Hover to inspect · select enabled charts to drill down
       </div>
     </div>
   );
