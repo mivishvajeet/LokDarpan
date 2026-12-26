@@ -73,7 +73,7 @@ try {
   // Open a constituency through the real mobile search flow.
   await page.getByRole('button', { name: 'Toggle search' }).click();
   await page.getByRole('textbox', { name: 'Mobile global search' }).fill('Akkalkuwa');
-  await page.getByRole('button', { name: /Akkalkuwa \\(AC 1\\)/ }).click();
+  await page.getByRole('button', { name: /Akkalkuwa \(AC 1\)/ }).click();
 
   const drawer = page.locator('aside[aria-label="Details for Akkalkuwa"]');
   await drawer.waitFor({ state: 'visible', timeout: 15_000 });
