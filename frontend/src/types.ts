@@ -633,6 +633,36 @@ export interface ByElectionRow {
   source_url: string;
 }
 
+export interface MlaCareersBundle {
+  source_name: string;
+  source_url: string;
+  note: string;
+  incumbency_by_year: { year: number; recontesting: number; won: number; win_rate_pct: number }[];
+  turncoat_summary: {
+    same_party: { contested: number; won: number; win_rate_pct: number | null };
+    turncoat: { contested: number; won: number; win_rate_pct: number | null };
+  };
+  turncoat_by_year: {
+    year: number;
+    same_party_pct: number;
+    same_party_n: number;
+    turncoat_pct: number;
+    turncoat_n: number;
+  }[];
+  top_mlas: {
+    pid: string;
+    name: string;
+    terms: number;
+    latest_year: number;
+    latest_party: string;
+    latest_constituency: string;
+    turncoat_latest: boolean;
+  }[];
+  professions: { n_coded: number; items: { profession: string; count: number; share_pct: number }[] };
+  age_by_year: { year: number; n_winners: number; mean_age: number; median_age: number }[];
+  seat_switchers_2019: { name: string; party: string; from_ac: string; to_ac: string; terms: number | null }[];
+}
+
 export interface ReservedSeatRow {
   year: number;
   total: number;

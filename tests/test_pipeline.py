@@ -213,3 +213,9 @@ def test_v25_extended_analytics_bundles():
     assert len(resv["series"]["ST"]) == 14
     assert resv["series"]["SC"][-1]["total"] == 29
     assert resv["series"]["ST"][-1]["total"] == 25
+
+    mc = json.loads((FE_DATA / "mla_careers.json").read_text())
+    assert len(mc["incumbency_by_year"]) >= 10
+    assert len(mc["top_mlas"]) >= 10
+    assert mc["turncoat_summary"]["same_party"]["contested"] > 2000
+    assert mc["turncoat_summary"]["turncoat"]["contested"] > 400

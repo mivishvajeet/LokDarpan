@@ -17,6 +17,7 @@ import {
   Fadnavis3FullBundle,
   MapLayerId,
   MetaBundle,
+  MlaCareersBundle,
   PartiesBundle,
   PartyInfo,
   ReservedSeatsBundle,
@@ -84,6 +85,7 @@ export const App: React.FC = () => {
   const [districtCorrelations, setDistrictCorrelations] = useState<DistrictCorrelationsBundle | null>(null);
   const [censusPca, setCensusPca] = useState<CensusPcaBundle | null>(null);
   const [reservedSeats, setReservedSeats] = useState<ReservedSeatsBundle | null>(null);
+  const [mlaCareers, setMlaCareers] = useState<MlaCareersBundle | null>(null);
   const [byelections, setByelections] = useState<ByElectionRow[]>([]);
   const [bombay1957, setBombay1957] = useState<Bombay1957Bundle | null>(null);
   const [dataGaps, setDataGaps] = useState<DataGapItem[]>([]);
@@ -159,12 +161,13 @@ export const App: React.FC = () => {
       fetch('/data/district_correlations.json').then((r) => r.json()),
       fetch('/data/census_2011_pca.json').then((r) => r.json()),
       fetch('/data/reserved_seats.json').then((r) => r.json()),
+      fetch('/data/mla_careers.json').then((r) => r.json()),
       fetch('/data/byelections.json').then((r) => r.json()),
       fetch('/data/bombay_1957.json').then((r) => r.json()),
       fetch('/data/data_gaps.json').then((r) => r.json()),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, byel, bm57, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -191,6 +194,7 @@ export const App: React.FC = () => {
           setDistrictCorrelations(dcorr);
           setCensusPca(pca);
           setReservedSeats(resv);
+          setMlaCareers(mc);
           setByelections(byel);
           setBombay1957(bm57);
           setDataGaps(gaps);
@@ -367,6 +371,7 @@ export const App: React.FC = () => {
           bundle={trees}
           cabinets={cabinets}
           fadnavis3Full={fadnavis3Full}
+          mlaCareers={mlaCareers}
           partyMap={partyMap}
           initialPersonId={focusPersonId}
         />

@@ -20,6 +20,7 @@ from pipeline.db_schema import SCHEMA_SQL_SQLITE
 from pipeline.export_bundle import export_all
 from pipeline.ecological_inference import compute_district_correlations, compute_reserved_seats_series
 from pipeline.extract_census_pca import extract_census_pca
+from pipeline.extract_mla_careers import extract_mla_careers
 from pipeline.extract_deep_analytics import (
     extract_asset_growth,
     extract_cabinets_timeline,
@@ -41,12 +42,13 @@ def main() -> None:
     sg = parse_mahasugar()
     bm = parse_bombay_1957_and_ppi()
     pca = extract_census_pca()
+    mc = extract_mla_careers()
     cd = extract_census_districts()
     f3 = extract_fadnavis3_full()
     ct = extract_cabinets_timeline()
     ag = extract_asset_growth()
     df_dep = extract_deposits_forfeited()
-    print(f"    -> Census 2011 PCA districts: {len(pca['districts'])} | Wiki districts: {len(cd)} | Fadnavis 3 roster: {len(f3['roster'])} | Ministries timeline: {len(ct['ministries'])}")
+    print(f"    -> Census 2011 PCA: {len(pca['districts'])} | MLA careers: {len(mc['incumbency_by_year'])} inc yrs, {len(mc['top_mlas'])} veterans | Wiki districts: {len(cd)} | Fadnavis 3 roster: {len(f3['roster'])} | Ministries: {len(ct['ministries'])}")
     print(f"    -> Asset growth repeat winners: 2014-19={ag['pairs'].get('2014-2019',{}).get('count',0)}, 2019-24={ag['pairs'].get('2019-2024',{}).get('count',0)} | Deposit years: {len(df_dep)}")
     print(f"    -> MyNeta winners: 2014={len(mn[2014])}, 2019={len(mn[2019])}, 2024={len(mn[2024])}")
     print(f"    -> Sugar factories parsed: {sg['total_factories_parsed']} across {len(sg['by_district'])} districts")

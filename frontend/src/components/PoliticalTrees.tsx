@@ -1,7 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { ExternalLink } from 'lucide-react';
-import { CabinetsBundle, Fadnavis3FullBundle, PartyInfo, TreeEdge, TreeNode, TreesBundle } from '../types';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { CabinetsBundle, Fadnavis3FullBundle, MlaCareersBundle, PartyInfo, TreeEdge, TreeNode, TreesBundle } from '../types';
 import { partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 
@@ -9,6 +21,7 @@ interface PoliticalTreesProps {
   bundle: TreesBundle;
   cabinets: CabinetsBundle;
   fadnavis3Full?: Fadnavis3FullBundle | null;
+  mlaCareers?: MlaCareersBundle | null;
   partyMap: Map<string, PartyInfo>;
   initialPersonId?: string | null;
 }
@@ -23,6 +36,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
   bundle,
   cabinets,
   fadnavis3Full = null,
+  mlaCareers = null,
   partyMap,
   initialPersonId,
 }) => {
@@ -474,6 +488,128 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Longitudinal MLA Careers, Incumbency Survival & Turncoats (1967–2019) */}
+      {mlaCareers && mlaCareers.incumbency_by_year.length > 0 && (
+        <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                Incumbency Survival, Turncoats &amp; Veteran MLAs (1967–2019)
+              </h2>
+              <p className="text-[12px] text-[#52504A]">{mlaCareers.note}</p>
+            </div>
+            <SourceTag label="TCPD Lok Dhaba (Official)" url={mlaCareers.source_url} kind="official" />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-[11px] tabular">
+            <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3">
+              <div className="text-[10px] uppercase text-[#52504A]">Loyalist Recontest Win Rate</div>
+              <div className="mt-1 text-[22px] font-bold text-teal-800">{mlaCareers.turncoat_summary.same_party.win_rate_pct}%</div>
+              <div className="text-[10px] text-[#52504A]">{mlaCareers.turncoat_summary.same_party.won.toLocaleString('en-IN')} / {mlaCareers.turncoat_summary.same_party.contested.toLocaleString('en-IN')} contests</div>
+            </div>
+            <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3">
+              <div className="text-[10px] uppercase text-[#52504A]">Turncoat Recontest Win Rate</div>
+              <div className="mt-1 text-[22px] font-bold text-orange-800">{mlaCareers.turncoat_summary.turncoat.win_rate_pct}%</div>
+              <div className="text-[10px] text-[#52504A]">{mlaCareers.turncoat_summary.turncoat.won.toLocaleString('en-IN')} / {mlaCareers.turncoat_summary.turncoat.contested.toLocaleString('en-IN')} party-switchers</div>
+            </div>
+            <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3">
+              <div className="text-[10px] uppercase text-[#52504A]">Median Winner Age (Latest)</div>
+              <div className="mt-1 text-[22px] font-bold text-[#141414]">
+                {mlaCareers.age_by_year[mlaCareers.age_by_year.length - 1]?.median_age ?? '—'} yrs
+              </div>
+              <div className="text-[10px] text-[#52504A]">
+                {mlaCareers.age_by_year[mlaCareers.age_by_year.length - 1]?.year} Assembly (mean {mlaCareers.age_by_year[mlaCareers.age_by_year.length - 1]?.mean_age})
+              </div>
+            </div>
+            <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3">
+              <div className="text-[10px] uppercase text-[#52504A]">Coded Winner Professions</div>
+              <div className="mt-1 text-[22px] font-bold text-indigo-900">{mlaCareers.professions.n_coded.toLocaleString('en-IN')}</div>
+              <div className="text-[10px] text-[#52504A]">Top non-“Other”: Business, Agriculture</div>
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div>
+              <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Sitting MLA Re-election Rate (1978–2019)</div>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={mlaCareers.incumbency_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                    <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
+                    <YAxis unit="%" domain={[20, 90]} tick={{ fontSize: 10, fill: '#52504A' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                    <Line type="monotone" dataKey="win_rate_pct" name="Incumbent Win %" stroke="#0F766E" strokeWidth={2.2} dot={{ r: 3 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <div>
+              <div className="mb-1.5 text-[12px] font-semibold text-[#141414]">Loyalist vs Turncoat Win Rate by Election</div>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={mlaCareers.turncoat_by_year} margin={{ top: 5, right: 10, left: -16, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
+                    <XAxis dataKey="year" tick={{ fontSize: 10, fill: '#52504A' }} />
+                    <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="same_party_pct" name="Same Party %" fill="#0F766E" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="turncoat_pct" name="Turncoat %" fill="#C2410C" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2 border-t border-[#EFECE4] pt-4">
+            <div className="overflow-x-auto">
+              <div className="mb-2 text-[12px] font-semibold text-[#141414]">Longest-Serving MLAs (TCPD pid-linked, through 2019)</div>
+              <table className="w-full text-left text-[11px]">
+                <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                  <tr>
+                    <th className="py-1 pr-2">MLA</th>
+                    <th className="py-1 px-1">Seat</th>
+                    <th className="py-1 px-1">Party</th>
+                    <th className="py-1 pl-1 text-right">Terms</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA] tabular">
+                  {mlaCareers.top_mlas.slice(0, 10).map((m) => (
+                    <tr key={m.pid}>
+                      <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{m.name}</td>
+                      <td className="py-1.5 px-1 font-sans text-[#52504A]">{m.latest_constituency}</td>
+                      <td className="py-1.5 px-1 font-sans">{m.latest_party}</td>
+                      <td className="py-1.5 pl-1 text-right font-bold">{m.terms}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="overflow-x-auto">
+              <div className="mb-2 text-[12px] font-semibold text-[#141414]">2019 Winners Who Switched Constituencies</div>
+              <table className="w-full text-left text-[11px]">
+                <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                  <tr>
+                    <th className="py-1 pr-2">Winner</th>
+                    <th className="py-1 px-1">Previous → 2019 Seat</th>
+                    <th className="py-1 pl-1 text-right">Party</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA]">
+                  {mlaCareers.seat_switchers_2019.slice(0, 10).map((s, i) => (
+                    <tr key={i}>
+                      <td className="py-1.5 pr-2 font-medium text-[#141414]">{s.name}</td>
+                      <td className="py-1.5 px-1 text-[#52504A]">{s.from_ac} → <strong className="text-[#141414]">{s.to_ac}</strong></td>
+                      <td className="py-1.5 pl-1 text-right">{s.party}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       )}
