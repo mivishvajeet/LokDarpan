@@ -469,6 +469,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
               Paid: Number(paid.values[yr] ?? 0),
             }));
             return (
+              <>
               <div className="grid gap-4 border-t border-[#EFECE4] pt-4 lg:grid-cols-2">
                 <div>
                   <div className="mb-1.5 text-[12px] font-semibold text-[#171916]">Profit vs Loss-Making Cooperative Mills (2011–2016)</div>
@@ -568,6 +569,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                   );
                 })()}
               </div>
+              </>
             );
           })()}
         </section>
