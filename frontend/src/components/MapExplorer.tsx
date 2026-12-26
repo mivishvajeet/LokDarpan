@@ -1068,8 +1068,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
       {/* Top-Right: Compact 3-Item Scoreboard (shifts left when SeatDrawer is open!) */}
       <div
-        className={`absolute left-3 right-3 md:left-auto top-2.5 md:top-3 z-[700] flex flex-col md:items-end gap-1.5 transition-[right] duration-150 ${
-          selectedSeatKey ? 'md:right-[444px] max-w-[calc(100vw-24px)] md:max-w-[calc(100vw-680px)]' : 'md:right-3 max-w-[calc(100vw-24px)]'
+        className={`absolute left-3 right-3 md:left-auto top-2.5 md:top-3 z-[700] flex flex-col md:items-end gap-1.5 ${
+          selectedSeatKey ? 'md:right-[472px] max-w-[calc(100vw-24px)] md:max-w-[calc(100vw-720px)]' : 'md:right-3 max-w-[calc(100vw-24px)]'
         }`}
       >
         <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 backdrop-blur-sm w-full md:w-auto md:max-w-[500px] overflow-hidden">
@@ -1150,9 +1150,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
       {/* Bottom-Centre: Year Slider with Play/Pause (shifts left when SeatDrawer is open!) */}
       <div
-        className={`absolute bottom-3 md:bottom-4 left-3 right-3 md:right-auto md:-translate-x-1/2 z-[750] flex items-center gap-2 md:gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 md:px-3.5 py-2 md:py-2.5 backdrop-blur-sm overflow-hidden transition-[left,width] duration-150 ${
+        className={`absolute bottom-3 md:bottom-4 left-3 right-3 md:right-auto md:-translate-x-1/2 z-[750] flex items-center gap-2 md:gap-3 rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 md:px-3.5 py-2 md:py-2.5 backdrop-blur-sm overflow-hidden ${
           selectedSeatKey
-            ? 'md:left-[calc(50%-216px)] md:w-[min(620px,calc(100%-472px))] max-w-[calc(100vw-24px)]'
+            ? 'md:left-[calc(50%-230px)] md:w-[min(620px,calc(100%-492px))] max-w-[calc(100vw-24px)]'
             : 'md:left-1/2 md:w-[min(680px,calc(100%-32px))] max-w-[calc(100vw-24px)]'
         }`}
       >
