@@ -48,6 +48,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   const [growthPair, setGrowthPair] = useState<'2019-2024' | '2014-2019'>('2019-2024');
   const [weightMode, setWeightMode] = useState<'max' | 'sum'>('max');
   const [corrOutcome, setCorrOutcome] = useState<'turnout' | 'mahayuti'>('turnout');
+  const [selectedCorrelation, setSelectedCorrelation] = useState<string | null>(null);
   const [resvType, setResvType] = useState<'SC' | 'ST'>('SC');
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [selectedCasteGroup, setSelectedCasteGroup] = useState<string | null>(null);
@@ -627,13 +628,13 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
                   <button
-                    onClick={() => setCorrOutcome('turnout')}
+                    onClick={() => { setCorrOutcome('turnout'); setSelectedCorrelation(null); }}
                     className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'turnout' ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                   >
                     vs Turnout %
                   </button>
                   <button
-                    onClick={() => setCorrOutcome('mahayuti')}
+                    onClick={() => { setCorrOutcome('mahayuti'); setSelectedCorrelation(null); }}
                     className={`rounded px-2.5 py-0.5 font-medium ${corrOutcome === 'mahayuti' ? 'bg-[#171916] text-white' : 'text-[#52504A]'}`}
                   >
                     vs Mahayuti Share %
@@ -655,7 +656,18 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
             <div className="grid gap-5 lg:grid-cols-2">
               <div className="h-[310px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={corrChart} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                  <BarChart
+                    data={corrChart}
+                    layout="vertical"
+                    margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+                    onClick={(event) => {
+                      const pair = event?.activePayload?.[0]?.payload?.pair;
+                      if (typeof pair === 'string') {
+                        setSelectedCorrelation((current) => current === pair ? null : pair);
+                      }
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
                     <XAxis type="number" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={{ fontSize: 10, fill: '#52504A' }} />
                     <YAxis type="category" dataKey="pair" width={160} tick={{ fontSize: 10, fill: '#171916' }} />
@@ -683,7 +695,12 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                       {filtered.map((c, i) => {
                         const sig = c.p_value < 0.05;
                         return (
-                          <tr key={i}>
+                          <tr
+                            key={i}
+                            onClick={() => setSelectedCorrelation((current) => current === c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', '') ? null : c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', ''))}
+                            aria-selected={selectedCorrelation === c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', '')}
+                            className={selectedCorrelation === c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', '') ? 'bg-[#F3EBDD] cursor-pointer' : 'hover:bg-[#FAF9F6] cursor-pointer'}
+                          >
                             <td className="py-1.5 pr-2 font-sans font-medium text-[#171916]">{c.x_label}</td>
                             <td className={`py-1.5 px-2 text-right font-semibold ${c.pearson_r < 0 ? 'text-orange-800' : 'text-teal-800'}`}>
                               {c.pearson_r > 0 ? `+${c.pearson_r.toFixed(3)}` : c.pearson_r.toFixed(3)}
@@ -702,6 +719,27 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
                 <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2 text-[11px] text-[#52504A]">
                   <strong className="text-[#171916]">Scope &amp; Ecological Inference (<code>pyei</code>):</strong> {districtCorrelations.level}. Darker bars denote p &lt; 0.05. {districtCorrelations.pyei_status}
                 </div>
+                {selectedCorrelation && (() => {
+                  const selected = filtered.find((c) => c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', '') === selectedCorrelation);
+                  if (!selected) return null;
+                  return (
+                    <div className="rounded-md border border-[#D6D3CB] bg-white px-3 py-3" aria-live="polite">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#68645C]">Selected predictor · {targetLabel}</div>
+                          <div className="mt-1 text-[13px] font-semibold text-[#171916]">{selected.x_label}</div>
+                        </div>
+                        <button type="button" onClick={() => setSelectedCorrelation(null)} className="text-[10px] font-semibold text-[#A94332] underline underline-offset-2">Clear selection</button>
+                      </div>
+                      <div className="mt-3 grid grid-cols-3 gap-3 text-[11px] tabular">
+                        <div><span className="block text-[9px] text-[#68645C]">Pearson r</span><strong className={selected.pearson_r < 0 ? 'text-orange-800' : 'text-teal-800'}>{selected.pearson_r > 0 ? '+' : ''}{selected.pearson_r.toFixed(3)}</strong></div>
+                        <div><span className="block text-[9px] text-[#68645C]">p-value</span><strong>{selected.p_value < 0.0001 ? '<0.0001' : selected.p_value.toFixed(4)}</strong></div>
+                        <div><span className="block text-[9px] text-[#68645C]">District sample</span><strong>n = {selected.n_districts}</strong></div>
+                      </div>
+                      <p className="mt-2 text-[10px] text-[#68645C]">{selected.p_value < 0.05 ? 'Statistically significant at the 5% level in this dataset.' : 'Not statistically significant at the 5% level in this dataset.'} Correlation is descriptive and does not establish causation.</p>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </section>
