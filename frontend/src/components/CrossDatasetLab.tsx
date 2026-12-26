@@ -17,6 +17,7 @@ import {
 import { AssetDistributionBundle, DistrictMatrixBundle, DistrictMatrixRow } from '../types';
 import { REGION_STYLE_PALETTE } from '../lib/maplibreLayers';
 import { SourceTag } from './SourceTag';
+import { InteractiveChartTooltip } from './InteractiveChartTooltip';
 
 interface CrossDatasetLabProps {
   matrix: DistrictMatrixBundle | null;
@@ -107,6 +108,7 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
   const [bivarPair, setBivarPair] = useState<'urban_turnout' | 'sugar_mahayuti' | 'farm_assets'>('urban_turnout');
   const [mapTip, setMapTip] = useState<{ x: number; y: number; text: string } | null>(null);
   const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
+  const [selectedAssetBin, setSelectedAssetBin] = useState<string | null>(null);
 
   const xMeta = X_OPTS.find((o) => o.key === xKey) || X_OPTS[0];
   const yMeta = Y_OPTS.find((o) => o.key === yKey) || Y_OPTS[0];
@@ -412,11 +414,11 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
           </div>
           <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={assetDist.bins} margin={{ top: 5, right: 14, left: -12, bottom: 5 }}>
+              <BarChart data={assetDist.bins} margin={{ top: 5, right: 14, left: -12, bottom: 5 }} onClick={(event: any) => { const bin = event?.activeLabel; if (typeof bin === 'string') setSelectedAssetBin(bin); }} style={{ cursor: 'pointer' }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
                 <XAxis dataKey="bin" tick={{ fontSize: 10.5, fill: '#171916' }} />
                 <YAxis unit="%" tick={{ fontSize: 10, fill: '#52504A' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }} />
+                <Tooltip content={<InteractiveChartTooltip suffix="%" precision={1} />} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar isAnimationActive={false} dataKey="pct_2014" name="2014 Winners (%)" fill="#A58A52" radius={[2, 2, 0, 0]} />
                 <Bar isAnimationActive={false} dataKey="pct_2019" name="2019 Winners (%)" fill="#496B58" radius={[2, 2, 0, 0]} />
@@ -424,6 +426,19 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
               </BarChart>
             </ResponsiveContainer>
           </div>
+          {selectedAssetBin && (() => {
+            const row = assetDist.bins.find((item) => item.bin === selectedAssetBin);
+            if (!row) return null;
+            return (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D6D3CB] bg-[#F4F1E9] px-3 py-2 text-[10px]">
+                <div>
+                  <div className="font-semibold text-[#171916]">Asset band: {row.bin}</div>
+                  <div className="mt-0.5 text-[#52504A]">2014: {row.n_2014.toLocaleString('en-IN')} ({row.pct_2014.toFixed(1)}%) · 2019: {row.n_2019.toLocaleString('en-IN')} ({row.pct_2019.toFixed(1)}%) · 2024: {row.n_2024.toLocaleString('en-IN')} ({row.pct_2024.toFixed(1)}%)</div>
+                </div>
+                <button type="button" onClick={() => setSelectedAssetBin(null)} className="font-semibold text-[#A94332] underline underline-offset-2">Clear</button>
+              </div>
+            );
+          })()}
           <p className="text-[10.5px] text-[#52504A]">
             <strong>Source &amp; Limitation:</strong> {assetDist.source}. {assetDist.limitation}
           </p>
