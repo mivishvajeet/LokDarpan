@@ -99,7 +99,7 @@ export const ElectionChronicle: React.FC<ElectionChronicleProps> = ({
                     ? 'border-[#171916] bg-[#171916] text-[#F4F1E9] shadow-sm'
                     : 'border-transparent bg-[#F0EDE6] text-[#393A34] hover:border-[#B8B1A4] hover:bg-white';
                   return (
-                    <button key={year} type="button" onClick={() => selectStep(ELECTION_YEARS.indexOf(year as (typeof ELECTION_YEARS)[number])}
+                    <button key={year} type="button" onClick={() => selectStep(ELECTION_YEARS.indexOf(year as (typeof ELECTION_YEARS)[number]))}
                       aria-pressed={active}
                       title={event ? year + ' Assembly · ' + event.house_size + ' seats · ' + event.era : year + ' Assembly'}
                       className={'group flex min-w-[39px] flex-col items-center rounded-md border px-1.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A94332] ' + activeClass}>
