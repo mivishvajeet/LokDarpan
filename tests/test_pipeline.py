@@ -392,7 +392,15 @@ def test_safe_int_distinguishes_missing_votes_from_zero():
 
 def test_unopposed_contests_are_explicitly_source_backed():
     """Only individually verified contests are classified as unopposed."""
-    assert UNOPPOSED_CONTESTS[(1967, "1967-1972_249", "General")].startswith("https://")
-    assert UNOPPOSED_CONTESTS[(1980, "1978-2004_153", "General")].startswith("https://")
-    assert UNOPPOSED_CONTESTS[(2018, "2009+_285", "By-election")].startswith("https://")
-    assert len(UNOPPOSED_CONTESTS) == 3
+    expected = {
+        (1964, "pre-1967_055", "By-election"): "politicianrecord.com/election/bye-la-maharashtra-ambegaon-1964/",
+        (1967, "1967-1972_249", "General"): "eci.gov.in/statistical-reports/",
+        (1968, "1967-1972_110", "By-election"): "politicianrecord.com/election/bye-la-maharashtra-melghat-1968/",
+        (1980, "1978-2004_153", "General"): "elections.in/maharashtra/assembly-constituencies/1980-election-results.html",
+        (2018, "2009+_285", "By-election"): "ceoelection.maharashtra.gov.in/Downloads/PDF/21_B_285-Palus_Kadegaon_AC.pdf",
+    }
+    assert UNOPPOSED_CONTESTS == {
+        key: next(url for url in [UNOPPOSED_CONTESTS[key]] if expected[key] in url)
+        for key in expected
+    }
+    assert len(UNOPPOSED_CONTESTS) == 5
