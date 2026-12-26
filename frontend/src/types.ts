@@ -633,6 +633,8 @@ export interface ByElectionRow {
   n_candidates: number | null;
   source_name: string;
   source_url: string;
+  contest_status?: string | null;
+  contest_status_source_url?: string | null;
 }
 
 export interface DistrictMatrixRow {
