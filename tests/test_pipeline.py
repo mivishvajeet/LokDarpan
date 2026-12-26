@@ -193,3 +193,10 @@ def test_v25_extended_analytics_bundles():
     f3 = json.loads((FE_DATA / "fadnavis3_full.json").read_text())
     assert f3["total_ministers_tracked"] >= 40
     assert len(f3["guardian_ministers"]) >= 30
+
+    dcorr = json.loads((FE_DATA / "district_correlations.json").read_text())
+    assert len(dcorr["correlations"]) == 8
+    for c in dcorr["correlations"]:
+        assert c["n_districts"] == 35
+        assert -1.0 <= c["pearson_r"] <= 1.0
+        assert 0.0 <= c["p_value"] <= 1.0

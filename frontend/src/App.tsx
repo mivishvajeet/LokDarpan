@@ -9,6 +9,7 @@ import {
   CoverageBundle,
   DataGapItem,
   DepositRow,
+  DistrictCorrelationsBundle,
   DistrictDemoRow,
   Fadnavis3FullBundle,
   MapLayerId,
@@ -76,6 +77,7 @@ export const App: React.FC = () => {
   const [deposits, setDeposits] = useState<DepositRow[]>([]);
   const [gallagher, setGallagher] = useState<{ year: number; gallagher: number; house_size: number }[]>([]);
   const [swingExtremes, setSwingExtremes] = useState<SwingExtremesBundle | null>(null);
+  const [districtCorrelations, setDistrictCorrelations] = useState<DistrictCorrelationsBundle | null>(null);
   const [dataGaps, setDataGaps] = useState<DataGapItem[]>([]);
 
   const [bootError, setBootError] = useState<string | null>(null);
@@ -146,10 +148,11 @@ export const App: React.FC = () => {
       fetch('/data/deposits_forfeited.json').then((r) => r.json()),
       fetch('/data/gallagher.json').then((r) => r.json()),
       fetch('/data/swing_extremes.json').then((r) => r.json()),
+      fetch('/data/district_correlations.json').then((r) => r.json()),
       fetch('/data/data_gaps.json').then((r) => r.json()),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -173,6 +176,7 @@ export const App: React.FC = () => {
           setDeposits(dep);
           setGallagher(gal);
           setSwingExtremes(swx);
+          setDistrictCorrelations(dcorr);
           setDataGaps(gaps);
         }
       )
@@ -332,6 +336,7 @@ export const App: React.FC = () => {
           sugarBundle={sugarBundle}
           affidavitsBundle={affidavitsBundle}
           assetGrowthBundle={assetGrowthBundle}
+          districtCorrelations={districtCorrelations}
           partyMap={partyMap}
         />
       )}

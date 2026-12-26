@@ -3,14 +3,16 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { AlertCircle } from 'lucide-react';
-import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, PartyInfo, SugarEconomyBundle } from '../types';
+import { AffidavitsBundle, AssetGrowthBundle, CasteBundle, DistrictCorrelationsBundle, PartyInfo, SugarEconomyBundle } from '../types';
 import { fmtNum, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 
@@ -19,6 +21,7 @@ interface CasteCabinetPowerProps {
   sugarBundle?: SugarEconomyBundle | null;
   affidavitsBundle?: AffidavitsBundle | null;
   assetGrowthBundle?: AssetGrowthBundle | null;
+  districtCorrelations?: DistrictCorrelationsBundle | null;
   partyMap: Map<string, PartyInfo>;
 }
 
@@ -27,6 +30,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
   sugarBundle,
   affidavitsBundle,
   assetGrowthBundle,
+  districtCorrelations,
   partyMap,
 }) => {
   const [growthPair, setGrowthPair] = useState<'2019-2024' | '2014-2019'>('2019-2024');
@@ -523,6 +527,86 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           )}
         </section>
       )}
+
+      {/* District-Level Ecological Correlations (n=35) */}
+      {districtCorrelations && districtCorrelations.correlations.length > 0 && (() => {
+        const corrChart = districtCorrelations.correlations.map((c) => ({
+          pair: `${c.x_label.replace('Census 2011 ', '').replace(' (mahasugar.in)', '')} → ${c.y_label.replace('2024 ', '')}`,
+          r: c.pearson_r,
+          p_value: c.p_value,
+          n: c.n_districts,
+        }));
+        return (
+          <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-editorial text-[20px] font-semibold text-[#141414]">
+                  District Ecological Correlations (2024 Election, n = 35)
+                </h2>
+                <p className="text-[12px] text-[#52504A]">{districtCorrelations.disclaimer}</p>
+              </div>
+              <SourceTag label="Derived Metric (SciPy Pearson r)" kind="derived" />
+            </div>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="h-[280px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={corrChart} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" horizontal={false} />
+                    <XAxis type="number" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={{ fontSize: 10, fill: '#52504A' }} />
+                    <YAxis type="category" dataKey="pair" width={190} tick={{ fontSize: 10, fill: '#141414' }} />
+                    <ReferenceLine x={0} stroke="#141414" strokeWidth={1} />
+                    <Tooltip
+                      contentStyle={{ backgroundColor: '#FAF9F6', border: '1px solid #D6D3CB', fontSize: 12 }}
+                      formatter={(value: number) => [value.toFixed(3), 'Pearson r']}
+                    />
+                    <Bar dataKey="r" radius={[2, 2, 2, 2]}>
+                      {corrChart.map((entry, idx) => (
+                        <Cell key={idx} fill={entry.r < 0 ? '#C2410C' : '#0F766E'} fillOpacity={entry.p_value < 0.05 ? 0.9 : 0.45} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex flex-col justify-between gap-3">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[11px]">
+                    <thead className="border-b border-[#D6D3CB] text-[#52504A]">
+                      <tr>
+                        <th className="py-1.5 pr-2">Predictor (District Level)</th>
+                        <th className="py-1.5 px-2">2024 Outcome</th>
+                        <th className="py-1.5 px-2 text-right">r</th>
+                        <th className="py-1.5 pl-2 text-right">p-value</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F1EFEA] tabular">
+                      {districtCorrelations.correlations.map((c, i) => {
+                        const sig = c.p_value < 0.05;
+                        return (
+                          <tr key={i}>
+                            <td className="py-1.5 pr-2 font-sans font-medium text-[#141414]">{c.x_label}</td>
+                            <td className="py-1.5 px-2 font-sans text-[#52504A]">{c.y_label.replace('2024 ', '')}</td>
+                            <td className={`py-1.5 px-2 text-right font-semibold ${c.pearson_r < 0 ? 'text-orange-800' : 'text-teal-800'}`}>
+                              {c.pearson_r > 0 ? `+${c.pearson_r.toFixed(3)}` : c.pearson_r.toFixed(3)}
+                            </td>
+                            <td className="py-1.5 pl-2 text-right">
+                              <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${sig ? 'bg-slate-900 text-white' : 'bg-[#F1EFEA] text-[#52504A]'}`}>
+                                {c.p_value < 0.0001 ? '<0.0001' : c.p_value.toFixed(4)}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2 text-[11px] text-[#52504A]">
+                  <strong className="text-[#141414]">Scope &amp; Ecological Inference (<code>pyei</code>):</strong> {districtCorrelations.level}. Darker bars denote p &lt; 0.05. {districtCorrelations.pyei_status}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
     </main>
   );
 };

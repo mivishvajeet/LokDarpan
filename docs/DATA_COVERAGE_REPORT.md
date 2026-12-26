@@ -9,7 +9,7 @@
 | `geo_constituencies` | 1,110 |
 | `election_results_ac` | 4,059 |
 | `politician_master` | 48 |
-| `politician_electoral_history` | 7,761 |
+| `politician_electoral_history` | 7,775 |
 | `cabinets_and_ministers` | 23 |
 | `cm_regional_gravity` | 36 |
 | `caste_demographics` | 25 |
@@ -33,7 +33,7 @@
 | 2_Election_Results_AC (2024 & 2022–26) | 2024–2026 | **Filled** | 288 seats (4,424 candidates) + 6 verified by-elections incl. Baramati & Rahuri (Apr/May 2026). AC-level female turnout NULL. |
 | 1st Assembly (Bombay 1952/1957) | 1952–1962 | **Partial** | CM term metadata + TCPD IED 1952/1957 Bombay State summary (339 seats in 1957) loaded. |
 | 3_Politician_Master & Trees | 1960–2026 | **Filled (curated)** | 48 key CMs, Deputy CMs, Cabinet Ministers & dynastic/mentor nodes; 37 typed, source-tagged edges. |
-| 4_Politician_Electoral_History | 1962–2024 | **Filled** | 7,761 PID-linked rows + 697 ADR/MyNeta winner affidavit matches (2014/2019/2024 assets & pending cases) + 218 repeat-winner asset-growth pairs. |
+| 4_Politician_Electoral_History | 1962–2024 | **Filled** | 7,775 PID-linked rows + 742 ADR/MyNeta winner affidavit matches (2014/2019/2024 assets & pending cases) + 220 repeat-winner asset-growth pairs. |
 | 5_Cabinets_and_Ministers | 2014–2026 | **Filled (2014–26)** | 4-ministry district hub timeline (Fadnavis I, MVA, Shinde, Fadnavis III: 42 ministers, 15 zero-minister districts, 36 Guardian Ministers) + all verified 2025–2026 transitions. |
 | 6_CM_Regional_Gravity | 1960–2026 | **Filled** | All 36 terms incl. 3 President's Rule periods, P.K. Sawant interim, 80-hr Nov 2019 term, MVA, Shinde & Fadnavis 3rd term. |
 | 7_Caste_Demographics & CSDS | 2011–2024 | **Partial** | Census 2011 (36 districts + SC/ST/religion) + Gaikwad (2018) & Banthia (2022) commissions + CSDS–Lokniti 2014 matrix + 2014 regional Maratha-Kunbi split + 2024 headlines (n=3,959). Unreleased 2024 split-party cells kept NULL. |
@@ -42,5 +42,5 @@
 ## Integrity Notes
 
 - Zero fabricated, interpolated, or guessed values. All unavailable series are stored as `NULL` and displayed as **Not available**.
-- Pre-2008 constituency polygons are not openly published; district outlines + seat tile grids are rendered instead.
+- Pre-1978 constituency polygons (1962–1972) are not openly published; district outlines + seat tile grids are rendered instead. Exact 288-AC boundaries are used for both 1978–2004 and 2009+.
 - No seat-level swing is computed between 2004 (`1978-2004`) and 2009 (`2009+`) due to the 2008 Delimitation Order.

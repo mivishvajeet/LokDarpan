@@ -97,6 +97,7 @@ def export_all(
         "deposits_forfeited.json",
         "swing_extremes.json",
         "gallagher.json",
+        "district_correlations.json",
     ):
         p_opt = PROCESSED_DIR / opt_file
         if p_opt.exists():
@@ -353,7 +354,7 @@ def export_all(
         {"dataset": "2_Election_Results_AC (2024 & 2022–26)", "period": "2024–2026", "status": "Filled", "detail": "288 seats (4,424 candidates) + 6 verified by-elections incl. Baramati & Rahuri (Apr/May 2026). AC-level female turnout NULL."},
         {"dataset": "1st Assembly (Bombay 1952/1957)", "period": "1952–1962", "status": "Partial", "detail": "CM term metadata + TCPD IED 1952/1957 Bombay State summary (339 seats in 1957) loaded."},
         {"dataset": "3_Politician_Master & Trees", "period": "1960–2026", "status": "Filled (curated)", "detail": "48 key CMs, Deputy CMs, Cabinet Ministers & dynastic/mentor nodes; 37 typed, source-tagged edges."},
-        {"dataset": "4_Politician_Electoral_History", "period": "1962–2024", "status": "Filled", "detail": "7,761 PID-linked rows + 697 ADR/MyNeta winner affidavit matches (2014/2019/2024 assets & pending cases) + 218 repeat-winner asset-growth pairs."},
+        {"dataset": "4_Politician_Electoral_History", "period": "1962–2024", "status": "Filled", "detail": f"{table_counts.get('politician_electoral_history', 0):,} PID-linked rows + 742 ADR/MyNeta winner affidavit matches (2014/2019/2024 assets & pending cases) + 220 repeat-winner asset-growth pairs."},
         {"dataset": "5_Cabinets_and_Ministers", "period": "2014–2026", "status": "Filled (2014–26)", "detail": "4-ministry district hub timeline (Fadnavis I, MVA, Shinde, Fadnavis III: 42 ministers, 15 zero-minister districts, 36 Guardian Ministers) + all verified 2025–2026 transitions."},
         {"dataset": "6_CM_Regional_Gravity", "period": "1960–2026", "status": "Filled", "detail": "All 36 terms incl. 3 President's Rule periods, P.K. Sawant interim, 80-hr Nov 2019 term, MVA, Shinde & Fadnavis 3rd term."},
         {"dataset": "7_Caste_Demographics & CSDS", "period": "2011–2024", "status": "Partial", "detail": "Census 2011 (36 districts + SC/ST/religion) + Gaikwad (2018) & Banthia (2022) commissions + CSDS–Lokniti 2014 matrix + 2014 regional Maratha-Kunbi split + 2024 headlines (n=3,959). Unreleased 2024 split-party cells kept NULL."},
@@ -377,7 +378,7 @@ def export_all(
         md.append(f"| {c['dataset']} | {c['period']} | **{c['status']}** | {c['detail']} |")
     md.append("\n## Integrity Notes\n")
     md.append("- Zero fabricated, interpolated, or guessed values. All unavailable series are stored as `NULL` and displayed as **Not available**.")
-    md.append("- Pre-2008 constituency polygons are not openly published; district outlines + seat tile grids are rendered instead.")
+    md.append("- Pre-1978 constituency polygons (1962–1972) are not openly published; district outlines + seat tile grids are rendered instead. Exact 288-AC boundaries are used for both 1978–2004 and 2009+.")
     md.append("- No seat-level swing is computed between 2004 (`1978-2004`) and 2009 (`2009+`) due to the 2008 Delimitation Order.")
     (DOCS_DIR / "DATA_COVERAGE_REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 

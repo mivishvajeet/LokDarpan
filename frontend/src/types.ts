@@ -556,6 +556,19 @@ export interface DepositRow {
   forfeited_pct: number;
 }
 
+export interface DistrictCorrelationsBundle {
+  level: string;
+  disclaimer: string;
+  pyei_status: string;
+  correlations: {
+    x_label: string;
+    y_label: string;
+    n_districts: number;
+    pearson_r: number;
+    p_value: number;
+  }[];
+}
+
 export interface SwingExtremesBundle {
   [year: string]: {
     closest: {

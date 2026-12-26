@@ -41,25 +41,39 @@ def norm_ac_key_name(s: str) -> str:
     if not s:
         return ""
     x = s.upper()
+    x = re.sub(r":\s*BYE\s*ELECTION.*$", "", x)
     x = re.sub(r"\((SC|ST|GEN|BYE.*?)\)", "", x)
     x = re.sub(r"[^A-Z0-9 ]+", " ", x)
     x = re.sub(r"\s+", " ", x).strip()
     aliases = {
-        "AHMEDNAGAR CITY": "AHMEDNAGAR CITY",
-        "AHMADNAGAR CITY": "AHMEDNAGAR CITY",
+        "AAKOLA WEST": "AKOLA WEST",
+        "AHMEDNAGAR CITY": "AHMEDNAGAR",
+        "AHMADNAGAR CITY": "AHMEDNAGAR",
+        "AHMEDPUR": "AHMADPUR",
+        "AMBARNATH": "AMBERNATH",
+        "AMRAWATI": "AMRAVATI",
         "AURANGABAD CENTRAL": "AURANGABAD CENTRAL",
         "AURANGABAD EAST": "AURANGABAD EAST",
-        "AURANGABAD WEST": "AURANGABAD WEST",
+        "AURANGABAD WEST": "AURANGABADWEST",
+        "BRAMHAPURI": "BRAHMAPURI",
+        "CHANDWAD": "CHANDVAD",
+        "DHAISAR": "DAHISAR",
+        "GANSAVANGI": "GHANSAWANGI",
+        "GHANSAVANGI": "GHANSAWANGI",
+        "KHANPUR": "KHANAPUR",
+        "MANKHURD SHIVAJINAGAR": "MANKHURD SHIVAJI NAGAR",
+        "MEERA BHAYANDAR": "MIRA BHAYANDAR",
         "MUMBA DEVI": "MUMBA DEVI",
         "MUMBADEVI": "MUMBA DEVI",
-        "VILE PARLE": "VILE PARLE",
-        "ANDHERI WEST": "ANDHERI WEST",
-        "ANDHERI EAST": "ANDHERI EAST",
+        "OMERGA": "UMARGA",
+        "PHOLAMBARI": "PHULAMBRI",
+        "SANGMNER": "SANGAMNER",
+        "SANGOLA": "SANGOLE",
+        "SINDAKHEDA": "SINDKHEDA",
+        "SINDHKHEDA": "SINDKHEDA",
+        "SINDHKHED RAJA": "SINDKHED RAJA",
         "GONDIA": "GONDIYA",
         "GONDIYA": "GONDIYA",
-        "SHIRUR": "SHIRUR",
-        "BHOSARI": "BHOSARI",
-        "KOPRI PACHPAKHADI": "KOPRI PACHPAKHADI",
     }
     return aliases.get(x, x)
 
