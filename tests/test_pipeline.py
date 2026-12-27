@@ -421,3 +421,26 @@ def test_reelection_multi_cycle_model_excludes_2004_2009():
     assert len(pairs) == 7
     assert multi["pooled_temporal"]["n_total"] == sum(c["n_incumbents"] for c in multi["cycles"])
     assert 0.5 < multi["pooled_temporal"]["test_roc_auc"] < 1.0
+
+
+def test_five_closed_gap_bundles_valid_and_provenanced():
+    """Verify the 4 newly ingested bundles solving 1972 women, 1960–2013 cabinets, 2019→2024 incumbents & pre-2008 shift."""
+    w72 = json.loads(Path("frontend/public/data/election_1972_women.json").read_text(encoding="utf-8"))
+    assert w72["official_summary_page14"]["women_contesting_candidates"] == 56
+    assert w72["identified_women_winners_count"] == len(w72["identified_women_winners"]) >= 23
+
+    hc = json.loads(Path("frontend/public/data/cabinets_historical_1960_2013.json").read_text(encoding="utf-8"))
+    assert hc["total_ministries"] == 29
+    assert hc["total_portfolio_entries"] >= 900
+    assert all(m["cm_name"] != "Not available" for m in hc["ministries"])
+    assert all(m["source_url"].startswith("https://") for m in hc["ministries"])
+
+    inc = json.loads(Path("frontend/public/data/incumbency_2019_2024.json").read_text(encoding="utf-8"))
+    s = inc["summary"]
+    assert s["total_2019_winners"] == 288
+    assert s["matched_recontestants"] + s["unmatched_non_recontestants"] == 288
+    assert sum(v["n"] for v in s["by_switch_type"].values()) == s["matched_recontestants"]
+
+    sa = json.loads(Path("frontend/public/data/pre2008_shift_audit.json").read_text(encoding="utf-8"))
+    assert sa["raw_source_preserved"] is True
+    assert sa["comparison"][2]["iou_vs_2011_districts"] > sa["comparison"][0]["iou_vs_2011_districts"]

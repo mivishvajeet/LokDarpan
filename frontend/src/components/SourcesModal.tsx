@@ -20,6 +20,15 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
   dataGaps = [],
 }) => {
   const [section, setSection] = useState<'sources' | 'methods' | 'coverage' | 'districts' | 'gaps'>('sources');
+  const [shiftAudit, setShiftAudit] = useState<any>(null);
+
+  useEffect(() => {
+    if (!open || shiftAudit) return;
+    fetch('/data/pre2008_shift_audit.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setShiftAudit(d))
+      .catch(() => {});
+  }, [open, shiftAudit]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -232,8 +241,39 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                 </div>
               )}
               <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 text-[11.5px] text-amber-950">
-                <strong>Known Upstream Coding Gap (1972):</strong> Raw TCPD <code>1972</code> candidate records code all 1,196 rows as <code>M</code> (0 coded <code>F</code>). Women contested and won counts for 1972 are therefore exported as <code>null</code> (shown as “N/A”), never zero.
+                <strong>1972 Official ECI Forensic Finding:</strong> ECI’s digitized <code>StatReport_MT_72.pdf</code> records <strong>56 women contestants</strong> (p. 14), yet prints <code>SEX=M</code> on all 270 rows in the Successful Candidates table (hence TCPD’s 0 women). We preserve <code>null</code> in the raw panel while listing <strong>23 verified women winners</strong> extracted directly from pp. 6–12 (see Parties → Women MLAs).
               </div>
+              {shiftAudit && (
+                <div className="rounded-lg border border-[#D6D3CB] p-3.5 space-y-2">
+                  <h3 className="font-semibold">Pre-2008 Boundary Shift &amp; Pre-1978 Open-Data Audit</h3>
+                  <p className="text-[12px] text-[#52504A]">{shiftAudit.conclusion}</p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[11.5px]">
+                      <thead className="border-b border-[#D6D3CB] text-slate-500">
+                        <tr>
+                          <th className="py-1 pr-3">Boundary File</th>
+                          <th className="py-1 pr-3 text-right">Unique AC</th>
+                          <th className="py-1 pr-3 text-right">Invalid</th>
+                          <th className="py-1 text-right">IoU vs 2011 Dist</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EFECE4] tabular">
+                        {shiftAudit.comparison.map((row: any) => (
+                          <tr key={row.dataset}>
+                            <td className="py-1 pr-3 font-sans font-medium">{row.dataset}</td>
+                            <td className="py-1 pr-3 text-right">{row.unique_ac_no}</td>
+                            <td className="py-1 pr-3 text-right">{row.invalid_geoms}</td>
+                            <td className="py-1 text-right font-semibold">{row.iou_vs_2011_districts.toFixed(5)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-[11px] text-[#52504A]">
+                    <strong>Unresolved district overlays after rigid-shift diagnostic:</strong> Amgaon (AC 148 → Gondiya 59.3% → <strong>85.1%</strong>), Ichalkaranji (AC 278 → Kolhapur 3.2% → <strong>67.5%</strong>). Raw source geometry remains unmodified.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 

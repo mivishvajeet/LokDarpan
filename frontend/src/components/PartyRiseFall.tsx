@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -80,6 +80,14 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
   const [selectedReelectionFeature, setSelectedReelectionFeature] = useState<string | null>(null);
   const [reelectionView, setReelectionView] = useState<'single' | 'pooled'>('pooled');
+  const [women1972, setWomen1972] = useState<any>(null);
+  const [showWomen1972, setShowWomen1972] = useState(false);
+  const [inc2024, setInc2024] = useState<any>(null);
+
+  useEffect(() => {
+    fetch('/data/election_1972_women.json').then((r) => (r.ok ? r.json() : null)).then((d) => d && setWomen1972(d)).catch(() => {});
+    fetch('/data/incumbency_2019_2024.json').then((r) => (r.ok ? r.json() : null)).then((d) => d && setInc2024(d)).catch(() => {});
+  }, []);
   const [selectedSwingSeat, setSelectedSwingSeat] = useState<string | null>(null);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
@@ -900,9 +908,43 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-[10.5px] text-[#68645C]">
-            <strong>Data note:</strong> 1972 is left blank because the raw TCPD candidate file codes all 1,196 rows as <code>M</code> (upstream sex-field gap — not zero women candidates or MLAs).
-          </p>
+          <div className="space-y-2 text-[10.5px] text-[#68645C]">
+            <p>
+              <strong>1972 ECI Forensic Note:</strong> Official <code>StatReport_MT_72.pdf</code> (p. 14) records <strong>56 women contestants</strong> (52 GEN, 3 SC, 1 ST; 22 forfeited deposits), but prints <code>SEX=M</code> on all 270 rows in the Successful Candidates table (hence TCPD’s 0 women).{' '}
+              {women1972 && (
+                <button
+                  type="button"
+                  onClick={() => setShowWomen1972((v) => !v)}
+                  className="font-semibold text-[#A94332] underline underline-offset-2 hover:text-[#7D3025]"
+                >
+                  {showWomen1972 ? 'Hide' : 'Show'} {women1972.identified_women_winners_count} verified women winners
+                </button>
+              )}
+            </p>
+            {showWomen1972 && women1972 && (
+              <div className="rounded border border-[#E5E5E3] bg-[#FAF9F6] p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                  <span className="font-semibold text-[#171916]">
+                    Minimum {women1972.identified_women_winners_count} women winners identified from official ECI 1972 PDF (pp. 6–12)
+                  </span>
+                  <a href={women1972.source_url} target="_blank" rel="noreferrer" className="font-medium text-teal-700 hover:underline">
+                    StatReport_MT_72.pdf ↗
+                  </a>
+                </div>
+                <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 md:grid-cols-3 text-[10.5px]">
+                  {women1972.identified_women_winners.map((w: any) => (
+                    <div key={w.ac_no} className="flex items-center justify-between gap-2 border-b border-[#ECEAE4] py-0.5">
+                      <span className="truncate text-[#171916]">
+                        <span className="font-mono text-[#77736A] mr-1">#{w.ac_no}</span>
+                        {w.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[9.5px] text-[#52504A]">{w.party}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -1251,12 +1293,65 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                         </tr>
                       );
                     })}
+                    {inc2024?.summary && (() => {
+                      const s = inc2024.summary;
+                      const sw = s.by_switch_type.party_switch;
+                      const sp = s.by_switch_type.lineage_split;
+                      const lo = s.by_switch_type.loyal;
+                      const nonLoyalN = sw.n + sp.n;
+                      const nonLoyalPct = nonLoyalN ? ((sw.won + sp.won) / nonLoyalN) * 100 : 0;
+                      const gap = nonLoyalPct - lo.win_rate_pct;
+                      return (
+                        <tr className="bg-[#EEF4F1]/65 border-t-2 border-[#0F766E]">
+                          <td className="py-2 pr-3 font-sans font-semibold text-[#171916] whitespace-nowrap">
+                            2019 → 2024
+                            <span className="ml-1.5 rounded bg-[#0F766E] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">Name-matched</span>
+                          </td>
+                          <td className="py-2 px-2 text-right text-[#52504A]">{s.matched_recontestants}</td>
+                          <td className="py-2 px-2 text-right font-semibold text-[#171916]">{s.overall.win_rate_pct.toFixed(1)}%</td>
+                          <td className="py-2 px-2 text-right text-[#52504A]">{nonLoyalN} ({((nonLoyalN / s.matched_recontestants) * 100).toFixed(1)}%)</td>
+                          <td className="py-2 px-2 text-right font-semibold text-[#B45309]">{nonLoyalPct.toFixed(1)}%</td>
+                          <td className="py-2 px-2 text-right font-semibold text-[#0F766E]">{lo.win_rate_pct.toFixed(1)}%</td>
+                          <td className={`py-2 pl-2 text-right font-bold ${gap >= 0 ? 'text-[#B45309]' : 'text-[#0F766E]'}`}>
+                            {gap >= 0 ? '+' : ''}{gap.toFixed(1)}
+                          </td>
+                          <td className="py-2 pl-4 hidden sm:table-cell">
+                            <div className="relative h-3 w-full rounded bg-[#EFECE4]">
+                              <div className="absolute top-0 h-1.5 rounded-t bg-[#B45309]" style={{ width: `${Math.min(100, nonLoyalPct)}%` }} />
+                              <div className="absolute bottom-0 h-1.5 rounded-b bg-[#0F766E]" style={{ width: `${Math.min(100, lo.win_rate_pct)}%` }} />
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })()}
                   </tbody>
                 </table>
               </div>
               <p className="text-[10.5px] text-[#68645C]">
                 Notice the swing across cycles: party-switchers outperformed loyalists in 1985 (+4.7 pp), 1990 (+7.4 pp), and 2014 (+4.4 pp), but lagged sharply in 1995 (−11.3 pp), 1999 (−16.2 pp), and 2019 (−15.9 pp). Raw differences are observational and do not isolate causal effects of switching.
               </p>
+              {inc2024?.summary && (
+                <div className="grid gap-2.5 sm:grid-cols-3 rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 text-[11px]">
+                  <div>
+                    <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#0F766E]">2024 Loyalists (same party)</div>
+                    <div className="mt-0.5 text-[18px] font-bold tabular text-[#171916]">{inc2024.summary.by_switch_type.loyal.win_rate_pct.toFixed(1)}%</div>
+                    <div className="text-[10px] text-[#52504A] tabular">{inc2024.summary.by_switch_type.loyal.won} / {inc2024.summary.by_switch_type.loyal.n} won</div>
+                  </div>
+                  <div>
+                    <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#A94332]">2024 Split Factions (SHS/NCP)</div>
+                    <div className="mt-0.5 text-[18px] font-bold tabular text-[#171916]">{inc2024.summary.by_switch_type.lineage_split.win_rate_pct.toFixed(1)}%</div>
+                    <div className="text-[10px] text-[#52504A] tabular">{inc2024.summary.by_switch_type.lineage_split.won} / {inc2024.summary.by_switch_type.lineage_split.n} won</div>
+                  </div>
+                  <div>
+                    <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#B45309]">2024 Cross-Camp Switchers</div>
+                    <div className="mt-0.5 text-[18px] font-bold tabular text-[#171916]">{inc2024.summary.by_switch_type.party_switch.win_rate_pct.toFixed(1)}%</div>
+                    <div className="text-[10px] text-[#52504A] tabular">{inc2024.summary.by_switch_type.party_switch.won} / {inc2024.summary.by_switch_type.party_switch.n} won</div>
+                  </div>
+                  <p className="sm:col-span-3 text-[10px] text-[#68645C] border-t border-[#ECEAE4] pt-1.5">
+                    <strong>2019→2024 method:</strong> Conservative token/spelling match across TCPD 2019 winners and ECI 2024 candidates (rejects father–son/brother kin and low-vote namesake decoys; awaiting official TCPD 2024 <code>pid</code> release). {inc2024.summary.unmatched_non_recontestants} of 288 winners did not recontest the same seat.
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </section>

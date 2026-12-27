@@ -1,0 +1,65 @@
+{
+  "audit_date": "2026-12-27",
+  "metric_crs": "+proj=aea +lat_0=19 +lon_0=76.5 +lat_1=16 +lat_2=22 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+  "raw_source_preserved": true,
+  "comparison": [
+    {
+      "dataset": "TCPD pre2008Maps (raw, unmodified)",
+      "features": 288,
+      "unique_ac_no": 288,
+      "invalid_geoms": 0,
+      "iou_vs_2011_districts": 0.93876,
+      "centroid_dx_m": 577.4,
+      "centroid_dy_m": 7794.8
+    },
+    {
+      "dataset": "Sukhtankar & Patnam AC_All_Final.shp (April 2012, raw)",
+      "features": 288,
+      "unique_ac_no": 286,
+      "invalid_geoms": 1,
+      "iou_vs_2011_districts": 0.93437,
+      "centroid_dx_m": 3922.0,
+      "centroid_dy_m": 8144.1
+    },
+    {
+      "dataset": "TCPD pre2008Maps (diagnostic rigid shift: dx=-1422.6m, dy=+6794.8m)",
+      "features": 288,
+      "unique_ac_no": 288,
+      "invalid_geoms": 0,
+      "iou_vs_2011_districts": 0.96615,
+      "centroid_dx_m": null,
+      "centroid_dy_m": null
+    }
+  ],
+  "unresolved_district_cases_diagnostic": [
+    {
+      "ac_no": 148,
+      "ac_name": "Amgaon",
+      "raw_overlap_pct": {"Gondiya": 59.27, "Garhchiroli": 17.64},
+      "shifted_overlap_pct": {"Gondiya": 85.14, "Garhchiroli": 4.03},
+      "note": "Shifted diagnostic places 85.14% inside Gondiya (carved from undivided Bhandara in 1999). Authoritative database district remains blank pending statutory 1976 delimitation verification."
+    },
+    {
+      "ac_no": 278,
+      "ac_name": "Ichalkaranji",
+      "raw_overlap_pct": {"Kolhapur": 3.24},
+      "shifted_overlap_pct": {"Kolhapur": 67.54},
+      "note": "Shifted diagnostic recovers Kolhapur overlap from 3.24% to 67.54%. Authoritative database district remains blank pending independent historical boundary reconciliation."
+    }
+  ],
+  "pre_1978_open_data_audit": {
+    "checked_on": "2026-12-27",
+    "external_source_checked": "https://github.com/yashveeeeeeer/india-geodata/blob/main/data/electoral/historical-review/README.md",
+    "finding": "Confirmed no open-license pre-1977 Assembly Constituency polygon shapefile exists for Maharashtra (1962, 1967, 1972). District outlines and seat tile grids remain the honest representation."
+  },
+  "legacy_datum_tests_iou": {
+    "EPSG:4326": 0.93876,
+    "EPSG:4044_Everest": 0.93876,
+    "EPSG:4146_Indian1954": 0.93939,
+    "EPSG:4147_Indian1975": 0.93876,
+    "EPSG:4243_Kalianpur1975": 0.93876,
+    "EPSG:4244_Kalianpur1956": 0.93834,
+    "bbox_scale_fit": 0.96169
+  },
+  "conclusion": "The ~7.8 km southward offset in TCPD pre2008Maps is NOT explained by standard legacy Indian datums (Everest/Kalianpur shift IoU by <0.0007). A rigid Albers translation (dx=-1,422.6m, dy=+6,794.8m) raises IoU from 0.93876 to 0.96615 and outperforms the Sukhtankar 2012 zip (IoU=0.93437, 2 duplicate AC_NO, 1 invalid polygon). Raw source files remain unmodified."
+}

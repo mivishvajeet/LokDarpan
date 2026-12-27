@@ -50,6 +50,16 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
   });
   const [selectedEdge, setSelectedEdge] = useState<TreeEdge | null>(null);
   const [selectedCareerYear, setSelectedCareerYear] = useState<number | null>(null);
+  const [histCabinets, setHistCabinets] = useState<any>(null);
+  const [histIdx, setHistIdx] = useState<number>(0);
+  const [histQuery, setHistQuery] = useState('');
+
+  useEffect(() => {
+    fetch('/data/cabinets_historical_1960_2013.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setHistCabinets(d))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (initialPersonId) {
@@ -736,6 +746,92 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
           </div>
         </section>
       )}
+
+      {/* Historical Cabinet Archive (1960–2014): ALL 29 Ministries */}
+      {histCabinets?.ministries?.length > 0 && (() => {
+        const active = histCabinets.ministries[histIdx] || histCabinets.ministries[0];
+        const q = histQuery.trim().toLowerCase();
+        const filteredRows = active.entries.filter(
+          (r: any) => !q || r.minister_name.toLowerCase().includes(q) || r.portfolios_held.toLowerCase().includes(q) || r.party.toLowerCase().includes(q)
+        );
+        return (
+          <section className="rounded-md border border-[#E5E5E3] bg-white p-5 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E5E3] pb-3">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A94332]">Complete Pre-2014 Archive · 1960–2014</div>
+                <h2 className="text-[18px] font-bold text-[#171916]">
+                  All {histCabinets.total_ministries} Historical Maharashtra Ministries
+                </h2>
+                <p className="text-[11.5px] text-[#52504A] tabular">
+                  {histCabinets.total_portfolio_entries.toLocaleString('en-IN')} portfolio entries · {histCabinets.unique_minister_names} unique minister names (combined with 2014–2026 covers 66 continuous years).
+                </p>
+              </div>
+              <SourceTag label="Wikipedia Council Archive" url={active.source_url} kind="official" />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={histIdx}
+                onChange={(e) => setHistIdx(Number(e.target.value))}
+                aria-label="Select historical Maharashtra ministry"
+                className="min-w-[240px] flex-1 sm:flex-none rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-1.5 text-[12px] font-medium text-[#171916]"
+              >
+                {histCabinets.ministries.map((m: any, i: number) => (
+                  <option key={m.term_start + m.ministry_title} value={i}>
+                    {m.term_start.slice(0, 4)} · {m.ministry_title} ({m.entries_count})
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={histQuery}
+                onChange={(e) => setHistQuery(e.target.value)}
+                placeholder="Filter minister, portfolio, or party…"
+                className="min-w-[200px] flex-1 rounded border border-[#D6D3CB] bg-white px-2.5 py-1.5 text-[12px] text-[#171916] placeholder:text-[#969187]"
+              />
+              <a
+                href={active.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] px-2.5 py-1.5 text-[11px] font-medium text-[#171916] hover:bg-[#FAF9F6]"
+              >
+                Source page <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="max-h-[420px] overflow-auto rounded border border-[#ECEAE4]">
+              <table className="w-full text-left text-[11.5px] border-collapse">
+                <thead className="sticky top-0 border-b border-[#D6D3CB] bg-[#FAF9F6] text-[10px] uppercase tracking-wider text-[#52504A]">
+                  <tr>
+                    <th className="px-3 py-2">Minister</th>
+                    <th className="px-2 py-2">Rank</th>
+                    <th className="px-2 py-2">Portfolios</th>
+                    <th className="px-2 py-2 text-center">Wt</th>
+                    <th className="px-2 py-2">Party</th>
+                    <th className="px-3 py-2">Term</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EFEA]">
+                  {filteredRows.map((r: any, idx: number) => (
+                    <tr key={`${r.minister_name}-${idx}`} className="hover:bg-[#FAF9F6]">
+                      <td className="px-3 py-1.5 font-medium text-[#171916] whitespace-nowrap">{r.minister_name}</td>
+                      <td className="px-2 py-1.5 text-[#52504A] whitespace-nowrap">{r.minister_rank}</td>
+                      <td className="px-2 py-1.5 text-[#171916] max-w-[340px]">{r.portfolios_held}</td>
+                      <td className="px-2 py-1.5 text-center font-mono font-semibold text-[#171916]">{r.portfolio_weight}</td>
+                      <td className="px-2 py-1.5 font-mono text-[10.5px] text-[#52504A] whitespace-nowrap">{r.party}</td>
+                      <td className="px-3 py-1.5 font-mono text-[10.5px] text-[#68645C] whitespace-nowrap">{r.term_start} → {r.term_end}</td>
+                    </tr>
+                  ))}
+                  {filteredRows.length === 0 && (
+                    <tr><td colSpan={6} className="px-3 py-6 text-center text-[#68645C]">No entries match “{histQuery}”.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[10.5px] text-[#68645C]">{histCabinets.note}</p>
+          </section>
+        );
+      })()}
     </main>
   );
 };
