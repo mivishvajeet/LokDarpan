@@ -14,6 +14,7 @@ import {
 } from '../types';
 import { SourceTag } from './SourceTag';
 import { CaseStudyBlog } from './CaseStudyBlog';
+import { GlossarySection } from './GlossarySection';
 
 interface ResearchDeskProps {
   coverage: CoverageBundle | null;
@@ -290,6 +291,13 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
+            onClick={() => document.getElementById('glossary')?.scrollIntoView({ behavior: 'smooth' })}
+            className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-1.5 text-[12px] font-semibold text-[#171916] hover:border-[#171916]"
+          >
+            Words We Use (Glossary)
+          </button>
+          <button
             onClick={handleCopyShareLink}
             className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#171916] hover:bg-[#EFECE4]"
           >
@@ -437,6 +445,9 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
           <a href="https://github.com/mivishvajeet/LokDarpan/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#171916] underline-offset-4 hover:underline">Read the source and methodology audit <ArrowUpRight className="h-3.5 w-3.5" /></a>
         </div>
       </section>
+
+      {/* Plain-English Glossary: Words We Use */}
+      <GlossarySection onJump={onJump} />
 
       {/* Downloadable Research Outputs */}
       <section className="rounded-md border border-[#D6D3CB] bg-white p-6 space-y-4">
