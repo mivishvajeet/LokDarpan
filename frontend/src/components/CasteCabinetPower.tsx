@@ -16,6 +16,7 @@ import { AffidavitsBundle, AssetDistributionBundle, AssetGrowthBundle, CasteBund
 import { fmtNum, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 import { CrossDatasetLab } from './CrossDatasetLab';
+import { GovernanceIntelligence } from './GovernanceIntelligence';
 import { InteractiveChartTooltip } from './InteractiveChartTooltip';
 
 interface CasteCabinetPowerProps {
@@ -114,7 +115,8 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
         </div>
         <nav aria-label="Chapter sections" className="flex flex-wrap gap-1.5 text-[11px]">
           {[
-            ['#cc-cabinet', '01 Cabinet'],
+            ['#gov-intelligence', '00 Governance Intelligence (1960–2026)'],
+            ['#cc-cabinet', '01 Current Disparity'],
             ['#cc-votes', '02 Survey Votes'],
             ['#cc-sugar', '03 Sugar Mills'],
             ['#cc-affidavits', '04 Affidavits'],
@@ -130,6 +132,14 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
           ))}
         </nav>
       </header>
+
+      {/* Historical State Cabinet, Regional Representation & Governance Intelligence (1960–2026) */}
+      <div id="gov-intelligence" className="scroll-mt-20">
+        <GovernanceIntelligence
+          distGeoJson={distGeoJson}
+          onBackToCaste={() => document.getElementById('cc-cabinet')?.scrollIntoView({ behavior: 'smooth' })}
+        />
+      </div>
 
       {/* 3-number Editorial Lead Strip */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 border-b border-[#D6D3CB] pb-5">
