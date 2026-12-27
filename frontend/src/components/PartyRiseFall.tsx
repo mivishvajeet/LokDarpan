@@ -579,7 +579,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
       </section>
 
       {/* Volatility, Deposits Forfeited & Women Representation */}
-      <section className="grid gap-5 lg:grid-cols-3">
+      <section className="grid gap-5 lg:grid-cols-3 items-start">
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -663,40 +663,60 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="border-t border-[#E7E4DC] pt-3 space-y-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div>
-                <h3 className="text-[12px] font-semibold text-[#171916]">{selectedYear} · Party vote-to-seat conversion</h3>
-                <p className="text-[10px] text-[#68645C]">Seat share minus vote share, in percentage points. Select a party to filter the map.</p>
-              </div>
-              <span className="text-[10px] text-[#68645C]">{gallagherPartyRows.length} parties with recorded votes or seats</span>
+        </div>
+
+        {/* Full-width Vote-to-Seat Conversion card (prevents blank space under Pedersen & Deposits!) */}
+        <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3 lg:col-span-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h3 className="text-[14px] font-semibold text-[#171916]">{selectedYear} · Party Vote-to-Seat Conversion (Gallagher Breakdown)</h3>
+              <p className="text-[11px] text-[#68645C]">Seat share minus vote share, in percentage points. Positive = FPTP winner bonus; negative = vote penalty. Click any party to filter the map.</p>
             </div>
-            {gallagherPartyRows.length > 0 ? (
+            <span className="text-[11px] text-[#68645C] tabular">{gallagherPartyRows.length} parties with recorded votes or seats</span>
+          </div>
+          {gallagherPartyRows.length > 0 ? (() => {
+            const maxAbsGap = Math.max(1, ...gallagherPartyRows.map((x) => Math.abs(x.distortion_pp)));
+            return (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[420px] text-[10px]">
+                <table className="w-full min-w-[520px] text-[11px]">
                   <thead>
                     <tr className="border-b border-[#E7E4DC] text-left text-[#68645C]">
-                      <th className="py-1.5 pr-2 font-medium">Party</th>
+                      <th className="py-1.5 pr-3 font-medium">Party</th>
                       <th className="px-2 py-1.5 text-right font-medium">Vote share</th>
                       <th className="px-2 py-1.5 text-right font-medium">Seat share</th>
+                      <th className="px-3 py-1.5 text-center font-medium w-[220px]">Bonus / Penalty</th>
                       <th className="pl-2 py-1.5 text-right font-medium">Conversion gap</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F1EFEA]">
                     {gallagherPartyRows.map((row) => {
                       const party = partyMap.get(row.party);
+                      const barPct = (Math.abs(row.distortion_pp) / maxAbsGap) * 50;
+                      const pos = row.distortion_pp > 0;
                       return (
-                        <tr key={row.party}>
-                          <td className="py-1.5 pr-2">
+                        <tr key={row.party} className="hover:bg-[#FAF9F6]">
+                          <td className="py-1.5 pr-3">
                             <button type="button" onClick={() => onFilterPartyOnMap(row.party)} className="inline-flex items-center gap-1.5 font-semibold text-[#171916] underline decoration-[#B9B5AA] underline-offset-2 hover:text-[#0F766E]">
-                              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: party?.color_hex || '#777777' }} />
+                              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: party?.color_hex || '#777777' }} />
                               {party?.short_label || row.party}
                             </button>
                           </td>
                           <td className="px-2 py-1.5 text-right tabular-nums">{row.vote_share_pct.toFixed(2)}%</td>
                           <td className="px-2 py-1.5 text-right tabular-nums">{row.seat_share_pct.toFixed(2)}%</td>
-                          <td className={`pl-2 py-1.5 text-right font-semibold tabular-nums ${row.distortion_pp > 0 ? 'text-teal-800' : row.distortion_pp < 0 ? 'text-orange-800' : 'text-[#68645C]'}`}>
-                            {row.distortion_pp > 0 ? '+' : ''}{row.distortion_pp.toFixed(2)} pp
+                          <td className="px-3 py-1.5">
+                            <div className="relative h-2.5 w-full rounded-sm bg-[#F1EFEA]">
+                              <div className="absolute top-0 bottom-0 left-1/2 w-px bg-[#B9B5AA]" />
+                              <div
+                                className={`absolute top-0 bottom-0 rounded-sm ${pos ? 'bg-[#496B58]' : 'bg-[#A94332]'}`}
+                                style={{
+                                  left: pos ? '50%' : `${50 - barPct}%`,
+                                  width: `${barPct}%`,
+                                }}
+                              />
+                            </div>
+                          </td>
+                          <td className={`pl-2 py-1.5 text-right font-semibold tabular-nums ${pos ? 'text-[#2F5D4B]' : row.distortion_pp < 0 ? 'text-[#A94332]' : 'text-[#68645C]'}`}>
+                            {pos ? '+' : ''}{row.distortion_pp.toFixed(2)} pp
                           </td>
                         </tr>
                       );
@@ -704,10 +724,10 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   </tbody>
                 </table>
               </div>
-            ) : (
-              <p className="text-[10px] text-[#68645C]">No party-level vote and seat records are available for this election.</p>
-            )}
-          </div>
+            );
+          })() : (
+            <p className="text-[11px] text-[#68645C]">No party-level vote and seat records are available for this election.</p>
+          )}
         </div>
 
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3 lg:col-span-3">
