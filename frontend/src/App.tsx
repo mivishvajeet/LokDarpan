@@ -730,10 +730,11 @@ export const App: React.FC = () => {
             <p>
               <span className="font-devanagari font-bold text-[#171916]">लोकदर्पण</span>
               <span className="mx-1.5 text-[#B8B1A4]">·</span>
-              An independent hobby project created by{' '}
+              An independent civic-data initiative built with care by{' '}
               <a href="https://mivishvajeet.github.io/" target="_blank" rel="noreferrer" className="font-semibold text-[#A94332] underline decoration-[#D8B4A8] underline-offset-2 hover:text-[#7D3025]">
                 mivishvajeet
-              </a>.
+              </a>{' '}
+              — keeping six decades of Maharashtra’s democracy open, verifiable, and free.
             </p>
             <p>Not affiliated with any government institution or political party.</p>
           </div>

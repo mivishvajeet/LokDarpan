@@ -22,6 +22,7 @@ import { InteractiveChartTooltip } from './InteractiveChartTooltip';
 import { Hemicycle, HemicycleMode, HemicyclePreset } from './Hemicycle';
 import { PartyBreakthrough } from './PartyBreakthrough';
 import { PartyFlowChart } from './PartyFlowChart';
+import { PartySeatMatrix } from './PartySeatMatrix';
 
 interface PartyRiseFallProps {
   bundle: PartiesBundle;
@@ -513,6 +514,15 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           Showing <strong>{metricLabel[metric]}</strong> · Click any year on the chart to update the live <strong>Election Snapshot</strong> and stat strip above.
         </p>
       </section>
+
+      {/* Interactive Major Parties × Every Election (1962–2024) */}
+      <PartySeatMatrix
+        bundle={bundle}
+        partyMap={partyMap}
+        selectedYear={selectedYear}
+        onSelectYear={selectSnapshotYear}
+        onOpenPartyOnMap={onFilterPartyOnMap}
+      />
 
       {/* KEPT INTACT: Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
       <section id="pf-snapshot" className="scroll-mt-16 rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">

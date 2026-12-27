@@ -221,6 +221,7 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
         analytics={analytics}
         assetDist={assetDist}
         cabinets={cabinets}
+        districtMatrix={districtMatrix}
         onBack={() => openView('desk')}
         onJump={(target) => {
           const p = new URLSearchParams(window.location.search);
@@ -309,7 +310,7 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-1.5">
             <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A94332]">
-              Featured Long-Form Case Study · 5–7 min read
+              Featured Long-Form Case Study · 10 min read · 6 interactive charts
             </div>
             <h2 className="font-editorial text-[26px] font-semibold leading-snug text-[#171916]">
               Mapping Power: Six Decades of Maharashtra’s Political Evolution
