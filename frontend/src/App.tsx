@@ -440,6 +440,7 @@ export const App: React.FC = () => {
             byelections={byelections}
             bombay1957={bombay1957}
             strongholds={strongholds}
+            distGeoJson={distGeoJson}
             onFilterPartyOnMap={handleFilterPartyOnMap}
             onJumpToSeat={(yr, acKey) => {
               setSelectedYear(yr);
