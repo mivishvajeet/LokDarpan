@@ -43,14 +43,16 @@ import {
 import {
   CONTEXT_RAMPS,
   ContextMetricId,
+  DistrictAggSummary,
   MAP_THEMES,
   MapThemeId,
   MH_CITY_LABELS_GEOJSON,
   STRONGHOLD_PALETTE,
+  buildDistrictOverviewGeoJson,
   buildStyledAcGeoJson,
-  buildStyledDistrictGeoJson,
   createBaseStyle,
   ensureMapLibreWorker,
+  getFeatureBounds,
 } from '../lib/maplibreLayers';
 import { SourceTag } from './SourceTag';
 
@@ -151,6 +153,16 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
   const [contextMetric, setContextMetric] = useState<ContextMetricId>('literacy');
+  const [geoLevel, setGeoLevel] = useState<'ac' | 'district'>(() => {
+    if (typeof window === 'undefined') return 'ac';
+    return new URLSearchParams(window.location.search).get('view') === 'district' ? 'district' : 'ac';
+  });
+  const [focusedDistrict, setFocusedDistrict] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const d = new URLSearchParams(window.location.search).get('district');
+    return d ? d.trim() : null;
+  });
+  const urlZoomedRef = useRef<string | null>(null);
   const [closeThresh, setCloseThresh] = useState<3 | 5>(5);
   const [selectedMinistryId, setSelectedMinistryId] = useState<string>('2024');
   const [tooltip, setTooltip] = useState<{ x: number; y: number; html: string } | null>(null);
@@ -189,6 +201,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
       setMapTheme(params.get('theme') === 'dark' ? 'dark' : 'light');
+      setGeoLevel(params.get('view') === 'district' ? 'district' : 'ac');
+      const d = params.get('district');
+      setFocusedDistrict(d ? d.trim() : null);
       const rawCompare = params.get('compare');
       if (!rawCompare) {
         setCompareMode(false);
@@ -208,15 +223,44 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Sync theme/compare back into URL for shareable links.
+  // Sync theme/compare/view/district back into URL for shareable links.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (mapTheme === 'dark') p.set('theme', 'dark');
     else p.delete('theme');
+    if (geoLevel === 'district') p.set('view', 'district');
+    else p.delete('view');
+    if (focusedDistrict && geoLevel === 'ac') p.set('district', focusedDistrict);
+    else p.delete('district');
     if (compareMode) p.set('compare', compareYears ? `${compareYears[0]},${compareYears[1]}` : `${effectiveYear === 2024 ? 2019 : 2009},${effectiveYear}`);
     else p.delete('compare');
     window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
-  }, [mapTheme, compareMode, compareYears, effectiveYear]);
+  }, [mapTheme, geoLevel, focusedDistrict, compareMode, compareYears, effectiveYear]);
+
+  // Clear focused district when switching to pre-1978 grid years
+  useEffect(() => {
+    if (!hasPolygons && focusedDistrict) setFocusedDistrict(null);
+  }, [hasPolygons, focusedDistrict]);
+
+  // Auto-zoom once when opening a deep link with ?district=...
+  useEffect(() => {
+    if (!mapReady || !distGeoJson || !focusedDistrict || geoLevel !== 'ac') return;
+    if (urlZoomedRef.current === focusedDistrict) return;
+    const feat = distGeoJson.features?.find((f: any) => f.properties?.district === focusedDistrict);
+    const bounds = feat ? getFeatureBounds(feat) : null;
+    if (bounds && mapRef.current) {
+      urlZoomedRef.current = focusedDistrict;
+      mapRef.current.fitBounds(bounds, {
+        padding: {
+          top: 96,
+          bottom: 92,
+          left: window.innerWidth < 768 ? 24 : 280,
+          right: selectedSeatKey ? 490 : window.innerWidth < 768 ? 24 : 80,
+        },
+        duration: 0,
+      });
+    }
+  }, [mapReady, distGeoJson, focusedDistrict, geoLevel, selectedSeatKey]);
 
   // Auto-play slider (respects prefers-reduced-motion + configurable speed)
   useEffect(() => {
@@ -276,6 +320,87 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     return m;
   }, [strongholds]);
 
+  // Aggregate district-level stats: exact MLA seat count per district, party breakdown, avg turnout/swing/flips
+  const distSummaryMap = useMemo(() => {
+    const m = new Map<string, DistrictAggSummary>();
+    if (!yearData?.seats) return m;
+    const byDist = new Map<string, SeatResult[]>();
+    for (const s of yearData.seats) {
+      if (!s.district) continue;
+      const arr = byDist.get(s.district) || [];
+      arr.push(s);
+      byDist.set(s.district, arr);
+    }
+    byDist.forEach((seats, district) => {
+      const counts = new Map<string, number>();
+      let turnSum = 0;
+      let turnN = 0;
+      let swingSum = 0;
+      let swingN = 0;
+      let flipSum = 0;
+      let flipN = 0;
+      for (const s of seats) {
+        counts.set(s.winner_party, (counts.get(s.winner_party) || 0) + 1);
+        if (s.turnout_pct != null) {
+          turnSum += s.turnout_pct;
+          turnN += 1;
+        }
+        if (s.nda_vote_pct_change_pp != null) {
+          swingSum += s.nda_vote_pct_change_pp;
+          swingN += 1;
+        }
+        const sh = effectiveYear >= 2009 ? strongholdMap.get(s.ac_key) : undefined;
+        if (sh) {
+          flipSum += sh.flips;
+          flipN += 1;
+        }
+      }
+      const partyCounts = Array.from(counts.entries())
+        .map(([party, n]) => ({ party, seats: n }))
+        .sort((a, b) => b.seats - a.seats);
+      m.set(district, {
+        district,
+        total: seats.length,
+        leadParty: partyCounts[0]?.party ?? null,
+        leadSeats: partyCounts[0]?.seats ?? 0,
+        partyCounts,
+        avgTurnout: turnN > 0 ? turnSum / turnN : null,
+        avgSwing: swingN > 0 ? swingSum / swingN : null,
+        avgFlips: flipN > 0 ? flipSum / flipN : null,
+      });
+    });
+    return m;
+  }, [yearData, effectiveYear, strongholdMap]);
+
+  const drillIntoDistrict = (dname: string) => {
+    urlZoomedRef.current = dname;
+    setFocusedDistrict(dname);
+    setGeoLevel('ac');
+    const feat = distGeoJson?.features?.find((f: any) => f.properties?.district === dname);
+    const bounds = feat ? getFeatureBounds(feat) : null;
+    if (bounds && mapRef.current) {
+      mapRef.current.fitBounds(bounds, {
+        padding: {
+          top: 96,
+          bottom: 92,
+          left: window.innerWidth < 768 ? 24 : 280,
+          right: selectedSeatKey ? 490 : window.innerWidth < 768 ? 24 : 80,
+        },
+        duration: 500,
+      });
+    }
+  };
+
+  const resetToAllDistricts = () => {
+    urlZoomedRef.current = null;
+    setFocusedDistrict(null);
+    setGeoLevel('district');
+    mapRef.current?.fitBounds(MH_BOUNDS, {
+      padding: getMapPadding(window.innerWidth, Boolean(selectedSeatKey)),
+      duration: 450,
+    });
+  };
+
   const activeMinistry = useMemo(() => {
     const list = cabinetsTimeline?.ministries || [];
     return list.find((m) => m.id === selectedMinistryId) || list[list.length - 1] || null;
@@ -317,10 +442,12 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   }, [yearData, effectiveYear]);
 
   // Helper refs for tooltip closures
-  const ctxMapsRef = useRef({ distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear });
+  const ctxMapsRef = useRef({ distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear, distSummaryMap, geoLevel });
+  const drillIntoDistrictRef = useRef(drillIntoDistrict);
   useEffect(() => {
-    ctxMapsRef.current = { distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear };
-  }, [distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear]);
+    ctxMapsRef.current = { distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear, distSummaryMap, geoLevel };
+    drillIntoDistrictRef.current = drillIntoDistrict;
+  }, [distDemoMap, pcaMap, sugarMap, guardianMap, partyMap, strongholdMap, effectiveYear, distSummaryMap, geoLevel]);
 
   // 1. Initialize MapLibre GL JS once with reusable sources & GPU feature-state layers
   useEffect(() => {
@@ -424,6 +551,18 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         },
       });
 
+      // Subtle crisp district outlines drawn ON TOP of 288 ACs so users see district groupings!
+      map.addLayer({
+        id: 'dist-outline',
+        type: 'line',
+        source: 'dist-src',
+        paint: {
+          'line-color': '#171916',
+          'line-width': 1.05,
+          'line-opacity': 0.34,
+        },
+      });
+
       // Macro-region boundaries
       map.addLayer({
         id: 'reg-line',
@@ -488,32 +627,56 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         if (seat) onSelectSeatRef.current(seat);
       });
 
-      // District hover tooltip (context layer or pre-1978 fallback)
+      // District hover tooltip & click-to-drill into MLA seats
       map.on('mousemove', 'dist-fill', (e: maplibregl.MapLayerMouseEvent) => {
         const feat = e.features?.[0];
         if (!feat) return;
         const dname = String(feat.properties?.district || '');
-        const { distDemoMap: ddm, pcaMap: pcm, sugarMap: sgm, guardianMap: grm } = ctxMapsRef.current;
+        const {
+          distDemoMap: ddm,
+          pcaMap: pcm,
+          sugarMap: sgm,
+          guardianMap: grm,
+          distSummaryMap: dsm,
+          partyMap: pm,
+          geoLevel: gl,
+        } = ctxMapsRef.current;
         const dm = ddm.get(dname);
         const pc = pcm.get(dname);
         const sg = sgm.get(dname);
         const gm = grm.get(dname);
-        const html = `<div style="min-width:190px">
-          <div style="font-weight:700">${dname}</div>
-          <div style="font-size:11px;color:#52504A">${feat.properties?.region || ''}</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;margin-top:4px;line-height:1.45">
-            Pop 2011: ${dm?.population_2011?.toLocaleString('en-IN') ?? 'N/A'}<br/>
-            Literacy: ${dm?.literacy_pct ?? 'N/A'}% · Urban: ${dm?.urban_pct ?? 'N/A'}%<br/>
-            SC: ${pc?.sc_pct ?? '—'}% · ST: ${pc?.st_pct ?? '—'}% · Bud: ${pc?.buddhist_pct ?? '—'}%<br/>
-            Muslim: ${pc?.muslim_pct ?? '—'}% · Farm: ${pc?.farm_worker_pct_workers ?? '—'}%<br/>
-            LPG/PNG: ${pc?.lpg_png_hh_pct ?? '—'}% · Sex ratio: ${dm?.sex_ratio ?? 'N/A'}<br/>
-            Sugar mills: <strong>${sg?.factories ?? 0}</strong> (${sg?.total_tcd?.toLocaleString('en-IN') ?? 0} TCD)
-            ${gm ? `<br/>Guardian Min: ${gm.minister}` : ''}
+        const ds = dsm.get(dname);
+        map.getCanvas().style.cursor = 'pointer';
+        const partyChips = (ds?.partyCounts || [])
+          .slice(0, 5)
+          .map(
+            (p) =>
+              `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:6px"><span style="width:7px;height:7px;border-radius:999px;background:${partyColor(p.party, pm)}"></span>${p.party} <strong>${p.seats}</strong></span>`
+          )
+          .join('');
+        const html = `<div style="min-width:205px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <span style="font-weight:700;font-size:12px">${dname}</span>
+            ${ds ? `<span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:#EAE5DA;padding:1px 5px;border-radius:3px;font-weight:700">${ds.total} MLA seats</span>` : ''}
           </div>
+          <div style="font-size:10.5px;color:#52504A;margin-bottom:4px">${feat.properties?.region || ''}</div>
+          ${ds ? `<div style="font-size:10.5px;margin-bottom:4px;line-height:1.5">${partyChips}</div>` : ''}
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.45;color:#52504A">
+            ${ds?.avgTurnout != null ? `Avg turnout: <strong>${ds.avgTurnout.toFixed(1)}%</strong><br/>` : ''}
+            ${gl === 'district' ? '' : `Pop 2011: ${dm?.population_2011?.toLocaleString('en-IN') ?? 'N/A'} · Lit: ${dm?.literacy_pct ?? 'N/A'}%<br/>SC: ${pc?.sc_pct ?? '—'}% · ST: ${pc?.st_pct ?? '—'}% · Urban: ${dm?.urban_pct ?? '—'}%<br/>Sugar mills: <strong>${sg?.factories ?? 0}</strong>${gm ? ` · GM: ${gm.minister}` : ''}<br/>`}
+          </div>
+          <div style="margin-top:4px;font-size:9.5px;font-weight:700;color:#A94332">Click to zoom into ${ds?.total ?? ''} MLA constituencies →</div>
         </div>`;
         setTooltip({ x: e.point.x, y: e.point.y, html });
       });
-      map.on('mouseleave', 'dist-fill', () => setTooltip(null));
+      map.on('mouseleave', 'dist-fill', () => {
+        map.getCanvas().style.cursor = '';
+        setTooltip(null);
+      });
+      map.on('click', 'dist-fill', (e: maplibregl.MapLayerMouseEvent) => {
+        const dname = String(e.features?.[0]?.properties?.district || '');
+        if (dname) drillIntoDistrictRef.current(dname);
+      });
 
       setMapReady(true);
     });
@@ -558,6 +721,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     map.setPaintProperty('ac-line', 'line-color', theme.border);
     map.setPaintProperty('ac-state-line', 'line-color', theme.ink);
     map.setPaintProperty('dist-line', 'line-color', theme.border);
+    map.setPaintProperty('dist-outline', 'line-color', theme.ink);
     map.setPaintProperty('reg-line', 'line-color', theme.regionStroke);
     map.setPaintProperty('reg-line', 'line-width', layer === 'kingmakers' ? 1.8 : 1.0);
     map.setPaintProperty('reg-line', 'line-opacity', layer === 'kingmakers' ? 0.72 : 0.38);
@@ -568,11 +732,12 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     const map = mapRef.current;
     if (!map || !mapReady || !activeGeoJson || !distGeoJson) return;
 
-    const showDist = layer === 'context' || !hasPolygons;
-    const showAc = hasPolygons && layer !== 'context';
+    const showDist = geoLevel === 'district' || layer === 'context' || !hasPolygons;
+    const showAc = hasPolygons && geoLevel === 'ac' && layer !== 'context';
 
     map.setLayoutProperty('dist-fill', 'visibility', showDist ? 'visible' : 'none');
     map.setLayoutProperty('dist-line', 'visibility', showDist ? 'visible' : 'none');
+    map.setLayoutProperty('dist-outline', 'visibility', showAc && !filterParty ? 'visible' : 'none');
     map.setLayoutProperty('ac-fill', 'visibility', showAc ? 'visible' : 'none');
     map.setLayoutProperty('ac-line', 'visibility', showAc ? 'visible' : 'none');
     map.setLayoutProperty(
@@ -585,18 +750,21 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     map.setLayoutProperty('ac-state-line', 'visibility', showAc ? 'visible' : 'none');
     map.setLayoutProperty('reg-line', 'visibility', regionGeoJson ? 'visible' : 'none');
 
-    if (showDist) {
-      const styledDist = buildStyledDistrictGeoJson(
-        distGeoJson,
-        contextMetric,
-        distDemoMap,
-        pcaMap,
-        sugarMap,
-        theme,
-        hasPolygons
-      );
-      (map.getSource('dist-src') as maplibregl.GeoJSONSource | undefined)?.setData(styledDist);
-    }
+    // Always feed dist-src so subtle district outlines stay synced above ACs too
+    const styledDist = buildDistrictOverviewGeoJson(distGeoJson, {
+      layer,
+      distSummaryMap,
+      hubMap,
+      cmHomeRegion: electionMeta.cm_home_region,
+      contextMetric,
+      distDemoMap,
+      pcaMap,
+      sugarMap,
+      partyMap,
+      theme,
+      hasPolygons,
+    });
+    (map.getSource('dist-src') as maplibregl.GeoJSONSource | undefined)?.setData(styledDist);
 
     if (showAc) {
       const styledAc = buildStyledAcGeoJson(activeGeoJson, {
@@ -609,6 +777,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         cmHomeRegion: electionMeta.cm_home_region,
         strongholdMap,
         isPost2008: effectiveYear >= 2009,
+        focusedDistrict,
         partyMap,
         theme,
       });
@@ -625,6 +794,9 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     distGeoJson,
     regionGeoJson,
     hasPolygons,
+    geoLevel,
+    focusedDistrict,
+    distSummaryMap,
     layer,
     contextMetric,
     closeThresh,
@@ -683,8 +855,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    // City labels (hidden on cabinet & kingmakers layers to prevent collisions with pins/badges)
-    if (layer !== 'cabinet' && layer !== 'kingmakers') {
+    // City labels (hidden in district overview, cabinet & kingmakers layers to prevent collisions)
+    if (geoLevel !== 'district' && layer !== 'cabinet' && layer !== 'kingmakers') {
       MH_CITY_LABELS_GEOJSON.features.forEach((f) => {
         const el = document.createElement('div');
         el.style.cssText = `display:flex;align-items:center;gap:3px;pointer-events:none;white-space:nowrap;`;
@@ -694,6 +866,67 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           .setLngLat(f.geometry.coordinates as [number, number])
           .addTo(map);
         markersRef.current.push(m);
+      });
+    }
+
+    // District seat-count pill markers (clickable drill-down in Districts (35) mode)
+    if (hasPolygons && geoLevel === 'district' && distGeoJson && layer !== 'cabinet' && layer !== 'kingmakers') {
+      const SHORT_DIST: Record<string, string> = {
+        'Mumbai Suburban': 'Mumbai S',
+        'Mumbai City': 'Mumbai C',
+        'Chhatrapati Sambhajinagar': 'Sambhajinagar',
+        'Ahilyanagar': 'Ahilyanagar',
+        'Ratnagiri': 'Ratnagiri',
+        'Sindhudurg': 'Sindhudurg',
+      };
+      const OFFSETS: Record<string, [number, number]> = {
+        'Mumbai City': [-0.36, -0.14],
+        'Mumbai Suburban': [-0.28, 0.11],
+        'Thane': [0.18, 0.04],
+        'Gondia': [0.06, 0.06],
+        'Bhandara': [-0.04, -0.06],
+      };
+      distGeoJson.features.forEach((f: any) => {
+        const dname = f.properties?.district as string | undefined;
+        const lat = f.properties?.lat as number | undefined;
+        const lon = f.properties?.lon as number | undefined;
+        if (!dname || lat == null || lon == null) return;
+        const ds = distSummaryMap.get(dname);
+        if (!ds) return;
+        const shortName = SHORT_DIST[dname] || dname;
+        const [dlon, dlat] = OFFSETS[dname] || [0, 0];
+        const dotColor = ds.leadParty ? partyColor(ds.leadParty, partyMap) : '#64748B';
+        const isDark = mapTheme === 'dark';
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.title = `${dname}: ${ds.total} MLA constituencies — click to inspect seats`;
+        el.setAttribute('aria-label', `${dname}, ${ds.total} seats. Click to view constituencies.`);
+        el.style.cssText = `display:inline-flex;align-items:center;gap:3px;padding:1.5px 5px;border-radius:4px;border:1px solid ${
+          isDark ? 'rgba(244,241,233,0.28)' : 'rgba(23,25,22,0.22)'
+        };background:${isDark ? 'rgba(22,25,22,0.88)' : 'rgba(250,249,246,0.92)'};color:${
+          isDark ? '#F4F1E9' : '#171916'
+        };box-shadow:0 1px 3px rgba(0,0,0,0.12);cursor:pointer;white-space:nowrap;font-size:8.5px;line-height:1.2;font-weight:600;transition:transform 120ms ease,box-shadow 120ms ease;`;
+        el.innerHTML = `<span style="width:5px;height:5px;border-radius:999px;background:${dotColor};flex-shrink:0"></span><span>${shortName}</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;opacity:0.82">${ds.total}</span>`;
+        el.onmouseenter = () => {
+          el.style.transform = 'scale(1.08)';
+          el.style.zIndex = '50';
+          el.style.boxShadow = '0 3px 8px rgba(0,0,0,0.22)';
+        };
+        el.onmouseleave = () => {
+          el.style.transform = 'scale(1)';
+          el.style.zIndex = '';
+          el.style.boxShadow = '0 1px 3px rgba(0,0,0,0.12)';
+        };
+        el.onclick = (ev) => {
+          ev.stopPropagation();
+          drillIntoDistrictRef.current(dname);
+        };
+        markersRef.current.push(
+          new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat([lon + dlon, lat + dlat])
+            .addTo(map)
+        );
       });
     }
 
@@ -739,7 +972,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         );
       });
     }
-  }, [mapReady, theme, hasPolygons, layer, activeMinisters, seatsByKey, partyMap, regionGeoJson, regionalStats, electionMeta]);
+  }, [mapReady, theme, mapTheme, hasPolygons, geoLevel, distGeoJson, distSummaryMap, layer, activeMinisters, seatsByKey, partyMap, regionGeoJson, regionalStats, electionMeta]);
 
   // Ensure WebGL canvas resizes cleanly after returning from Compare overlay
   useEffect(() => {
@@ -871,12 +1104,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                   {mapTheme === 'light' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
                 </button>
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    urlZoomedRef.current = null;
+                    setFocusedDistrict(null);
                     mapRef.current?.fitBounds(MH_BOUNDS, {
                       padding: getMapPadding(window.innerWidth, Boolean(selectedSeatKey)),
                       duration: 450,
-                    })
-                  }
+                    });
+                  }}
                   title="Reset map extent"
                   aria-label="Reset map extent"
                   className="rounded border border-[#D6D3CB] bg-white p-0.5 text-[#171916] hover:bg-[#EFECE4]"
@@ -896,6 +1131,39 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                 Hide
               </button>
             </div>
+          </div>
+          {/* Geography Granularity Toggle: MLA Seats (288) vs Districts (35) */}
+          <div
+            className="mb-1.5 grid grid-cols-2 gap-0.5 rounded-md border border-[#D6D3CB] bg-[#EFECE4] p-0.5"
+            role="group"
+            aria-label="Map geography level"
+          >
+            <button
+              type="button"
+              onClick={() => setGeoLevel('ac')}
+              disabled={!hasPolygons}
+              className={`rounded px-1.5 py-1 text-[9.5px] font-semibold transition-colors whitespace-nowrap disabled:opacity-50 ${
+                geoLevel === 'ac'
+                  ? 'bg-[#171916] text-[#F4F1E9] shadow-sm'
+                  : 'text-[#171916] hover:bg-white/70'
+              }`}
+              title="View individual MLA constituency polygons"
+            >
+              Seats ({electionMeta.house_size})
+            </button>
+            <button
+              type="button"
+              onClick={resetToAllDistricts}
+              disabled={!hasPolygons}
+              className={`rounded px-1.5 py-1 text-[9.5px] font-semibold transition-colors whitespace-nowrap disabled:opacity-50 ${
+                geoLevel === 'district'
+                  ? 'bg-[#171916] text-[#F4F1E9] shadow-sm'
+                  : 'text-[#171916] hover:bg-white/70'
+              }`}
+              title="View 35 districts with MLA seat counts — click any district to drill down"
+            >
+              Districts (35)
+            </button>
           </div>
           <div className="flex flex-col gap-0.5">
             {(
@@ -975,6 +1243,11 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
         {/* Contextual Legend */}
         <div className="hidden sm:block rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2.5 py-2 text-[11px]  backdrop-blur-sm">
+          {geoLevel === 'district' && hasPolygons && (
+            <div className="mb-1.5 rounded border border-[#D6D3CB] bg-[#EFECE4]/80 px-1.5 py-1 text-[9.5px] leading-snug text-[#171916]">
+              <strong>District view:</strong> pill numbers show exact MLA seats. Click any district to drill down.
+            </div>
+          )}
           {layer === 'party' && (
             <div className="space-y-1">
               <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">Parties (opacity = vote %)</div>
@@ -1153,6 +1426,74 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         </>
         )}
       </div>
+
+      {/* Floating District Drilldown Breadcrumb Banner */}
+      {hasPolygons && geoLevel === 'ac' && focusedDistrict && !compareMode && (() => {
+        const ds = distSummaryMap.get(focusedDistrict);
+        if (!ds) return null;
+        return (
+          <div
+            className={`absolute left-3 right-3 md:right-auto md:left-1/2 md:-translate-x-1/2 top-[134px] md:top-3 z-[710] flex flex-wrap items-center gap-2 rounded-lg border border-[#171916] bg-[#FAF9F6]/97 px-3 py-1.5 shadow-md backdrop-blur-md ${
+              selectedSeatKey ? 'md:left-[calc(50%-230px)] md:max-w-[calc(100vw-740px)]' : 'md:max-w-[540px]'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={resetToAllDistricts}
+              className="rounded border border-[#D6D3CB] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#171916] hover:bg-[#EFECE4] whitespace-nowrap"
+            >
+              ← 35 Districts
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline gap-1.5">
+                <span className="truncate text-[12px] font-bold text-[#171916]">{focusedDistrict}</span>
+                <span className="text-[10px] font-semibold tabular text-[#8B3A2B] whitespace-nowrap">
+                  {ds.total} MLA {ds.total === 1 ? 'seat' : 'seats'}
+                </span>
+              </div>
+              <div className="mt-1 flex h-1.5 w-full min-w-[110px] overflow-hidden rounded-full bg-[#E7E4DC]">
+                {ds.partyCounts.map((pc) => (
+                  <div
+                    key={pc.party}
+                    style={{
+                      width: `${(pc.seats / ds.total) * 100}%`,
+                      backgroundColor: partyColor(pc.party, partyMap),
+                    }}
+                    title={`${pc.party}: ${pc.seats}`}
+                  />
+                ))}
+              </div>
+              <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[9.5px] tabular text-[#52504A]">
+                {ds.partyCounts.slice(0, 6).map((pc) => (
+                  <span key={pc.party} className="inline-flex items-center gap-1 font-medium text-[#171916]">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: partyColor(pc.party, partyMap) }} />
+                    {pc.party} {pc.seats}
+                  </span>
+                ))}
+                {ds.partyCounts.length > 6 && (
+                  <span className="text-[#77736B]">+{ds.partyCounts.length - 6} more</span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                urlZoomedRef.current = null;
+                setFocusedDistrict(null);
+                mapRef.current?.fitBounds(MH_BOUNDS, {
+                  padding: getMapPadding(window.innerWidth, Boolean(selectedSeatKey)),
+                  duration: 450,
+                });
+              }}
+              aria-label="Clear district focus"
+              title="Show all 288 constituencies"
+              className="rounded border border-[#D6D3CB] bg-white p-1 text-[#52504A] hover:bg-[#EFECE4] hover:text-[#171916]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        );
+      })()}
 
       {/* Subtle bottom-left status caption on desktop only when drawer closed? No, keep clean! */}
       {/* Ensure right padding of map keeps Sindhudurg clear on 1024-1280px */}

@@ -123,6 +123,8 @@ export const App: React.FC = () => {
     if (selectedSeatKey) p.set('seat', selectedSeatKey);
     if (cur.get('theme')) p.set('theme', cur.get('theme')!);
     if (cur.get('compare')) p.set('compare', cur.get('compare')!);
+    if (cur.get('view')) p.set('view', cur.get('view')!);
+    if (cur.get('district')) p.set('district', cur.get('district')!);
     const nextUrl = `${window.location.pathname}?${p.toString()}`;
 
     const previous = lastUrlStateRef.current;

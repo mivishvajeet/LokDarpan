@@ -249,6 +249,7 @@ export interface AcStyleArgs {
   cmHomeRegion: string;
   strongholdMap?: Map<string, StrongholdSeatRow>;
   isPost2008?: boolean;
+  focusedDistrict?: string | null;
   partyMap: Map<string, PartyInfo>;
   theme: MapThemeTokens;
 }
@@ -268,6 +269,7 @@ export function buildStyledAcGeoJson(rawGeoJson: any, args: AcStyleArgs): any {
     cmHomeRegion,
     strongholdMap,
     isPost2008,
+    focusedDistrict,
     partyMap,
     theme,
   } = args;
@@ -276,6 +278,8 @@ export function buildStyledAcGeoJson(rawGeoJson: any, args: AcStyleArgs): any {
     features: (rawGeoJson?.features || []).map((feat: any) => {
       const acKey = feat.properties?.ac_key as string;
       const seat = seatsByKey.get(acKey);
+      const seatDist = seat?.district || feat.properties?.district || null;
+      const outOfFocus = Boolean(focusedDistrict && seatDist !== focusedDistrict);
       let fill = theme.neutralFill;
       let opacity = 0.35;
       let isClose = false;
@@ -314,6 +318,11 @@ export function buildStyledAcGeoJson(rawGeoJson: any, args: AcStyleArgs): any {
         const vs = seat.winner_vote_pct ?? 40;
         fill = partyColor(seat.winner_party, partyMap);
         opacity = Math.max(0.32, Math.min(0.95, 0.28 + (vs - 20) / 55));
+      }
+
+      if (outOfFocus) {
+        opacity = Math.min(opacity, 0.14);
+        isClose = false;
       }
 
       return {
@@ -359,4 +368,119 @@ export function buildStyledDistrictGeoJson(
       };
     }),
   };
+}
+
+export interface DistrictAggSummary {
+  district: string;
+  total: number;
+  leadParty: string | null;
+  leadSeats: number;
+  partyCounts: { party: string; seats: number }[];
+  avgTurnout: number | null;
+  avgSwing: number | null;
+  avgFlips: number | null;
+}
+
+export function buildDistrictOverviewGeoJson(
+  distGeoJson: any,
+  args: {
+    layer: MapLayerId;
+    distSummaryMap: Map<string, DistrictAggSummary>;
+    hubMap: Map<string, { count: number; ministers: string[] }>;
+    cmHomeRegion: string;
+    contextMetric: ContextMetricId;
+    distDemoMap: Map<string, DistrictDemoRow>;
+    pcaMap: Map<string, CensusPcaDistrict>;
+    sugarMap: Map<string, { factories: number; total_tcd: number }>;
+    partyMap: Map<string, PartyInfo>;
+    theme: MapThemeTokens;
+    hasPolygons: boolean;
+  }
+): any {
+  const {
+    layer,
+    distSummaryMap,
+    hubMap,
+    cmHomeRegion,
+    contextMetric,
+    distDemoMap,
+    pcaMap,
+    sugarMap,
+    partyMap,
+    theme,
+    hasPolygons,
+  } = args;
+  return {
+    type: 'FeatureCollection',
+    features: (distGeoJson?.features || []).map((feat: any) => {
+      const dname = feat.properties?.district as string;
+      const ds = distSummaryMap.get(dname);
+      let fill = theme.neutralFill;
+      let opacity = 0.72;
+
+      if (layer === 'context' || !hasPolygons) {
+        fill = hasPolygons
+          ? contextDistrictColor(contextMetric, dname, distDemoMap, pcaMap, sugarMap, theme.neutralFill)
+          : theme.neutralFill;
+        opacity = hasPolygons ? 0.88 : 0.45;
+      } else if (layer === 'cabinet') {
+        const hCnt = hubMap.get(dname)?.count ?? 0;
+        fill = hCnt >= 3 ? '#A94332' : hCnt >= 1 ? '#D6A49A' : theme.neutralFill;
+        opacity = hCnt >= 1 ? 0.82 : 0.58;
+      } else if (layer === 'kingmakers') {
+        const reg = feat.properties?.region as string;
+        fill = (reg && REGION_STYLE_PALETTE[reg]) || theme.neutralFill;
+        opacity = reg === cmHomeRegion ? 0.78 : 0.34;
+      } else if (layer === 'swing') {
+        fill = ds?.avgSwing != null ? swingColor(ds.avgSwing) : theme.neutralFill;
+        opacity = 0.88;
+      } else if (layer === 'strongholds') {
+        if (ds?.avgFlips != null) {
+          const fl = Math.min(3, Math.max(0, Math.round(ds.avgFlips)));
+          fill = STRONGHOLD_PALETTE[fl]?.color || theme.neutralFill;
+          opacity = 0.88;
+        }
+      } else if (ds?.leadParty) {
+        const share = ds.total > 0 ? ds.leadSeats / ds.total : 0.5;
+        fill = partyColor(ds.leadParty, partyMap);
+        opacity = Math.max(0.38, Math.min(0.95, 0.34 + share * 0.62));
+      }
+
+      return {
+        type: 'Feature',
+        id: dname,
+        geometry: feat.geometry,
+        properties: {
+          ...feat.properties,
+          _fill: fill,
+          _opacity: opacity,
+          _seat_count: ds?.total ?? 0,
+        },
+      };
+    }),
+  };
+}
+
+export function getFeatureBounds(feature: any): [[number, number], [number, number]] | null {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const walk = (coords: any) => {
+    if (!Array.isArray(coords) || coords.length === 0) return;
+    if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+      if (coords[0] < minX) minX = coords[0];
+      if (coords[0] > maxX) maxX = coords[0];
+      if (coords[1] < minY) minY = coords[1];
+      if (coords[1] > maxY) maxY = coords[1];
+      return;
+    }
+    for (const c of coords) walk(c);
+  };
+  walk(feature?.geometry?.coordinates);
+  if (!Number.isFinite(minX)) return null;
+  return [
+    [minX, minY],
+    [maxX, maxY],
+  ];
 }
