@@ -41,6 +41,7 @@ interface HomeOverviewProps {
   onOpenCompare: () => void;
   onSelectSeat: (year: number, seat: SeatResult) => void;
   onOpenSources: () => void;
+  onOpenSearchPalette?: () => void;
 }
 
 const HOME_YEARS = [2024, 2019, 2014, 2009] as const;
@@ -63,6 +64,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
   onOpenCompare,
   onSelectSeat,
   onOpenSources,
+  onOpenSearchPalette,
 }) => {
   const [homeYear, setHomeYear] = useState<number>(2024);
   const [cache, setCache] = useState<Record<number, YearBundle>>(() =>
@@ -267,14 +269,14 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
   const med2024 = affidavitsBundle?.by_year?.['2024']?.median_assets_cr;
 
   return (
-    <div className="bg-white text-[#171916]">
+    <div className="w-full max-w-full overflow-x-hidden bg-white text-[#171916]">
       {/* =========================================================
           ABOVE-THE-FOLD: 3-COLUMN SWISS CIVIC-EDITORIAL SPLIT
           (inspired by diagramchasing.fun/sir/)
       ========================================================= */}
-      <section className="mx-auto grid max-w-[1600px] border-b border-[#E5E5E3] lg:h-[min(calc(100vh-56px),820px)] lg:grid-cols-[27%_46%_27%]">
+      <section className="mx-auto grid w-full max-w-[1600px] grid-cols-1 border-b border-[#E5E5E3] lg:h-[min(calc(100vh-56px),820px)] lg:grid-cols-[27%_46%_27%]">
         {/* Left Editorial Rail */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E5E5E3] p-5 sm:p-7 lg:border-b-0 lg:border-r">
+        <div className="flex min-w-0 flex-col justify-between gap-6 border-b border-[#E5E5E3] p-5 sm:p-7 lg:border-b-0 lg:border-r">
           <div className="space-y-5">
             <div>
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#77736A]">
@@ -383,7 +385,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
         </div>
 
         {/* Center Spatial Stage (Map | By Seats 288-Tile Cartogram) */}
-        <div className="relative flex flex-col justify-between border-b border-[#E5E5E3] bg-[#F4F4F2] p-4 sm:p-5 lg:border-b-0 lg:border-r">
+        <div className="relative flex min-w-0 flex-col justify-between border-b border-[#E5E5E3] bg-[#F4F4F2] p-4 sm:p-5 lg:border-b-0 lg:border-r">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex rounded-md border border-[#D8D8D4] bg-white p-0.5 text-[11px]">
               <button
@@ -511,16 +513,16 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
         </div>
 
         {/* Right Rail: Scrollable Ranked 35 Districts List with Mini Bars */}
-        <div className="flex flex-col p-4 sm:p-5 lg:h-full lg:overflow-hidden">
+        <div className="flex min-w-0 flex-col p-4 sm:p-5 lg:h-full lg:overflow-hidden">
           <button
             type="button"
-            onClick={() => onNavigateTab('browse')}
+            onClick={() => (onOpenSearchPalette ? onOpenSearchPalette() : onNavigateTab('browse'))}
             className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-[#E2E2E0] bg-[#F5F5F3] px-3 text-[12px] text-[#68645C] transition-colors hover:border-[#171916] hover:text-[#171916]"
           >
             <span className="inline-flex items-center gap-2">
               <Search className="h-3.5 w-3.5" /> Find a district or seat
             </span>
-            <kbd className="rounded border border-[#DCDAD3] bg-white px-1.5 py-0.5 font-mono text-[9.5px] text-[#77736A]">/</kbd>
+            <kbd className="rounded border border-[#DCDAD3] bg-white px-1.5 py-0.5 font-mono text-[9.5px] text-[#77736A]">⌘K</kbd>
           </button>
 
           <div className="mt-4 flex items-center justify-between gap-2 border-b border-[#E5E5E3] pb-2">

@@ -531,12 +531,12 @@ export const BrowseDirectory: React.FC<BrowseDirectoryProps> = ({
     };
 
     return (
-      <main className="min-h-[calc(100vh-56px)] bg-white text-[#171916]">
+      <main className="min-h-[calc(100vh-56px)] w-full max-w-full overflow-x-hidden bg-white text-[#171916]">
         {/* Asymmetric Split Hero (inspired by /sir/maharashtra) */}
         <section className="mx-auto max-w-[1260px] px-4 py-8 sm:px-6 lg:py-10">
-          <div className="grid gap-8 lg:grid-cols-[46%_1fr] lg:items-start">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[46%_1fr] lg:items-start">
             {/* Left Editorial Column */}
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <button
@@ -553,7 +553,9 @@ export const BrowseDirectory: React.FC<BrowseDirectoryProps> = ({
                     {distInfo?.region || 'Maharashtra'} · <strong>{dSeats.length}</strong> Assembly {dSeats.length === 1 ? 'seat' : 'seats'} · {browseYear} General Election
                   </p>
                 </div>
-                <MhLocator distGeoJson={distGeoJson} highlightDistrict={selectedDistrict} width={96} height={72} />
+                <div className="hidden sm:block">
+                  <MhLocator distGeoJson={distGeoJson} highlightDistrict={selectedDistrict} width={96} height={72} />
+                </div>
               </div>
 
               {/* Year Switcher */}
@@ -620,7 +622,7 @@ export const BrowseDirectory: React.FC<BrowseDirectoryProps> = ({
             </div>
 
             {/* Right Map / Equal-Area Seats Canvas */}
-            <div className="rounded-md border border-[#E2E2E0] bg-[#F4F4F2] p-4">
+            <div className="min-w-0 rounded-md border border-[#E2E2E0] bg-[#F4F4F2] p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex rounded-md border border-[#D8D8D4] bg-white p-0.5 text-[11px]">
                   <button
@@ -900,7 +902,7 @@ export const BrowseDirectory: React.FC<BrowseDirectoryProps> = ({
   // VIEW B: MINIMAL BROWSE DIRECTORY (inspired by /sir/browse)
   // =========================================================
   return (
-    <main className="min-h-[calc(100vh-56px)] bg-white text-[#171916]">
+    <main className="min-h-[calc(100vh-56px)] w-full max-w-full overflow-x-hidden bg-white text-[#171916]">
       {/* Centered Header + Single Wide Search Bar */}
       <div className="mx-auto max-w-[1160px] px-4 pt-9 pb-6 sm:px-6 text-center">
         <h1 className="text-[38px] sm:text-[44px] font-bold tracking-[-0.04em] leading-none text-[#171916]">
@@ -927,9 +929,9 @@ export const BrowseDirectory: React.FC<BrowseDirectoryProps> = ({
       </div>
 
       {/* Two-Pane Minimal Directory */}
-      <div className="mx-auto grid max-w-[1160px] gap-8 px-4 pb-16 sm:px-6 md:grid-cols-[220px_1fr]">
+      <div className="mx-auto grid max-w-[1160px] grid-cols-1 gap-8 px-4 pb-16 sm:px-6 md:grid-cols-[220px_1fr]">
         {/* Left Rail: Regions */}
-        <aside className="md:border-r md:border-[#EFECE7] md:pr-5">
+        <aside className="min-w-0 md:border-r md:border-[#EFECE7] md:pr-5">
           <div className="mb-2 px-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#77736A]">
             Regions
           </div>

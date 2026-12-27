@@ -1,6 +1,6 @@
 # VidhanAtlas (SattaGraph) — Maharashtra Electoral & Political Economy Platform (1960–2026)
 
-An end-to-end reproducible data pipeline and interactive editorial web application covering all 14 Maharashtra Legislative Assembly elections (1962–2024), 74 by-elections (1963–2026, including Baramati & Rahuri, May 2026), Chief Ministers and President's Rule periods (1960–2026), 4 consecutive ministries (`2014–2026`), CSDS–Lokniti survey estimates, official cooperative sugar mills (`mahasugar.in`), Census 2011 district demographics, and ADR/MyNeta affidavits (**as of 26 December 2026**).
+An end-to-end reproducible data pipeline and interactive editorial web application covering all 14 Maharashtra Legislative Assembly elections (1962–2024), 87 verified by-elections (1963–2026, including Baramati & Rahuri, May 2026), Chief Ministers and President's Rule periods (1960–2026), 4 consecutive ministries (`2014–2026`), CSDS–Lokniti survey estimates, official cooperative sugar mills (`mahasugar.in`), Census 2011 district demographics, and ADR/MyNeta affidavits (**as of 26 December 2026**).
 
 ## Quick Start
 
@@ -19,10 +19,10 @@ npm run build --prefix frontend
 ```
 
 ## Keyboard Shortcuts
-- `1`–`4` — Switch between the 4 main tabs (`Map Explorer`, `Party Rise & Fall`, `Caste, Cooperatives & Power`, `Ministers & Trees`)
-- `←` / `→` — Step election year backward/forward on **Map Explorer**
-- `/` — Focus global search (accepts old/new district names & Marathi spellings)
-- `Esc` — Close open drawer or Sources modal
+- `1`–`7` — Switch between tabs (`Home`, `Atlas`, `Browse`, `Parties`, `Cabinet`, `Networks`, `Research`)
+- `⌘K` / `Ctrl+K` / `/` — Open global command search palette across districts, constituencies, MLAs, CMs & parties
+- `←` / `→` — Step election year backward/forward on **Atlas**
+- `Esc` — Close open palette, drawer, or Sources modal
 
 ## Key Raw Sources (`data/raw/`)
 | File | Source | Coverage |
@@ -33,7 +33,7 @@ npm run build --prefix frontend
 | `TCPD_Maharashtra_AE.csv.gz` | TCPD Lok Dhaba (`tcpd-ld-data-archive`) | `1962–2019` (34,381 rows, full electors/turnout/ENP/`pid`/terms/turncoat/deposit lost + 68 by-elections) |
 | `AE_2023_2026.csv.gz` & `AE_byelections_2022_2026.csv.gz` | `in-rolls/eci_results` (ECI reports) | 2024 Assembly (4,424 candidates) + 6 by-elections (incl. Baramati & Rahuri 2026) |
 | `avkad_mh_2024_electors.csv` | ECI 2024 electors summary | Male, Female & Third-Gender electors for 288 ACs |
-| `myneta_{2014,2019,2024}_winners.html` | ADR / MyNeta (`myneta.info`) | 742 matched winners (assets, liabilities, pending cases) + 220 repeat-winner asset-growth pairs |
+| `myneta_{2014,2019,2024}_winners.html` | ADR / MyNeta (`myneta.info`) | 745 matched winners (assets, liabilities, pending cases) + 220 repeat-winner asset-growth pairs |
 | `india_districts_census_2011_pca.csv` | Census 2011 PCA (ORGI / GitHub mirror) | Official 35-district SC, ST, religion, cultivators, agri-labour & household infrastructure (`112,374,333` total pop) |
 | `mahasugar_factories.html` & `mahasugar_stat.html` | Sugar Commissionerate (`mahasugar.in`) | 252 cooperative mills across 26 districts + 2011–2016 profit/loss & FRP vs paid |
 | `wiki_mh_districts.json` & `wiki_{fadnavis1,mva,shinde,fadnavis3}.json` | Census 2011 & Maharashtra ministries | 36 district demographics, 4-ministry hub timeline (`2014–2026`), 42 Fadnavis III ministers & 36 Guardian Ministers |
@@ -56,6 +56,7 @@ npm run build --prefix frontend
 - Excel workbook: `data/exports/sattagraph_workbook.xlsx`
 - CSVs (15 tables): `data/exports/csv/*.csv`
 - Coverage report: `docs/DATA_COVERAGE_REPORT.md`
+- Research case study: [`docs/MAPPING_POWER_CASE_STUDY.md`](docs/MAPPING_POWER_CASE_STUDY.md)
 - Static app bundles: `frontend/public/data/` (45 JSON/GeoJSON files)
 
 ## Deployment

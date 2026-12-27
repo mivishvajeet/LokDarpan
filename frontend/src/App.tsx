@@ -40,6 +40,7 @@ import { SeatDrawer } from './components/SeatDrawer';
 import { ELECTION_YEARS } from './lib/constants';
 
 const HomeOverview = lazy(() => import('./components/HomeOverview').then((m) => ({ default: m.HomeOverview })));
+const CommandPalette = lazy(() => import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })));
 const BrowseDirectory = lazy(() => import('./components/BrowseDirectory').then((m) => ({ default: m.BrowseDirectory })));
 const PartyRiseFall = lazy(() => import('./components/PartyRiseFall').then((m) => ({ default: m.PartyRiseFall })));
 const CasteCabinetPower = lazy(() => import('./components/CasteCabinetPower').then((m) => ({ default: m.CasteCabinetPower })));
@@ -75,6 +76,7 @@ export const App: React.FC = () => {
   const [filterParty, setFilterParty] = useState<string | null>(null);
   const [focusPersonId, setFocusPersonId] = useState<string | null>(null);
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   // Core bundles
   const [meta, setMeta] = useState<MetaBundle | null>(null);
@@ -166,20 +168,27 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Keyboard navigation: 1-4 switch tabs, Left/Right step year on Map Explorer, / focuses search
+  // Keyboard navigation: 1-7 switch tabs, Cmd/Ctrl+K or / opens global palette, Left/Right steps year on Atlas
   useEffect(() => {
     const steps: (number | 'current')[] = [1962, 1967, 1972, 1978, 1980, 1985, 1990, 1995, 1999, 2004, 2009, 2014, 2019, 2024, 'current'];
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+        return;
+      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === '1') setActiveTab('map');
-      else if (e.key === '2') setActiveTab('parties');
-      else if (e.key === '3') setActiveTab('caste');
-      else if (e.key === '4') setActiveTab('trees');
-      else if (e.key === '5') setActiveTab('research');
+      if (e.key === '1') setActiveTab('home');
+      else if (e.key === '2') setActiveTab('map');
+      else if (e.key === '3') setActiveTab('browse');
+      else if (e.key === '4') setActiveTab('parties');
+      else if (e.key === '5') setActiveTab('caste');
+      else if (e.key === '6') setActiveTab('trees');
+      else if (e.key === '7') setActiveTab('research');
       else if (e.key === '/') {
         e.preventDefault();
-        (document.querySelector('header input[type="text"]') as HTMLInputElement | null)?.focus();
+        setPaletteOpen(true);
       } else if (activeTab === 'map' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         const idx = steps.indexOf(selectedYear);
         const nextIdx = e.key === 'ArrowRight' ? Math.min(steps.length - 1, idx + 1) : Math.max(0, idx - 1);
@@ -389,7 +398,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F1E9] text-[#171916]">
+    <div className={`min-h-screen w-full overflow-x-hidden text-[#171916] ${activeTab === 'map' ? 'bg-[#F4F1E9]' : 'bg-white'}`}>
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -440,6 +449,7 @@ export const App: React.FC = () => {
               setActiveTab('map');
             }}
             onOpenSources={() => setSourcesOpen(true)}
+            onOpenSearchPalette={() => setPaletteOpen(true)}
           />
         </Suspense>
       )}
@@ -631,6 +641,28 @@ export const App: React.FC = () => {
             setActiveTab('trees');
           }}
         />
+      )}
+
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            searchIndex={searchIndex}
+            districts={(distGeoJson?.features || [])
+              .map((f: any) => String(f.properties?.district || ''))
+              .filter(Boolean)
+              .sort((a: string, b: string) => a.localeCompare(b))}
+            onSelectSearch={handleSelectSearch}
+            onSelectDistrict={(district) => {
+              const p = new URLSearchParams(window.location.search);
+              p.set('tab', 'browse');
+              p.set('district', district);
+              window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+              setActiveTab('browse');
+            }}
+          />
+        </Suspense>
       )}
 
       {sourcesOpen && (

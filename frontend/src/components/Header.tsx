@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
             S
           </span>
           <span className="min-w-0 leading-none">
-            <span className="block font-editorial text-[17px] font-semibold tracking-[-0.035em] text-[#171916]">
+            <span className="hidden sm:block font-editorial text-[17px] font-semibold tracking-[-0.035em] text-[#171916]">
               SattaGraph
             </span>
             <span className="mt-1 hidden text-[8px] font-semibold uppercase tracking-[0.15em] text-[#77736A] sm:block">
