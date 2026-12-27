@@ -7,6 +7,8 @@ interface MaharashtraCartogramProps {
   partyMap: Map<string, PartyInfo>;
   metric?: 'party' | 'turnout';
   hoverSeatKey?: string | null;
+  highlightDistrict?: string | null;
+  spotlightParty?: string | null;
   onHoverSeat?: (seat: SeatResult | null) => void;
   onSelectSeat: (seat: SeatResult) => void;
 }
@@ -38,6 +40,8 @@ export const MaharashtraCartogram: React.FC<MaharashtraCartogramProps> = ({
   partyMap,
   metric = 'party',
   hoverSeatKey = null,
+  highlightDistrict = null,
+  spotlightParty = null,
   onHoverSeat,
   onSelectSeat,
 }) => {
@@ -73,7 +77,12 @@ export const MaharashtraCartogram: React.FC<MaharashtraCartogramProps> = ({
           const fill =
             metric === 'turnout' ? turnoutColor(s.turnout_pct) : partyColor(s.winner_party, partyMap);
           const isHover = hoverSeatKey === s.ac_key;
-          const dim = hoverSeatKey != null && !isHover;
+          const isDistMatch = !highlightDistrict || s.district === highlightDistrict;
+          const isPartyMatch = !spotlightParty || s.winner_party === spotlightParty;
+          const dim =
+            (hoverSeatKey != null && !isHover) ||
+            (highlightDistrict != null && !isDistMatch) ||
+            (spotlightParty != null && !isPartyMatch);
           return (
             <button
               key={s.ac_key}

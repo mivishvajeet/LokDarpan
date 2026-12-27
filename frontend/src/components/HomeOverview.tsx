@@ -77,6 +77,10 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
   const [metric, setMetric] = useState<'party' | 'turnout'>('party');
   const [rankSort, setRankSort] = useState<'turnout' | 'alpha' | 'seats'>('turnout');
   const [hoverSeat, setHoverSeat] = useState<SeatResult | null>(null);
+  const [hoverDistrict, setHoverDistrict] = useState<string | null>(null);
+  const [spotlightParty, setSpotlightParty] = useState<string | null>(null);
+  const [distQuery, setDistQuery] = useState('');
+  const [openGlossary, setOpenGlossary] = useState<'delim' | 'pedersen' | 'moran' | null>(null);
   const [quickAreas, setQuickAreas] = useState<string[]>(DEFAULT_QUICK_AREAS);
   const [pictoMode, setPictoMode] = useState<'coalition' | 'fortresses' | 'affidavits'>('coalition');
   const [citeTab, setCiteTab] = useState<'citation' | 'short'>('citation');
@@ -149,6 +153,27 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
     if (rankSort === 'seats') return list.sort((a, b) => b.total - a.total || a.district.localeCompare(b.district));
     return list.sort((a, b) => (b.avgTurnout ?? -1) - (a.avgTurnout ?? -1));
   }, [seats, rankSort]);
+
+  const filteredRankedDistricts = useMemo(() => {
+    const q = distQuery.trim().toLowerCase();
+    if (!q) return rankedDistricts;
+    return rankedDistricts.filter((d) => d.district.toLowerCase().includes(q) || d.region.toLowerCase().includes(q));
+  }, [rankedDistricts, distQuery]);
+
+  const spotlightBreakdown = useMemo(() => {
+    if (!spotlightParty) return [];
+    const c = new Map<string, number>();
+    seats.forEach((s) => {
+      if (s.winner_party === spotlightParty && s.region) {
+        const short = s.region
+          .replace('Konkan and Mumbai MMR', 'MMR')
+          .replace('Western Maharashtra', 'West')
+          .replace('North Maharashtra', 'North');
+        c.set(short, (c.get(short) || 0) + 1);
+      }
+    });
+    return Array.from(c.entries()).sort((a, b) => b[1] - a[1]);
+  }, [seats, spotlightParty]);
 
   const maxMetricVal = useMemo(() => {
     if (rankSort === 'seats') return Math.max(1, ...rankedDistricts.map((d) => d.total));
@@ -434,19 +459,29 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
                 aria-label={`${homeYear} Maharashtra Assembly constituency map`}
                 onMouseLeave={() => setHoverSeat(null)}
               >
-                {mapPaths.map((mp: any) => (
-                  <path
-                    key={mp.key}
-                    d={mp.d}
-                    fill={mp.fill}
-                    fillOpacity={hoverSeat && mp.seat && hoverSeat.ac_key !== mp.seat.ac_key ? 0.35 : mp.opacity}
-                    stroke={hoverSeat && mp.seat && hoverSeat.ac_key === mp.seat.ac_key ? '#171916' : '#FFFFFF'}
-                    strokeWidth={hoverSeat && mp.seat && hoverSeat.ac_key === mp.seat.ac_key ? 1.8 : 0.45}
-                    className="cursor-pointer transition-opacity"
-                    onMouseEnter={() => mp.seat && setHoverSeat(mp.seat)}
-                    onClick={() => mp.seat && onSelectSeat(homeYear, mp.seat)}
-                  />
-                ))}
+                {mapPaths.map((mp: any) => {
+                  const s = mp.seat as SeatResult | undefined;
+                  const dim =
+                    (hoverSeat && s && hoverSeat.ac_key !== s.ac_key) ||
+                    (hoverDistrict && (!s || s.district !== hoverDistrict)) ||
+                    (spotlightParty && (!s || s.winner_party !== spotlightParty));
+                  const hiStroke =
+                    (hoverSeat && s && hoverSeat.ac_key === s.ac_key) ||
+                    (hoverDistrict && s && s.district === hoverDistrict);
+                  return (
+                    <path
+                      key={mp.key}
+                      d={mp.d}
+                      fill={mp.fill}
+                      fillOpacity={dim ? 0.14 : mp.opacity}
+                      stroke={hiStroke ? '#171916' : '#FFFFFF'}
+                      strokeWidth={hiStroke ? 1.5 : 0.45}
+                      className="cursor-pointer transition-opacity duration-150"
+                      onMouseEnter={() => s && setHoverSeat(s)}
+                      onClick={() => s && onSelectSeat(homeYear, s)}
+                    />
+                  );
+                })}
                 {distBorders.map((db: any) => (
                   <path
                     key={db.key}
@@ -470,6 +505,8 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
                   partyMap={partyMap}
                   metric={metric}
                   hoverSeatKey={hoverSeat?.ac_key ?? null}
+                  highlightDistrict={hoverDistrict}
+                  spotlightParty={spotlightParty}
                   onHoverSeat={setHoverSeat}
                   onSelectSeat={(s) => onSelectSeat(homeYear, s)}
                 />
@@ -477,38 +514,69 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
             )}
           </div>
 
-          {/* Inline Legend + Hover Readout */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E2E2E0] bg-white px-3 py-2 text-[11px]">
-            {hoverSeat ? (
-              <div className="truncate">
-                <strong>#{hoverSeat.ac_no} {hoverSeat.ac_name}</strong>
-                <span className="text-[#68645C]"> · {hoverSeat.district} · </span>
-                <span className="font-semibold" style={{ color: partyColor(hoverSeat.winner_party, partyMap) }}>
-                  {hoverSeat.winner_party}
-                </span>{' '}
-                <span className="tabular">({fmtPct(hoverSeat.winner_vote_pct, 1)} · Turnout {fmtPct(hoverSeat.turnout_pct, 1)})</span>
-              </div>
-            ) : metric === 'party' ? (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px]">
-                {partyCounts.slice(0, 6).map((p) => (
-                  <span key={p.party} className="inline-flex items-center gap-1 font-medium">
-                    <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: partyColor(p.party, partyMap) }} />
-                    {p.party} <span className="tabular text-[#68645C]">{p.seats}</span>
+          {/* Inline Clickable Legend + Regional Spotlight + Hover Readout */}
+          <div className="rounded-md border border-[#E2E2E0] bg-white px-3 py-2 text-[11px] space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {hoverSeat ? (
+                <div className="truncate">
+                  <strong>#{hoverSeat.ac_no} {hoverSeat.ac_name}</strong>
+                  <span className="text-[#68645C]"> · {hoverSeat.district} · </span>
+                  <span className="font-semibold" style={{ color: partyColor(hoverSeat.winner_party, partyMap) }}>
+                    {hoverSeat.winner_party}
+                  </span>{' '}
+                  <span className="tabular">({fmtPct(hoverSeat.winner_vote_pct, 1)} · Turnout {fmtPct(hoverSeat.turnout_pct, 1)})</span>
+                </div>
+              ) : metric === 'party' ? (
+                <div className="flex flex-wrap items-center gap-1 text-[10.5px]">
+                  {partyCounts.slice(0, 6).map((p) => {
+                    const active = spotlightParty === p.party;
+                    return (
+                      <button
+                        key={p.party}
+                        type="button"
+                        onClick={() => setSpotlightParty((cur) => (cur === p.party ? null : p.party))}
+                        title={`Spotlight ${p.party} seats across Maharashtra`}
+                        className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition-colors ${
+                          active ? 'bg-[#171916] text-white' : 'hover:bg-[#F4F3EF]'
+                        }`}
+                      >
+                        <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: partyColor(p.party, partyMap) }} />
+                        {p.party} <span className={`tabular ${active ? 'text-white/80' : 'text-[#68645C]'}`}>{p.seats}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-[10.5px] tabular text-[#52504A]">
+                  <span>&lt;55%</span>
+                  <span className="flex h-2 w-24 overflow-hidden rounded-sm">
+                    {['#EDE0D4', '#E6C2A8', '#D9936D', '#C2613F', '#8C331E'].map((c) => (
+                      <span key={c} className="flex-1" style={{ backgroundColor: c }} />
+                    ))}
+                  </span>
+                  <span>70%+ turnout</span>
+                </div>
+              )}
+              <span className="hidden sm:inline text-[10px] text-[#77736A]">
+                {spotlightParty ? (
+                  <button type="button" onClick={() => setSpotlightParty(null)} className="font-semibold text-[#A94332] hover:underline">
+                    Clear {spotlightParty}
+                  </button>
+                ) : (
+                  'Click party to spotlight'
+                )}
+              </span>
+            </div>
+            {spotlightParty && spotlightBreakdown.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 border-t border-[#EFECE7] pt-1 text-[10px] tabular text-[#52504A]">
+                <span className="font-sans font-semibold text-[#171916]">{spotlightParty} by region:</span>
+                {spotlightBreakdown.map(([reg, cnt]) => (
+                  <span key={reg}>
+                    {reg} <strong className="text-[#171916]">{cnt}</strong>
                   </span>
                 ))}
               </div>
-            ) : (
-              <div className="flex items-center gap-2 text-[10.5px] tabular text-[#52504A]">
-                <span>&lt;55%</span>
-                <span className="flex h-2 w-24 overflow-hidden rounded-sm">
-                  {['#EDE0D4', '#E6C2A8', '#D9936D', '#C2613F', '#8C331E'].map((c) => (
-                    <span key={c} className="flex-1" style={{ backgroundColor: c }} />
-                  ))}
-                </span>
-                <span>70%+ turnout</span>
-              </div>
             )}
-            <span className="hidden sm:inline text-[10px] text-[#77736A]">Click any seat</span>
           </div>
         </div>
 
@@ -525,7 +593,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
             <kbd className="rounded border border-[#DCDAD3] bg-white px-1.5 py-0.5 font-mono text-[9.5px] text-[#77736A]">⌘K</kbd>
           </button>
 
-          <div className="mt-4 flex items-center justify-between gap-2 border-b border-[#E5E5E3] pb-2">
+          <div className="mt-3 flex items-center justify-between gap-2 border-b border-[#E5E5E3] pb-2">
             <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#68645C]">
               35 Districts
             </span>
@@ -551,18 +619,34 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
             </div>
           </div>
 
-          <div className="mt-1 flex-1 overflow-y-auto divide-y divide-[#F0EEE9] pr-1 max-h-[380px] lg:max-h-none">
-            {rankedDistricts.map((d) => {
+          <input
+            type="text"
+            value={distQuery}
+            onChange={(e) => setDistQuery(e.target.value)}
+            placeholder="Filter districts…"
+            aria-label="Filter ranked district list"
+            className="mt-2 h-7 w-full rounded border border-[#E5E5E3] bg-white px-2.5 text-[11px] text-[#171916] placeholder:text-[#9A968D] focus:border-[#171916] focus:outline-none"
+          />
+
+          <div
+            className="mt-1 flex-1 overflow-y-auto divide-y divide-[#F0EEE9] pr-1 max-h-[380px] lg:max-h-none"
+            onMouseLeave={() => setHoverDistrict(null)}
+          >
+            {filteredRankedDistricts.map((d) => {
               const barPct =
                 rankSort === 'seats'
                   ? (d.total / maxMetricVal) * 100
                   : ((d.avgTurnout ?? 0) / maxMetricVal) * 100;
+              const isHvr = hoverDistrict === d.district;
               return (
                 <button
                   key={d.district}
                   type="button"
+                  onMouseEnter={() => setHoverDistrict(d.district)}
                   onClick={() => onOpenDistrict(d.district)}
-                  className="group flex w-full items-center gap-2.5 py-2 text-left transition-colors hover:bg-[#FAF9F7] px-1 -mx-1 rounded"
+                  className={`group flex w-full items-center gap-2.5 py-2 text-left transition-colors px-1.5 -mx-1 rounded ${
+                    isHvr ? 'bg-[#F4F3EF]' : 'hover:bg-[#FAF9F7]'
+                  }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
@@ -668,8 +752,21 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
             Six decades in one atlas
           </h2>
           <p className="text-[15.5px] leading-[1.7] text-[#3F3D38]">
-            Most election tools are built for election night. SattaGraph is built for the morning after — and the sixty years before it. Across 14 general Assembly cycles (1962–2024), 87 verified by-elections, and 36 Chief Ministerial and President’s Rule periods, every seat is anchored to its true delimitation era so redrawn boundaries are never treated as identical places.
+            Most election tools are built for election night. SattaGraph is built for the morning after — and the sixty years before it. Across 14 general Assembly cycles (1962–2024), 87 verified by-elections, and 36 Chief Ministerial and President’s Rule periods, every seat is anchored to its true{' '}
+            <button
+              type="button"
+              onClick={() => setOpenGlossary((g) => (g === 'delim' ? null : 'delim'))}
+              className="border-b border-dotted border-[#A94332] font-medium text-[#171916] hover:text-[#A94332]"
+            >
+              delimitation era
+            </button>{' '}
+            so redrawn boundaries are never treated as identical places.
           </p>
+          {openGlossary === 'delim' && (
+            <div className="rounded-md border border-[#E2E2E0] bg-[#FAF9F7] px-4 py-3 text-[12.5px] leading-relaxed text-[#3F3D38]">
+              <strong>Delimitation (2008):</strong> India periodically redraws constituency borders to match population shifts. Maharashtra’s 288 seats were last redrawn in 2008, so SattaGraph never computes seat-level swing between 2004 and 2009.
+            </div>
+          )}
           <p className="text-[15.5px] leading-[1.7] text-[#3F3D38]">
             Rather than predicting outcomes, the observatory connects official results to regional cabinet weight, Census 2011 district demography, 252 registered cooperative sugar mills, and self-sworn ADR/MyNeta affidavits — keeping official counts, survey estimates, and missing values visibly distinct.
           </p>
@@ -704,12 +801,38 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
           <ul className="space-y-2.5 border-t border-[#E5E5E3] pt-5 text-[14px] leading-relaxed text-[#3F3D38]">
             {ped2024 && (
               <li>
-                <strong>Splits vs. swings:</strong> Raw 2019→2024 Pedersen volatility reached <strong className="tabular">{ped2024.pedersen_raw_pct}%</strong>, but falls to <strong className="tabular">{ped2024.pedersen_lineage_pct}%</strong> once split factions are harmonized back to parent lineages.
+                <strong>Splits vs. swings:</strong> Raw 2019→2024{' '}
+                <button
+                  type="button"
+                  onClick={() => setOpenGlossary((g) => (g === 'pedersen' ? null : 'pedersen'))}
+                  className="border-b border-dotted border-[#A94332] font-medium text-[#171916] hover:text-[#A94332]"
+                >
+                  Pedersen volatility
+                </button>{' '}
+                reached <strong className="tabular">{ped2024.pedersen_raw_pct}%</strong>, but falls to <strong className="tabular">{ped2024.pedersen_lineage_pct}%</strong> once split factions are harmonized back to parent lineages.
+                {openGlossary === 'pedersen' && (
+                  <div className="mt-1.5 rounded border border-[#E2E2E0] bg-[#FAF9F7] px-3 py-2 text-[12px] text-[#52504A]">
+                    <strong>Pedersen Volatility:</strong> Measures half the sum of absolute vote-share changes across all parties between two elections. High raw volatility after a party split reflects relabelling as well as voter movement.
+                  </div>
+                )}
               </li>
             )}
             {moran2024 && (
               <li>
-                <strong>Regional clustering:</strong> 2019→2024 alliance swings show significant positive spatial autocorrelation (<span className="tabular">Moran’s I = +{moran2024.global_morans_i}, p = {moran2024.p_perm}</span>) across 288 comparable polygons.
+                <strong>Regional clustering:</strong> 2019→2024 alliance swings show significant positive spatial autocorrelation (
+                <button
+                  type="button"
+                  onClick={() => setOpenGlossary((g) => (g === 'moran' ? null : 'moran'))}
+                  className="border-b border-dotted border-[#A94332] font-medium text-[#171916] hover:text-[#A94332]"
+                >
+                  Moran’s I
+                </button>{' '}
+                <span className="tabular">= +{moran2024.global_morans_i}, p = {moran2024.p_perm}</span>) across 288 comparable polygons.
+                {openGlossary === 'moran' && (
+                  <div className="mt-1.5 rounded border border-[#E2E2E0] bg-[#FAF9F7] px-3 py-2 text-[12px] text-[#52504A]">
+                    <strong>Moran’s I:</strong> Tests whether neighboring constituencies shifted in the same direction more often than random chance. Values near 0 indicate random scatter; positive values indicate regional waves.
+                  </div>
+                )}
               </li>
             )}
             {urbanCorr && (
@@ -765,6 +888,29 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
                 Launch 2019 vs 2024 <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </button>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-4 pt-1">
+            {(
+              [
+                ['parties', 'Parties', '62-year arcs & splits'],
+                ['caste', 'Cabinet', 'Portfolios, sugar & wealth'],
+                ['trees', 'Networks', '48 leaders · 34 links'],
+                ['research', 'Research', 'Briefs & data gaps'],
+              ] as [TabId, string, string][]
+            ).map(([tid, title, desc]) => (
+              <button
+                key={tid}
+                type="button"
+                onClick={() => onNavigateTab(tid)}
+                className="group rounded-md border border-[#E5E5E3] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#171916]"
+              >
+                <div className="flex items-center justify-between text-[13px] font-bold text-[#171916]">
+                  <span>{title}</span>
+                  <ArrowRight className="h-3 w-3 text-[#A8A49B] group-hover:text-[#171916]" />
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#77736A]">{desc}</div>
+              </button>
+            ))}
           </div>
         </section>
 

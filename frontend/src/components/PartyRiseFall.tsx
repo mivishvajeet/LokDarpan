@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -64,6 +66,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   onJumpToSeat,
 }) => {
   const [metric, setMetric] = useState<ChartMetric>('vote_share_pct');
+  const [chartType, setChartType] = useState<'line' | 'area'>('line');
+  const [hoverParty, setHoverParty] = useState<string | null>(null);
   const [activeParties, setActiveParties] = useState<string[]>(DEFAULT_ON);
   const [eraId, setEraId] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2024);
@@ -242,46 +246,128 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-[1280px] px-4 py-6 space-y-6">
-      {/* Editorial Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
-        <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">
-            Chapter II · Interactive Longitudinal Explorer
+    <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 space-y-8 bg-white">
+      {/* Swiss Civic-Editorial Header + Quick Jump Strip */}
+      <header className="space-y-5 border-b border-[#E5E5E3] pb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#77736A]">
+              Chapter II · Interactive Longitudinal Explorer
+            </div>
+            <h1 className="mt-1 text-[34px] sm:text-[42px] font-bold tracking-[-0.04em] leading-none text-[#171916]">
+              Party Rise and Fall
+            </h1>
+            <p className="mt-2 max-w-[680px] text-[13.5px] text-[#52504A]">
+              Explore 62 years of Maharashtra Assembly competition (1962–2024). Hover any party to spotlight its arc, switch Line vs. Stacked Area, click any year to sync the Snapshot, or inspect district breakthroughs below.
+            </p>
           </div>
-          <h1 className="font-editorial text-[32px] font-semibold tracking-tight text-[#171916] leading-tight">
-            Party Rise and Fall (1962–2024)
-          </h1>
-          <p className="mt-1 text-[13px] text-[#52504A]">
-            Click any party chip to toggle lines, zoom by era, or click any election year below to inspect its Vidhan Sabha arc, fragmentation, and gender representation.
-          </p>
+          <SourceTag label="Official TCPD Lok Dhaba / ECI" url="https://lokdhaba.ashoka.edu.in/" kind="official" />
         </div>
-        <SourceTag label="Official TCPD Lok Dhaba / ECI" url="https://lokdhaba.ashoka.edu.in/" kind="official" />
-      </div>
 
-      {/* Interactive Chart Card */}
-      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+        {/* Live 4-Number Editorial Stat Strip synced to selectedYear */}
+        {(() => {
+          const enpRow = bundle.statewide_enp[String(selectedYear)];
+          const galRow = gallagher.find((g) => g.year === selectedYear);
+          const volRow = bundle.pedersen_volatility.find((v) => v.to_year === selectedYear);
+          const houseSz = selectedYear === 1962 ? 264 : selectedYear <= 1972 ? 270 : 288;
+          return (
+            <div className="grid grid-cols-2 gap-4 border-t border-[#EFECE7] pt-4 sm:grid-cols-4">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">{selectedYear} House</div>
+                <div className="mt-0.5 text-[28px] font-bold tabular tracking-[-0.03em] text-[#171916]">{houseSz}</div>
+                <div className="text-[11px] text-[#68645C]">Elected seats · {yearSummary?.women_won ?? '—'} women MLAs</div>
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Vote ENP</div>
+                <div className="mt-0.5 text-[28px] font-bold tabular tracking-[-0.03em] text-[#171916]">{enpRow?.enp_votes ?? '—'}</div>
+                <div className="text-[11px] text-[#68645C]">Seat ENP: {enpRow?.enp_seats ?? '—'}</div>
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Lineage Volatility</div>
+                <div className="mt-0.5 text-[28px] font-bold tabular tracking-[-0.03em] text-[#171916]">
+                  {volRow ? `${volRow.pedersen_lineage_pct}%` : '—'}
+                </div>
+                <div className="text-[11px] text-[#68645C]">
+                  {volRow ? `Raw: ${volRow.pedersen_raw_pct}% (${volRow.from_year}→${String(volRow.to_year).slice(2)})` : 'Baseline cycle (1962)'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Gallagher Index</div>
+                <div className="mt-0.5 text-[28px] font-bold tabular tracking-[-0.03em] text-[#171916]">
+                  {galRow ? galRow.gallagher.toFixed(1) : '—'}
+                </div>
+                <div className="text-[11px] text-[#68645C]">FPTP vote→seat distortion</div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Section Anchor Pills */}
+        <nav className="flex flex-wrap items-center gap-1.5 text-[11px]" aria-label="Jump to section">
+          <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8E8B82]">Jump:</span>
+          {[
+            ['#pf-timeline', 'Timeline'],
+            ['#pf-snapshot', 'Election Snapshot'],
+            ['#pf-breakthrough', 'Where Parties Won'],
+            ['#pf-lineage', 'Lineage River'],
+            ['#pf-volatility', 'Volatility & Distortion'],
+          ].map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="rounded-full border border-[#E2E2E0] bg-[#FAF9F7] px-2.5 py-0.5 font-medium text-[#171916] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      {/* Interactive Longitudinal Timeline Card (Line | Stacked Area + Hover Spotlight) */}
+      <section id="pf-timeline" className="scroll-mt-16 rounded-md border border-[#E2E2E0] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Metric switcher */}
-          <div className="inline-flex flex-wrap rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
-            {(
-              [
-                ['vote_share_pct', 'Vote %'],
-                ['seat_share_pct', 'Seat %'],
-                ['won', 'Seats Won'],
-                ['strike_rate_pct', 'Strike %'],
-              ] as [ChartMetric, string][]
-            ).map(([k, lbl]) => (
-              <button
-                key={k}
-                onClick={() => setMetric(k)}
-                className={`rounded px-2.5 py-1 font-medium transition-colors ${
-                  metric === k ? 'bg-[#171916] text-[#FAF9F6]' : 'text-[#52504A] hover:text-[#171916]'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Metric switcher */}
+            <div className="inline-flex flex-wrap rounded-md border border-[#E2E2E0] bg-[#F5F5F3] p-0.5 text-[11px]">
+              {(
+                [
+                  ['vote_share_pct', 'Vote %'],
+                  ['seat_share_pct', 'Seat %'],
+                  ['won', 'Seats Won'],
+                  ['strike_rate_pct', 'Strike %'],
+                ] as [ChartMetric, string][]
+              ).map(([k, lbl]) => (
+                <button
+                  key={k}
+                  onClick={() => setMetric(k)}
+                  className={`rounded px-2.5 py-1 font-semibold transition-colors ${
+                    metric === k ? 'bg-[#171916] text-white' : 'text-[#52504A] hover:text-[#171916]'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+
+            {/* Line | Stacked Area switcher */}
+            {metric !== 'strike_rate_pct' && (
+              <div className="inline-flex rounded-md border border-[#E2E2E0] bg-[#F5F5F3] p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setChartType('line')}
+                  className={`rounded px-2.5 py-1 font-semibold ${chartType === 'line' ? 'bg-white text-[#171916]' : 'text-[#68645C]'}`}
+                >
+                  Lines
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartType('area')}
+                  className={`rounded px-2.5 py-1 font-semibold ${chartType === 'area' ? 'bg-white text-[#171916]' : 'text-[#68645C]'}`}
+                >
+                  Stacked Area
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Era zoom pills */}
@@ -292,8 +378,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 onClick={() => setEraId(e.id)}
                 className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   eraId === e.id
-                    ? 'border-[#171916] bg-[#171916] text-[#FAF9F6]'
-                    : 'border-[#D6D3CB] bg-white text-[#52504A] hover:border-[#171916]'
+                    ? 'border-[#171916] bg-[#171916] text-white'
+                    : 'border-[#E2E2E0] bg-white text-[#52504A] hover:border-[#171916]'
                 }`}
               >
                 {e.label}
@@ -302,21 +388,27 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           </div>
         </div>
 
-        {/* Toggleable Party Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 border-y border-[#EFECE4] py-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#52504A] mr-1">Compare Parties:</span>
+        {/* Toggleable + Hover-Spotlight Party Chips */}
+        <div className="flex flex-wrap items-center gap-1.5 border-y border-[#EFECE7] py-2.5" onMouseLeave={() => setHoverParty(null)}>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#68645C] mr-1">Hover to spotlight · Click to toggle:</span>
           {ALL_TRACKED.map((p) => {
             const on = activeParties.includes(p);
+            const dim = hoverParty != null && hoverParty !== p;
             return (
               <button
                 key={p}
                 onClick={() => toggleParty(p)}
+                onMouseEnter={() => on && setHoverParty(p)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-all ${
                   on
-                    ? 'border-transparent text-white '
-                    : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#52504A] hover:border-[#171916]'
+                    ? 'border-transparent text-white'
+                    : 'border-[#E2E2E0] bg-[#FAF9F7] text-[#52504A] hover:border-[#171916]'
                 }`}
-                style={on ? { backgroundColor: partyColor(p, partyMap) } : undefined}
+                style={
+                  on
+                    ? { backgroundColor: partyColor(p, partyMap), opacity: dim ? 0.3 : 1 }
+                    : undefined
+                }
               >
                 {p}
               </button>
@@ -326,8 +418,9 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             onClick={() => {
               setActiveParties(DEFAULT_ON);
               setEraId('all');
+              setHoverParty(null);
             }}
-            className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#52504A] hover:text-[#171916]"
+            className="ml-auto inline-flex items-center gap-1 text-[11px] text-[#68645C] hover:text-[#171916]"
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
@@ -335,57 +428,85 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
 
         <div className="h-[340px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              data={lineData}
-              margin={{ top: 12, right: 20, left: 0, bottom: 5 }}
-              onClick={(ev) => {
-                if (ev?.activeLabel) setSelectedYear(Number(ev.activeLabel));
-              }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E7E4DC" />
-              <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#52504A' }} />
-              <YAxis unit={metric === 'won' ? '' : '%'} tick={{ fontSize: 11, fill: '#52504A' }} />
-              <Tooltip content={<InteractiveChartTooltip suffix={metric === 'won' ? ' seats' : '%'} precision={2} />} />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
-              {era.min <= 2009 && era.max >= 2009 && (
-                <ReferenceLine x={2009} stroke="#78716C" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
-              )}
-              <ReferenceLine x={selectedYear} stroke="#171916" strokeWidth={1.5} strokeOpacity={0.35} />
-              {activeParties.map((p) => (
-                <Line
-                  key={p}
-                  type="monotone"
-                  dataKey={p}
-                  name={p}
-                  stroke={partyColor(p, partyMap)}
-                  strokeWidth={2.4}
-                  dot={{ r: 3.5, cursor: 'pointer' }}
-                  activeDot={{ r: 6 }}
-                  connectNulls={false}
-                  isAnimationActive={false}
-                />
-              ))}
-            </LineChart>
+            {chartType === 'area' && metric !== 'strike_rate_pct' ? (
+              <AreaChart
+                data={lineData}
+                margin={{ top: 12, right: 20, left: 0, bottom: 5 }}
+                onClick={(ev) => {
+                  if (ev?.activeLabel) setSelectedYear(Number(ev.activeLabel));
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" />
+                <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#52504A' }} />
+                <YAxis unit={metric === 'won' ? '' : '%'} tick={{ fontSize: 11, fill: '#52504A' }} />
+                <Tooltip content={<InteractiveChartTooltip suffix={metric === 'won' ? ' seats' : '%'} precision={2} />} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                {era.min <= 2009 && era.max >= 2009 && (
+                  <ReferenceLine x={2009} stroke="#78716C" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
+                )}
+                <ReferenceLine x={selectedYear} stroke="#171916" strokeWidth={1.5} strokeOpacity={0.45} />
+                {activeParties.map((p) => (
+                  <Area
+                    key={p}
+                    type="monotone"
+                    dataKey={p}
+                    name={p}
+                    stackId="1"
+                    stroke={partyColor(p, partyMap)}
+                    fill={partyColor(p, partyMap)}
+                    fillOpacity={hoverParty && hoverParty !== p ? 0.14 : 0.72}
+                    strokeOpacity={hoverParty && hoverParty !== p ? 0.2 : 1}
+                    isAnimationActive={false}
+                  />
+                ))}
+              </AreaChart>
+            ) : (
+              <LineChart
+                data={lineData}
+                margin={{ top: 12, right: 20, left: 0, bottom: 5 }}
+                onClick={(ev) => {
+                  if (ev?.activeLabel) setSelectedYear(Number(ev.activeLabel));
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" />
+                <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#52504A' }} />
+                <YAxis unit={metric === 'won' ? '' : '%'} tick={{ fontSize: 11, fill: '#52504A' }} />
+                <Tooltip content={<InteractiveChartTooltip suffix={metric === 'won' ? ' seats' : '%'} precision={2} />} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                {era.min <= 2009 && era.max >= 2009 && (
+                  <ReferenceLine x={2009} stroke="#78716C" strokeDasharray="4 4" label={{ value: 'Delimitation 2008', position: 'top', fontSize: 10, fill: '#52504A' }} />
+                )}
+                <ReferenceLine x={selectedYear} stroke="#171916" strokeWidth={1.5} strokeOpacity={0.4} />
+                {activeParties.map((p) => {
+                  const isSpot = hoverParty === p;
+                  const dim = hoverParty != null && !isSpot;
+                  return (
+                    <Line
+                      key={p}
+                      type="monotone"
+                      dataKey={p}
+                      name={p}
+                      stroke={partyColor(p, partyMap)}
+                      strokeWidth={isSpot ? 3.8 : 2.3}
+                      strokeOpacity={dim ? 0.16 : 1}
+                      dot={{ r: isSpot ? 4.5 : 3.2, cursor: 'pointer', strokeOpacity: dim ? 0.15 : 1 }}
+                      activeDot={{ r: 6 }}
+                      connectNulls={false}
+                      isAnimationActive={false}
+                    />
+                  );
+                })}
+              </LineChart>
+            )}
           </ResponsiveContainer>
         </div>
-        <p className="text-[11px] text-[#78716C]">
-          Showing <strong>{metricLabel[metric]}</strong> · Tip: Click any year on the chart (or strip below) to update the Hemicycle & stats panel.
+        <p className="text-[11px] text-[#77736A]">
+          Showing <strong>{metricLabel[metric]}</strong> · Click any year on the chart to update the live <strong>Election Snapshot</strong> and stat strip above.
         </p>
       </section>
 
-      {/* Interactive Party-to-Constituency Breakthrough Studio */}
-      <PartyBreakthrough
-        bundle={bundle}
-        strongholds={strongholds}
-        distGeoJson={distGeoJson}
-        partyMap={partyMap}
-        trackedParties={ALL_TRACKED}
-        onFilterPartyOnMap={onFilterPartyOnMap}
-        onJumpToSeat={onJumpToSeat}
-      />
-
-      {/* Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
-      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
+      {/* KEPT INTACT: Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
+      <section id="pf-snapshot" className="scroll-mt-16 rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-editorial text-[22px] font-semibold text-[#171916]">
             Election Snapshot — {selectedYear} Assembly
@@ -567,18 +688,43 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         </div>
       </section>
 
+      {/* Party-to-Constituency Breakthrough Studio (moved cleanly below Snapshot) */}
+      <div id="pf-breakthrough" className="scroll-mt-16 space-y-2">
+        <div className="flex items-center justify-between bg-[#F8EFEA] px-4 py-2">
+          <h2 className="text-[15px] font-bold tracking-[-0.02em] text-[#171916]">Where parties broke through (2009–2024)</h2>
+          <span className="text-[10.5px] font-semibold text-[#68645C]">Interactive district &amp; seat drilldown</span>
+        </div>
+        <PartyBreakthrough
+          bundle={bundle}
+          strongholds={strongholds}
+          distGeoJson={distGeoJson}
+          partyMap={partyMap}
+          trackedParties={ALL_TRACKED}
+          onFilterPartyOnMap={onFilterPartyOnMap}
+          onJumpToSeat={onJumpToSeat}
+        />
+      </div>
+
       {/* Party Lineage River */}
-      <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-editorial text-[20px] font-semibold text-[#171916]">
-            Party Lineage River — Splits & Mergers (1960–2026)
+      <section id="pf-lineage" className="scroll-mt-16 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F8EFEA] px-4 py-2">
+          <h2 className="text-[15px] font-bold tracking-[-0.02em] text-[#171916]">
+            Party Lineage River — Splits &amp; Mergers (1960–2026)
           </h2>
           <SourceTag label="ECI Orders / Legislature" url="https://www.eci.gov.in/" kind="official" />
         </div>
-        <PartyFlowChart edges={bundle.lineage_edges} partyMap={partyMap} onSelectParty={onFilterPartyOnMap} />
+        <div className="rounded-md border border-[#E2E2E0] bg-white p-5">
+          <PartyFlowChart edges={bundle.lineage_edges} partyMap={partyMap} onSelectParty={onFilterPartyOnMap} />
+        </div>
       </section>
 
       {/* Volatility, Deposits Forfeited & Women Representation */}
+      <div id="pf-volatility" className="scroll-mt-16 flex items-center justify-between bg-[#F8EFEA] px-4 py-2">
+        <h2 className="text-[15px] font-bold tracking-[-0.02em] text-[#171916]">
+          Volatility, Disproportionality &amp; Competition Indices
+        </h2>
+        <span className="text-[10.5px] font-semibold text-[#68645C]">Click any bar or year to sync Snapshot</span>
+      </div>
       <section className="grid gap-5 lg:grid-cols-3 items-start">
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
