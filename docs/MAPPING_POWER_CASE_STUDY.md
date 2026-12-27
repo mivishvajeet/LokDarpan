@@ -1,10 +1,10 @@
 # Mapping Power: Six Decades of Maharashtra’s Political Evolution
 
-*An independent computational political science study using **लोकदर्पण (LokDarpan)** — [github.com/mivishvajeet/SattaGraph](https://github.com/mivishvajeet/SattaGraph)*
+*An independent computational political science study using **लोकदर्पण (LokDarpan)** — [github.com/mivishvajeet/LokDarpan](https://github.com/mivishvajeet/LokDarpan)*
 
 > **We are not trying to predict who will come to power. We are trying to understand how political power has evolved, how it is distributed, and what the available evidence tells us about the forces surrounding it.**
 
-![Six cycles of Maharashtra Legislative Assembly results from 1980 to 2024, animated across pre-2008 and post-2008 constituency boundaries](assets/cs_maharashtra_evolution.gif)
+![Six cycles of Maharashtra Legislative Assembly results from 1980 to 2024, animated across pre-2008 and post-2008 constituency boundaries](assets/lokdarpan_evolution.gif)
 *Figure 1 — Animated evolution across six pivotal Maharashtra Assembly elections (1980, 1995, 2004, 2014, 2019, and 2024). Note the 2008 delimitation break separating pre-2008 polygons from post-2008 polygons; लोकदर्पण never computes seat-level swing across that boundary line.*
 
 ---
@@ -45,19 +45,15 @@ Everything inside लोकदर्पण revolves around a small set of open, 
 ### Electoral Evolution
 Raw seat counts tell only half of a democracy’s story. Under a first-past-the-post system, a modest shift in votes can produce a dramatic swing in seats. Tracking vote share, seat share, effective number of parties, disproportionality, deposits forfeited, and split-adjusted volatility side by side lets us separate genuine realignment from mechanical amplification.
 
-![Interactive Party Rise and Fall view from 1962 to 2024 with the 2008 delimitation break clearly marked and constituency-level breakthrough tracking](assets/cs_parties.png)
+![Interactive Party Rise and Fall view from 1962 to 2024 with the 2008 delimitation break clearly marked](assets/lokdarpan_parties.png)
 *Figure 2 — Party Rise and Fall (1962–2024) tracks vote share, seat share, seats won, and strike rate across all 14 Assembly cycles, with an explicit dashed line at the 2008 delimitation break and a district-to-constituency breakthrough explorer below.*
 
 ### Political Geography
 Boundaries are never neutral containers. Maharashtra elected 264 MLAs in 1962, 270 in 1967 and 1972, and 288 from 1978 onward — and those 288 seats were redrawn substantially in 2008. Treating “AC #201” in 2004 as the same place as “AC #201” in 2009 silently corrupts historical maps. लोकदर्पण enforces separate `(Delimitation_Era, AC_Key)` identities, lets readers move smoothly from **35 districts** (showing exact MLA seat counts per district) down into individual **288 constituencies**, and supports side-by-side historical comparison with explicit comparability warnings.
 
-![Maharashtra 2024 Assembly map showing all 288 constituencies overlaid with subtle district outlines, vote-share opacity ramp, and Arabian Sea cartographic framing](assets/cs_map_seats.png)
+![लोकदर्पण home overview with live 2024 seat map, equal-area cartogram toggle, and ranked 35-district directory](assets/lokdarpan_home.png)
 
-![District-level overview displaying all 35 Census 2011 districts with exact MLA seat counts and leading-party color indicators](assets/cs_map_districts.png)
-
-![Zoomed-in drilldown into Pune district highlighting all 21 MLA constituencies with collision-avoided labels, dimmed neighbors, and party seat breakdown](assets/cs_map_pune.png)
-
-![Side-by-side comparison of 2019 and 2024 Maharashtra Assembly elections with synchronized hover, flips mode, presets, and single-row seat-shift summary](assets/cs_compare.png)
+![Side-by-side comparison of 2019 and 2024 Maharashtra Assembly elections with synchronized hover and flips mode](assets/lokdarpan_compare.png)
 *Figure 3 — Multi-scale spatial exploration: (1) all 288 seats with subtle district outlines, (2) the 35-district overview showing exact MLA seat counts per district, (3) a drilldown into Pune’s 21 constituencies, and (4) synchronized side-by-side comparison of 2019 vs. 2024 highlighting 96 flipped seats.*
 
 ### Political Economy
@@ -66,13 +62,12 @@ For decades, political commentary on Maharashtra has pointed to cooperative suga
 ### Social Representation
 Democracy is about both *who votes* and *who sits at the cabinet table*. Because India’s Election Commission does not record votes by caste, लोकदर्पण draws a sharp visual boundary between three distinct kinds of evidence: official Census 2011 counts and SC/ST reserved-seat winners, litigated commission estimates (Gaikwad 2018 and Banthia 2022), and labelled post-poll survey estimates from CSDS–Lokniti (such as the published 2014 caste matrix and 2024 summary headlines, `n = 3,959`). Unreleased 2024 split-party survey cells remain explicitly blank.
 
-![Caste, Cooperatives and Cabinet Power overview showing the three-number lead strip, mandatory data-type distinction notice, regional cabinet disparity index, and sourced group shares](assets/cs_cabinet_overview.png)
+![Caste, Cooperatives and Cabinet Power overview showing weighted portfolios, regional disparity index, and survey estimates](assets/lokdarpan_cabinets.png)
 *Figure 4 — Cabinet Power & Representation pairs weighted ministerial portfolio shares against each region’s share of ruling MLAs, surfacing where executive influence concentrates relative to legislative seats.*
 
 ### Political Networks
 Elections are fought by party symbols, but governments are built by people — mentors, protégés, relatives, rivals, and leaders who switch camps. Using `NetworkX`, लोकदर्पण models curated leadership relationships as a typed, directed graph separating **mentorship** (solid), **family/kinship** (dashed), and **party migration** (dotted) links, each tied back to public legislative, affidavit, or press sources.
 
-![Interactive Ministers and Political Trees network graph showing mentorship, family/kinship, and party-migration links across 48 key Maharashtra leaders with degree and betweenness metrics](assets/cs_networks.png)
 *Figure 5 — Interactive political lineage explorer tracking 48 key leaders across 34 rendered network connections (with 37 typed source-tagged edge records spanning mentorship, kinship, and party migration), plus a verified 2025–2026 cabinet and by-election timeline below.*
 
 ### Political Accountability
@@ -144,7 +139,6 @@ Across the four elections sharing identical post-2008 boundaries, **47 of 288 co
 
 ### D. Urbanisation Strongly Tracks Turnout — Not Necessarily Alliance Control
 
-![Cross-Dataset Spatial and Wealth Lab showing the district scatterplot with OLS trendline, 3x3 bivariate choropleth, and 2014-2024 declared winner wealth distribution](assets/cs_cross_lab.png)
 *Figure 6 — Cross-Dataset Lab linking district structural indicators (`n = 35`) to 2024 turnout, a 3×3 bivariate choropleth, and nominal declared winner wealth distributions across 2014, 2019, and 2024.*
 
 Across Maharashtra’s 35 Census 2011 districts:
@@ -194,7 +188,7 @@ Credible public-interest data work earns trust by stating what it **cannot** pro
 2. **Ecological fallacy.** Knowing a district has a high farm-worker or Muslim or SC population share does **not** tell us how any individual voter in that district cast a ballot.
 3. **Affidavit disclosures require care.** Asset figures are reported in **nominal INR** (not adjusted for inflation) and rely on self-declarations; **pending criminal cases are accusations/charges, not convictions**.
 4. **Official tallies vs. surveys.** ECI never records votes by caste. Every caste vote-share figure is a survey estimate carrying sampling error and an explicit `CSDS–Lokniti` badge.
-5. **Known coverage gaps.** Pre-1978 constituency shapefiles (`1962–1972`) do not openly exist; the upstream TCPD pre-2008 GeoJSON contains a documented ~7.8 km southward shift; raw TCPD `1972` candidate records code all `1,196` rows as `'M'` (so `1972` women-MLA counts are reported as `null`, not zero); AC-level female turnout and village-level SHRUG v2.2 covariates require manual portal downloads; and unreleased 2024 split-party CSDS survey cells remain `NULL`.
+5. **Known coverage gaps & resolved forensic audits.** Pre-1978 constituency shapefiles (`1962–1972`) do not openly exist (confirmed against `india-geodata`); TCPD `pre2008Maps` carries a rigid Albers shift (`dx = −1,422.6 m, dy = +6,794.8 m`, raising IoU from `0.9388` to `0.9662` and outperforming Sukhtankar 2012 `0.9344`); ECI’s digitized `StatReport_MT_72.pdf` reports `56` women contestants (p. 14) yet stamps `SEX = M` on all `270` winners (pp. 6–12), so raw `1972` remains `null` alongside `23` verified women winners; all `29` pre-2014 ministries (`923` entries) are archived alongside `2014–2026`; AC-level female turnout and village-level SHRUG v2.2 covariates require manual portal downloads; and unreleased 2024 split-party CSDS survey cells remain `NULL`.
 
 ---
 
@@ -227,4 +221,4 @@ Political memory is surprisingly short. Within a few election cycles, landslides
 7. **Association for Democratic Reforms (ADR) & MyNeta** — Candidate self-sworn affidavits (`2014`, `2019`, `2024` winners); Prakash, Rockmore & Uppal (2019): [myneta.info/Maharashtra2024](https://www.myneta.info/Maharashtra2024/) · [adrindia.org](https://adrindia.org/)
 8. **CSDS–Lokniti Data Unit** — Published post-poll survey estimates (`2014` matrix & `2024` headlines): [lokniti.org](https://www.lokniti.org/)
 9. **Maharashtra Legislature Secretariat & PRS Legislative Research** — Cabinet transitions, legislative histories, and 2025–2026 reshuffle records: [mls.org.in](https://mls.org.in/) · [prsindia.org/mlatrack](https://prsindia.org/mlatrack)
-10. **लोकदर्पण (LokDarpan) Source Code & QA Reports** — Full Python pipeline, SQLite/PostgreSQL schemas, `DATA_COVERAGE_REPORT.md`, and `GEOMETRY_QA_REPORT.md`: [github.com/mivishvajeet/SattaGraph](https://github.com/mivishvajeet/SattaGraph)
+10. **लोकदर्पण (LokDarpan) Source Code & QA Reports** — Full Python pipeline, SQLite/PostgreSQL schemas, `DATA_COVERAGE_REPORT.md`, and `GEOMETRY_QA_REPORT.md`: [github.com/mivishvajeet/LokDarpan](https://github.com/mivishvajeet/LokDarpan)

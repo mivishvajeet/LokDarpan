@@ -1,19 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { serializeCsv } from '../lib/runtime-utils.mjs';
 import { ArrowUpRight, BookOpen, Check, Download, Share2 } from 'lucide-react';
 import {
+  AnalyticsBundle,
+  AssetDistributionBundle,
+  CabinetsBundle,
   CoverageBundle,
   DistrictMatrixBundle,
   MapLayerId,
+  PartiesBundle,
   StrongholdsBundle,
   TabId,
 } from '../types';
 import { SourceTag } from './SourceTag';
+import { CaseStudyBlog } from './CaseStudyBlog';
 
 interface ResearchDeskProps {
   coverage: CoverageBundle | null;
   districtMatrix: DistrictMatrixBundle | null;
   strongholds: StrongholdsBundle | null;
+  parties?: PartiesBundle | null;
+  analytics?: AnalyticsBundle | null;
+  assetDist?: AssetDistributionBundle | null;
+  cabinets?: CabinetsBundle | null;
   asOfDate: string;
   onJump: (target: { tab: TabId; year?: number | 'current'; layer?: MapLayerId }) => void;
   onOpenSources: () => void;
@@ -148,7 +157,7 @@ const BRIEFS: Brief[] = [
     hypothesis:
       'Digitised/georeferenced ECI 1978–2004 sheets or SHRUG ac07_id boundaries should replace the offset pre-2008 file once verified.',
     sourceLabel: 'Milestone 1 Geometry QA',
-    sourceUrl: 'https://github.com/mivishvajeet/SattaGraph/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md',
+    sourceUrl: 'https://github.com/mivishvajeet/LokDarpan/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md',
     ctaLabel: 'Compare 2004 vs 2009 boundaries',
     target: { tab: 'map', year: 2009, layer: 'party' },
   },
@@ -172,11 +181,56 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
   coverage,
   districtMatrix,
   strongholds,
+  parties = null,
+  analytics = null,
+  assetDist = null,
+  cabinets = null,
   asOfDate,
   onJump,
   onOpenSources,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState<'desk' | 'case-study'>(() => {
+    if (typeof window === 'undefined') return 'desk';
+    return new URLSearchParams(window.location.search).get('view') === 'case-study' ? 'case-study' : 'desk';
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      const v = new URLSearchParams(window.location.search).get('view');
+      setView(v === 'case-study' ? 'case-study' : 'desk');
+    };
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
+  const openView = (next: 'desk' | 'case-study') => {
+    setView(next);
+    const p = new URLSearchParams(window.location.search);
+    p.set('tab', 'research');
+    if (next === 'case-study') p.set('view', 'case-study');
+    else p.delete('view');
+    window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (view === 'case-study') {
+    return (
+      <CaseStudyBlog
+        parties={parties}
+        analytics={analytics}
+        assetDist={assetDist}
+        cabinets={cabinets}
+        onBack={() => openView('desk')}
+        onJump={(target) => {
+          const p = new URLSearchParams(window.location.search);
+          p.delete('view');
+          window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+          onJump(target);
+        }}
+      />
+    );
+  }
 
   const handleCopyShareLink = () => {
     const url = window.location.href;
@@ -270,14 +324,13 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
               <span><strong>87</strong> by-elections</span>
             </div>
           </div>
-          <a
-            href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/MAPPING_POWER_CASE_STUDY.md"
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={() => openView('case-study')}
             className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#171916] px-4 py-2 text-[12px] font-semibold text-white hover:opacity-90"
           >
-            Read full essay <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+            Read interactive story <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </section>
 
@@ -380,7 +433,7 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D6D3CB] pt-4">
           <p className="max-w-2xl text-[11.5px] leading-relaxed text-[#52504A]">Both district fields remain blank in the data. Overlap percentages describe geometric intersection only; they are not legal, historical, or administrative classifications.</p>
-          <a href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#171916] underline-offset-4 hover:underline">Read the source and methodology audit <ArrowUpRight className="h-3.5 w-3.5" /></a>
+          <a href="https://github.com/mivishvajeet/LokDarpan/blob/main/docs/HISTORICAL_GEOGRAPHY_INTEGRITY.md" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#171916] underline-offset-4 hover:underline">Read the source and methodology audit <ArrowUpRight className="h-3.5 w-3.5" /></a>
         </div>
       </section>
 

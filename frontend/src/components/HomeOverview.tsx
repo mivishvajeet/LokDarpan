@@ -276,7 +276,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
 
   const citationText =
     citeTab === 'citation'
-      ? `लोकदर्पण (LokDarpan): Maharashtra Electoral & Political Economy Observatory (1960–2026). Updated 2026-12-27. Compiled from ECI (incl. StatReport_MT_72.pdf), TCPD Lok Dhaba, DataMeet India_AC (CC BY 2.5 India), Census 2011 PCA, mahasugar.in, ADR/MyNeta, and 29 pre-2014 Wikipedia Council of Ministers archives. https://github.com/mivishvajeet/SattaGraph`
+      ? `लोकदर्पण (LokDarpan): Maharashtra Electoral & Political Economy Observatory (1960–2026). Updated 2026-12-27. Compiled from ECI (incl. StatReport_MT_72.pdf), TCPD Lok Dhaba, DataMeet India_AC (CC BY 2.5 India), Census 2011 PCA, mahasugar.in, ADR/MyNeta, and 29 pre-2014 Wikipedia Council of Ministers archives. https://github.com/mivishvajeet/LokDarpan`
       : `Source: लोकदर्पण · ECI / TCPD / DataMeet / Census 2011 / ADR / mahasugar.in (2026-12-27)`;
 
   const copyCitation = () => {
@@ -947,14 +947,20 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
                 Why we built लोकदर्पण, what six decades of data actually show about party splits, sugar cooperatives, and legislator wealth — and why we avoid election prediction.
               </p>
             </div>
-            <a
-              href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/MAPPING_POWER_CASE_STUDY.md"
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => {
+                const p = new URLSearchParams(window.location.search);
+                p.set('tab', 'research');
+                p.set('view', 'case-study');
+                window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+                onNavigateTab('research');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#171916] px-4 py-2 text-[12px] font-semibold text-white hover:opacity-90"
             >
-              Read essay <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+              Read interactive essay <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </section>
 

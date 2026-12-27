@@ -648,6 +648,10 @@ export const App: React.FC = () => {
             coverage={coverage}
             districtMatrix={districtMatrix}
             strongholds={strongholds}
+            parties={parties}
+            analytics={analytics}
+            assetDist={assetDist}
+            cabinets={cabinets}
             asOfDate={meta.as_of_date}
             onOpenSources={() => setSourcesOpen(true)}
             onJump={(target) => {
