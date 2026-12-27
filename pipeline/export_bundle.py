@@ -375,7 +375,7 @@ def export_all(
     _write_json(FRONTEND_DATA_DIR / "coverage.json", {"as_of_date": AS_OF_DATE, "table_counts": table_counts, "items": cov_rows})
 
     md = [
-        "# SattaGraph Data Coverage Report",
+        "# लोकदर्पण Data Coverage Report",
         f"\n**As of:** {AS_OF_DATE}  |  **Retrieved:** {RETRIEVED_ON}\n",
         "## Row Counts by Table\n",
         "| Table | Rows |",

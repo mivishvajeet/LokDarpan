@@ -65,6 +65,10 @@
     font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
   }
 
+  .font-devanagari {
+    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+  }
+
   .tabular {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;

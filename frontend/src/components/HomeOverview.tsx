@@ -276,8 +276,8 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
 
   const citationText =
     citeTab === 'citation'
-      ? `SattaGraph (VidhanAtlas): Maharashtra Electoral & Political Economy Observatory (1960–2026). As of ${meta.as_of_date}. Compiled from ECI, TCPD Lok Dhaba, DataMeet India_AC (CC BY 2.5 India), Census 2011 PCA, mahasugar.in, and ADR/MyNeta. https://github.com/mivishvajeet/SattaGraph`
-      : `Source: SattaGraph (VidhanAtlas) · ECI / TCPD / DataMeet / Census 2011 / ADR (${meta.as_of_date})`;
+      ? `लोकदर्पण: Maharashtra Electoral & Political Economy Observatory (1960–2026). As of ${meta.as_of_date}. Compiled from ECI, TCPD Lok Dhaba, DataMeet India_AC (CC BY 2.5 India), Census 2011 PCA, mahasugar.in, and ADR/MyNeta. https://github.com/mivishvajeet/SattaGraph`
+      : `Source: लोकदर्पण · ECI / TCPD / DataMeet / Census 2011 / ADR (${meta.as_of_date})`;
 
   const copyCitation = () => {
     navigator.clipboard?.writeText(citationText).then(() => {
@@ -752,7 +752,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
             Six decades in one atlas
           </h2>
           <p className="text-[15.5px] leading-[1.7] text-[#3F3D38]">
-            Most election tools are built for election night. SattaGraph is built for the morning after — and the sixty years before it. Across 14 general Assembly cycles (1962–2024), 87 verified by-elections, and 36 Chief Ministerial and President’s Rule periods, every seat is anchored to its true{' '}
+            Most election tools are built for election night. लोकदर्पण is built for the morning after — and the sixty years before it. Across 14 general Assembly cycles (1962–2024), 87 verified by-elections, and 36 Chief Ministerial and President’s Rule periods, every seat is anchored to its true{' '}
             <button
               type="button"
               onClick={() => setOpenGlossary((g) => (g === 'delim' ? null : 'delim'))}
@@ -764,7 +764,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
           </p>
           {openGlossary === 'delim' && (
             <div className="rounded-md border border-[#E2E2E0] bg-[#FAF9F7] px-4 py-3 text-[12.5px] leading-relaxed text-[#3F3D38]">
-              <strong>Delimitation (2008):</strong> India periodically redraws constituency borders to match population shifts. Maharashtra’s 288 seats were last redrawn in 2008, so SattaGraph never computes seat-level swing between 2004 and 2009.
+              <strong>Delimitation (2008):</strong> India periodically redraws constituency borders to match population shifts. Maharashtra’s 288 seats were last redrawn in 2008, so लोकदर्पण never computes seat-level swing between 2004 and 2009.
             </div>
           )}
           <p className="text-[15.5px] leading-[1.7] text-[#3F3D38]">
@@ -952,7 +952,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
       <footer className="border-t border-[#E5E5E3] bg-[#F6F6F4] px-5 py-8 text-[12px] text-[#68645C]">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="font-bold text-[#171916]">SattaGraph (VidhanAtlas)</span> · Independent public-interest research project. Not affiliated with any government body or political party.
+            <span className="font-devanagari font-bold text-[#171916]">लोकदर्पण</span> · Independent public-interest research project. Not affiliated with any government body or political party.
           </div>
           <div className="flex flex-wrap items-center gap-4 text-[11.5px]">
             <button type="button" onClick={() => onNavigateTab('map')} className="hover:text-[#171916]">Atlas</button>

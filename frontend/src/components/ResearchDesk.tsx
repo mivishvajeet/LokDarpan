@@ -224,7 +224,7 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E3] pb-5">
         <div>
           <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#77736A]">
-            Chapter V · Observatory Dispatches
+            लोकदर्पण Research Desk · Chapter V
           </div>
           <h1 className="mt-1 text-[34px] sm:text-[42px] font-bold tracking-[-0.04em] leading-none text-[#171916]">
             Research Desk
@@ -261,7 +261,7 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
               Mapping Power: Six Decades of Maharashtra’s Political Evolution
             </h2>
             <p className="text-[13px] leading-relaxed text-[#463F38]">
-              An independent computational political science essay tracing electoral volatility, boundary shifts, cooperative sugar economies, declared legislator wealth, and why SattaGraph avoids prediction in favor of verifiable public evidence.
+              An independent computational political science essay tracing electoral volatility, boundary shifts, cooperative sugar economies, declared legislator wealth, and why लोकदर्पण avoids prediction in favor of verifiable public evidence.
             </p>
             <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-[11px] tabular font-medium text-[#52504A]">
               <span><strong>14</strong> Assembly cycles (1962–2024)</span>

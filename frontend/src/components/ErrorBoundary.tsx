@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   componentDidCatch(error: Error) {
-    console.error('SattaGraph UI boundary caught error:', error);
+    console.error('लोकदर्पण UI boundary caught error:', error);
   }
 
   render() {

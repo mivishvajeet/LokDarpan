@@ -1,4 +1,4 @@
-# SattaGraph Data Coverage Report
+# लोकदर्पण Data Coverage Report
 
 **As of:** 2026-12-26  |  **Retrieved:** 2026-12-26
 

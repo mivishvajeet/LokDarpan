@@ -1,6 +1,6 @@
 /**
  * Reusable MapLibre GL JS cartographic themes, layer manager & data-driven styling
- * for SattaGraph / VidhanAtlas (Milestone 2).
+ * for लोकदर्पण (Milestone 2).
  *
  * Uses zero external raster tiles: renders crisp, offline-ready vector layers
  * directly on the editorial Archive Paper / Dark Observatory canvas.
@@ -220,7 +220,7 @@ export function createBaseStyle(theme: MapThemeId): StyleSpecification {
   const t = MAP_THEMES[theme];
   return {
     version: 8,
-    name: `SattaGraph Observatory (${theme})`,
+    name: `लोकदर्पण Observatory (${theme})`,
     sources: {},
     layers: [
       {

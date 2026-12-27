@@ -1,11 +1,11 @@
 # Mapping Power: Six Decades of Maharashtra’s Political Evolution
 
-*An independent computational political science study using **SattaGraph (VidhanAtlas)** — [github.com/mivishvajeet/SattaGraph](https://github.com/mivishvajeet/SattaGraph)*
+*An independent computational political science study using **लोकदर्पण (LokDarpan)** — [github.com/mivishvajeet/SattaGraph](https://github.com/mivishvajeet/SattaGraph)*
 
 > **We are not trying to predict who will come to power. We are trying to understand how political power has evolved, how it is distributed, and what the available evidence tells us about the forces surrounding it.**
 
 ![Six cycles of Maharashtra Legislative Assembly results from 1980 to 2024, animated across pre-2008 and post-2008 constituency boundaries](assets/cs_maharashtra_evolution.gif)
-*Figure 1 — Animated evolution across six pivotal Maharashtra Assembly elections (1980, 1995, 2004, 2014, 2019, and 2024). Note the 2008 delimitation break separating pre-2008 polygons from post-2008 polygons; SattaGraph never computes seat-level swing across that boundary line.*
+*Figure 1 — Animated evolution across six pivotal Maharashtra Assembly elections (1980, 1995, 2004, 2014, 2019, and 2024). Note the 2008 delimitation break separating pre-2008 polygons from post-2008 polygons; लोकदर्पण never computes seat-level swing across that boundary line.*
 
 ---
 
@@ -23,13 +23,13 @@ Look closely at a map of Maharashtra’s 288 constituencies across decades and y
 
 Most public election tools are built for **election night**, not for **long-term understanding**. They show who won in 2024, colour a map, and stop there. When a researcher, student, or journalist tries to ask a harder historical question — *did Maharashtra really become more volatile in 2024, or did two major party splits just split the labels?* — the data required to answer honestly sits scattered across dozens of disconnected sources: Election Commission PDFs, academic CSV archives, separate shapefiles drawn before and after 2008, state cooperative commission HTML tables, Census abstracts, and self-sworn candidate affidavit pages.
 
-**SattaGraph (VidhanAtlas)** was built to turn that fragmented public record into a single, reproducible, transparent political observatory. Rather than chasing forecasts or opinion polls, the project connects electoral results directly to boundary history, regional cabinet power, demographic structure, cooperative sugar institutions, leadership lineages, and financial disclosures — keeping every missing value explicitly marked as unavailable rather than smoothed over with guesses.
+**लोकदर्पण (LokDarpan)** was built to turn that fragmented public record into a single, reproducible, transparent political observatory. Rather than chasing forecasts or opinion polls, the project connects electoral results directly to boundary history, regional cabinet power, demographic structure, cooperative sugar institutions, leadership lineages, and financial disclosures — keeping every missing value explicitly marked as unavailable rather than smoothed over with guesses.
 
 ---
 
 ## 3. The Central Research Questions
 
-Everything inside SattaGraph revolves around a small set of open, testable questions:
+Everything inside लोकदर्पण revolves around a small set of open, testable questions:
 
 1. **Change vs. relabelling:** How much of Maharashtra’s recent electoral turbulence reflects voters changing parties versus historic parties splitting into rival factions?
 2. **Spatial structure:** Do electoral swings happen uniformly across the state, or do neighbouring constituencies move together in statistically detectable regional waves?
@@ -49,7 +49,7 @@ Raw seat counts tell only half of a democracy’s story. Under a first-past-the-
 *Figure 2 — Party Rise and Fall (1962–2024) tracks vote share, seat share, seats won, and strike rate across all 14 Assembly cycles, with an explicit dashed line at the 2008 delimitation break and a district-to-constituency breakthrough explorer below.*
 
 ### Political Geography
-Boundaries are never neutral containers. Maharashtra elected 264 MLAs in 1962, 270 in 1967 and 1972, and 288 from 1978 onward — and those 288 seats were redrawn substantially in 2008. Treating “AC #201” in 2004 as the same place as “AC #201” in 2009 silently corrupts historical maps. SattaGraph enforces separate `(Delimitation_Era, AC_Key)` identities, lets readers move smoothly from **35 districts** (showing exact MLA seat counts per district) down into individual **288 constituencies**, and supports side-by-side historical comparison with explicit comparability warnings.
+Boundaries are never neutral containers. Maharashtra elected 264 MLAs in 1962, 270 in 1967 and 1972, and 288 from 1978 onward — and those 288 seats were redrawn substantially in 2008. Treating “AC #201” in 2004 as the same place as “AC #201” in 2009 silently corrupts historical maps. लोकदर्पण enforces separate `(Delimitation_Era, AC_Key)` identities, lets readers move smoothly from **35 districts** (showing exact MLA seat counts per district) down into individual **288 constituencies**, and supports side-by-side historical comparison with explicit comparability warnings.
 
 ![Maharashtra 2024 Assembly map showing all 288 constituencies overlaid with subtle district outlines, vote-share opacity ramp, and Arabian Sea cartographic framing](assets/cs_map_seats.png)
 
@@ -61,22 +61,22 @@ Boundaries are never neutral containers. Maharashtra elected 264 MLAs in 1962, 2
 *Figure 3 — Multi-scale spatial exploration: (1) all 288 seats with subtle district outlines, (2) the 35-district overview showing exact MLA seat counts per district, (3) a drilldown into Pune’s 21 constituencies, and (4) synchronized side-by-side comparison of 2019 vs. 2024 highlighting 96 flipped seats.*
 
 ### Political Economy
-For decades, political commentary on Maharashtra has pointed to cooperative sugar factories, district banks, and agrarian distress as structural engines of local influence. SattaGraph keeps those institutional datasets at their **true geographic level**: official records for 252 cooperative sugar mills across 26 districts (from the Maharashtra Sugar Commissionerate) and Census 2011 worker/infrastructure indicators sit at the district level rather than being artificially copied onto individual constituencies without a verified taluka-level crosswalk.
+For decades, political commentary on Maharashtra has pointed to cooperative sugar factories, district banks, and agrarian distress as structural engines of local influence. लोकदर्पण keeps those institutional datasets at their **true geographic level**: official records for 252 cooperative sugar mills across 26 districts (from the Maharashtra Sugar Commissionerate) and Census 2011 worker/infrastructure indicators sit at the district level rather than being artificially copied onto individual constituencies without a verified taluka-level crosswalk.
 
 ### Social Representation
-Democracy is about both *who votes* and *who sits at the cabinet table*. Because India’s Election Commission does not record votes by caste, SattaGraph draws a sharp visual boundary between three distinct kinds of evidence: official Census 2011 counts and SC/ST reserved-seat winners, litigated commission estimates (Gaikwad 2018 and Banthia 2022), and labelled post-poll survey estimates from CSDS–Lokniti (such as the published 2014 caste matrix and 2024 summary headlines, `n = 3,959`). Unreleased 2024 split-party survey cells remain explicitly blank.
+Democracy is about both *who votes* and *who sits at the cabinet table*. Because India’s Election Commission does not record votes by caste, लोकदर्पण draws a sharp visual boundary between three distinct kinds of evidence: official Census 2011 counts and SC/ST reserved-seat winners, litigated commission estimates (Gaikwad 2018 and Banthia 2022), and labelled post-poll survey estimates from CSDS–Lokniti (such as the published 2014 caste matrix and 2024 summary headlines, `n = 3,959`). Unreleased 2024 split-party survey cells remain explicitly blank.
 
 ![Caste, Cooperatives and Cabinet Power overview showing the three-number lead strip, mandatory data-type distinction notice, regional cabinet disparity index, and sourced group shares](assets/cs_cabinet_overview.png)
 *Figure 4 — Cabinet Power & Representation pairs weighted ministerial portfolio shares against each region’s share of ruling MLAs, surfacing where executive influence concentrates relative to legislative seats.*
 
 ### Political Networks
-Elections are fought by party symbols, but governments are built by people — mentors, protégés, relatives, rivals, and leaders who switch camps. Using `NetworkX`, SattaGraph models curated leadership relationships as a typed, directed graph separating **mentorship** (solid), **family/kinship** (dashed), and **party migration** (dotted) links, each tied back to public legislative, affidavit, or press sources.
+Elections are fought by party symbols, but governments are built by people — mentors, protégés, relatives, rivals, and leaders who switch camps. Using `NetworkX`, लोकदर्पण models curated leadership relationships as a typed, directed graph separating **mentorship** (solid), **family/kinship** (dashed), and **party migration** (dotted) links, each tied back to public legislative, affidavit, or press sources.
 
 ![Interactive Ministers and Political Trees network graph showing mentorship, family/kinship, and party-migration links across 48 key Maharashtra leaders with degree and betweenness metrics](assets/cs_networks.png)
 *Figure 5 — Interactive political lineage explorer tracking 48 key leaders across 34 rendered network connections (with 37 typed source-tagged edge records spanning mentorship, kinship, and party migration), plus a verified 2025–2026 cabinet and by-election timeline below.*
 
 ### Political Accountability
-Self-sworn candidate affidavits filed under ADR/MyNeta make it possible to track how the material profile of Maharashtra’s elected representatives has changed over time. Across matched winners in 2014 (`n = 248`), 2019 (`n = 242`), and 2024 (`n = 255`), SattaGraph tracks declared assets (in nominal INR, clearly marked as *not* inflation-adjusted) and self-declared pending criminal cases — always emphasising that **a pending case is not a conviction or finding of guilt**.
+Self-sworn candidate affidavits filed under ADR/MyNeta make it possible to track how the material profile of Maharashtra’s elected representatives has changed over time. Across matched winners in 2014 (`n = 248`), 2019 (`n = 242`), and 2024 (`n = 255`), लोकदर्पण tracks declared assets (in nominal INR, clearly marked as *not* inflation-adjusted) and self-declared pending criminal cases — always emphasising that **a pending case is not a conviction or finding of guilt**.
 
 ### Statistical Investigation
 Maps invite storytelling; formal statistical tests help keep storytelling honest. By pairing visual cartography with reproducible Python analytics, readers can check whether an apparent pattern is large, consistent across years, statistically distinguishable from random chance, or simply an artefact of aggregation.
@@ -85,7 +85,7 @@ Maps invite storytelling; formal statistical tests help keep storytelling honest
 
 ## 5. Data Sources, Coverage, and Pipeline Architecture
 
-SattaGraph is built as a **single-command, reproducible Python pipeline** (`python -m pipeline.build_all`) that ingests raw public files, enforces strict foreign-key and vote-share QA checks, exports structured research tables, and writes lightweight JSON/GeoJSON bundles for the React, TypeScript, MapLibre GL, Recharts, and D3 frontend.
+लोकदर्पण is built as a **single-command, reproducible Python pipeline** (`python -m pipeline.build_all`) that ingests raw public files, enforces strict foreign-key and vote-share QA checks, exports structured research tables, and writes lightweight JSON/GeoJSON bundles for the React, TypeScript, MapLibre GL, Recharts, and D3 frontend.
 
 | Layer | Primary Source | Coverage / Rows (as of 26 Dec 2026) | Status |
 |---|---|---|---|
@@ -108,7 +108,7 @@ Structured research outputs are exported simultaneously to **SQLite** (`sattagra
 
 ## 6. Statistical and Analytical Methods — Explained in Plain English
 
-- **Effective Number of Parties (ENP):** Measures *how fragmented* a race really is rather than just counting tiny fringe candidates. An ENP of `2.0` behaves like a tight two-party contest; `7.0` means votes are dispersed across many contenders. SattaGraph computes `1 / sum(v_i^2)` both statewide and for every constituency.
+- **Effective Number of Parties (ENP):** Measures *how fragmented* a race really is rather than just counting tiny fringe candidates. An ENP of `2.0` behaves like a tight two-party contest; `7.0` means votes are dispersed across many contenders. लोकदर्पण computes `1 / sum(v_i^2)` both statewide and for every constituency.
 - **Pedersen Volatility:** Captures the percentage of voters who collectively appear to shift between parties from one election to the next (`0.5 × sum(|p_t - p_{t-1}|)`). Crucially, we compute **two versions**: *raw* (treating every split party as a brand-new party) and *lineage-harmonized* (grouping breakaway factions back with their historical parent to separate true voter movement from party splits).
 - **Gallagher Disproportionality Index:** Summarises the gap between the share of *votes* parties win and the share of *seats* they actually take home. Higher numbers mean the electoral system magnified the winner’s advantage more sharply.
 - **Global & Local Moran’s *I* (`libpysal` / `esda`):** Tests whether constituencies with similar vote swings sit physically next to each other more often than chance would explain. We use Queen contiguity weights (touching borders or corners), 999 pinned random permutations per transition, explicit zero-lag handling for 2 isolated pre-2008 islands, and Benjamini–Hochberg false-discovery-rate correction (`α = 0.05`) to avoid flagging noise as “hotspots”.
@@ -200,7 +200,7 @@ Credible public-interest data work earns trust by stating what it **cannot** pro
 
 ## 10. Open Questions & Future Directions
 
-Because SattaGraph is intentionally modular, several important questions remain open for future investigation once additional primary datasets are integrated:
+Because लोकदर्पण is intentionally modular, several important questions remain open for future investigation once additional primary datasets are integrated:
 
 - **Sub-constituency voting behaviour:** Linking CEO Maharashtra **Form 20** polling-booth sheets with **SHRUG v2.2** village/town Census keys would let researchers test ecological inference (`pyei`) carefully inside constituencies rather than relying on 35-district aggregates.
 - **Real-terms wealth analysis:** Deflating declared assets against CPI/real-estate benchmarks and extending affidavit matching back to 2004/2009 would test how much of the nominal climb reflects asset inflation versus real concentration.
@@ -212,7 +212,7 @@ Because SattaGraph is intentionally modular, several important questions remain 
 
 ## 11. Making Political History Accessible Through Evidence
 
-Political memory is surprisingly short. Within a few election cycles, landslides feel inevitable, regional coalitions feel permanent, and contested histories flatten into convenient slogans. Putting six decades of Maharashtra’s electoral records, redrawn maps, cabinet reshuffles, cooperative institutions, and financial disclosures side by side slows that amnesia down. It reminds citizens that power is neither static nor mysterious: it has a geography, a history, a network of relationships, and a paper trail. By making that paper trail open, honest about its gaps, and readable in seconds, SattaGraph aims to offer something quieter — and far more durable — than another election prediction: a clearer mirror for understanding how democracy works over time.
+Political memory is surprisingly short. Within a few election cycles, landslides feel inevitable, regional coalitions feel permanent, and contested histories flatten into convenient slogans. Putting six decades of Maharashtra’s electoral records, redrawn maps, cabinet reshuffles, cooperative institutions, and financial disclosures side by side slows that amnesia down. It reminds citizens that power is neither static nor mysterious: it has a geography, a history, a network of relationships, and a paper trail. By making that paper trail open, honest about its gaps, and readable in seconds, लोकदर्पण aims to offer something quieter — and far more durable — than another election prediction: a clearer mirror for understanding how democracy works over time.
 
 ---
 
@@ -227,4 +227,4 @@ Political memory is surprisingly short. Within a few election cycles, landslides
 7. **Association for Democratic Reforms (ADR) & MyNeta** — Candidate self-sworn affidavits (`2014`, `2019`, `2024` winners); Prakash, Rockmore & Uppal (2019): [myneta.info/Maharashtra2024](https://www.myneta.info/Maharashtra2024/) · [adrindia.org](https://adrindia.org/)
 8. **CSDS–Lokniti Data Unit** — Published post-poll survey estimates (`2014` matrix & `2024` headlines): [lokniti.org](https://www.lokniti.org/)
 9. **Maharashtra Legislature Secretariat & PRS Legislative Research** — Cabinet transitions, legislative histories, and 2025–2026 reshuffle records: [mls.org.in](https://mls.org.in/) · [prsindia.org/mlatrack](https://prsindia.org/mlatrack)
-10. **SattaGraph (VidhanAtlas) Source Code & QA Reports** — Full Python pipeline, SQLite/PostgreSQL schemas, `DATA_COVERAGE_REPORT.md`, and `GEOMETRY_QA_REPORT.md`: [github.com/mivishvajeet/SattaGraph](https://github.com/mivishvajeet/SattaGraph)
+10. **लोकदर्पण (LokDarpan) Source Code & QA Reports** — Full Python pipeline, SQLite/PostgreSQL schemas, `DATA_COVERAGE_REPORT.md`, and `GEOMETRY_QA_REPORT.md`: [github.com/mivishvajeet/SattaGraph](https://github.com/mivishvajeet/SattaGraph)

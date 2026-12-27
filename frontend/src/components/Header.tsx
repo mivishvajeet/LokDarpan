@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Search, X } from 'lucide-react';
 import { SearchItem, TabId } from '../types';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   activeTab: TabId;
@@ -73,17 +74,15 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           onClick={() => onTabChange('home')}
           className="sg-brand group flex shrink-0 items-center gap-2.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A94332] focus-visible:ring-offset-2"
-          title={`SattaGraph · Maharashtra Political Research Observatory · Data as of ${asOfDate}`}
-          aria-label="SattaGraph home — open overview"
+          title={`लोकदर्पण · Maharashtra Political Research Observatory · Data as of ${asOfDate}`}
+          aria-label="लोकदर्पण home — open overview"
         >
-          <span className="flex h-8 w-8 items-center justify-center border border-[#171916] bg-[#171916] font-editorial text-[17px] font-semibold text-[#FAF9F6] transition-colors group-hover:bg-[#A94332] group-hover:border-[#A94332]">
-            S
-          </span>
+          <BrandLogo size={32} className="transition-transform group-hover:scale-[1.03]" />
           <span className="min-w-0 leading-none">
-            <span className="hidden sm:block font-editorial text-[17px] font-semibold tracking-[-0.035em] text-[#171916]">
-              SattaGraph
+            <span className="hidden sm:block font-devanagari text-[18px] font-bold tracking-[-0.01em] text-[#171916]">
+              लोकदर्पण
             </span>
-            <span className="mt-1 hidden text-[8px] font-semibold uppercase tracking-[0.15em] text-[#77736A] sm:block">
+            <span className="mt-0.5 hidden text-[8px] font-semibold uppercase tracking-[0.15em] text-[#77736A] sm:block">
               Maharashtra · 1962—2026
             </span>
           </span>

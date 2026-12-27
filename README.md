@@ -1,4 +1,6 @@
-# VidhanAtlas (SattaGraph) — Maharashtra Electoral & Political Economy Platform (1960–2026)
+# <img src="frontend/public/lokdarpan-logo.svg" width="32" height="32" align="absmiddle" alt="लोकदर्पण logo" /> लोकदर्पण — Maharashtra Electoral & Political Economy Platform (1960–2026)
+
+> *लोकदर्पण (LokDarpan — "Mirror of the People")* · Formerly SattaGraph / VidhanAtlas. Repository URL remains `github.com/mivishvajeet/SattaGraph`.
 
 An end-to-end reproducible data pipeline and interactive editorial web application covering all 14 Maharashtra Legislative Assembly elections (1962–2024), 87 verified by-elections (1963–2026, including Baramati & Rahuri, May 2026), Chief Ministers and President's Rule periods (1960–2026), 4 consecutive ministries (`2014–2026`), CSDS–Lokniti survey estimates, official cooperative sugar mills (`mahasugar.in`), Census 2011 district demographics, and ADR/MyNeta affidavits (**as of 26 December 2026**).
 

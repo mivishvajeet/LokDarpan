@@ -276,7 +276,7 @@ export const App: React.FC = () => {
       )
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        console.error('SattaGraph data bootstrap failed:', err);
+        console.error('लोकदर्पण data bootstrap failed:', err);
         const detail = err instanceof Error ? err.message : 'Unknown network or parsing error';
         setBootError(`Data loading failed: ${detail}. Check the deployment data files and refresh.`);
       });
@@ -427,7 +427,7 @@ export const App: React.FC = () => {
       <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6]">
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#D6D3CB] border-t-[#171916]" />
-          <div className="text-[13px] font-medium text-[#52504A]">Loading SattaGraph Maharashtra Atlas (1960–2026)…</div>
+          <div className="text-[13px] font-medium text-[#52504A]">Loading लोकदर्पण — Maharashtra Atlas (1960–2026)…</div>
         </div>
       </div>
     );
@@ -723,7 +723,7 @@ export const App: React.FC = () => {
       <footer className="border-t border-[#D6D3CB] bg-[#FAF9F6] px-4 py-5">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 text-[11px] text-[#68645C] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            <span className="font-semibold text-[#171916]">SattaGraph</span>
+            <span className="font-devanagari font-bold text-[#171916]">लोकदर्पण</span>
             <span className="mx-1.5 text-[#B8B1A4]">·</span>
             An independent hobby project created by{' '}
             <a href="https://mivishvajeet.github.io/" target="_blank" rel="noreferrer" className="font-semibold text-[#A94332] underline decoration-[#D8B4A8] underline-offset-2 hover:text-[#7D3025]">
