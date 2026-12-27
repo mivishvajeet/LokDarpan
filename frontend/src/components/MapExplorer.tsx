@@ -66,6 +66,7 @@ interface MapExplorerProps {
   filterParty: string | null;
   onFilterParty?: (party: string) => void;
   onClearFilterParty: () => void;
+  onOpenDistrictPage?: (district: string) => void;
   meta: MetaBundle;
   cabinets: CabinetsBundle;
   partyMap: Map<string, PartyInfo>;
@@ -112,6 +113,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   filterParty,
   onFilterParty,
   onClearFilterParty,
+  onOpenDistrictPage,
   meta,
   cabinets,
   partyMap,
@@ -1647,6 +1649,16 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                 )}
               </div>
             </div>
+            {onOpenDistrictPage && (
+              <button
+                type="button"
+                onClick={() => onOpenDistrictPage(focusedDistrict)}
+                className="rounded border border-[#171916] bg-[#171916] px-2 py-0.5 text-[10px] font-semibold text-[#FAF9F6] hover:opacity-90 whitespace-nowrap"
+                title={`Open full ${focusedDistrict} district profile`}
+              >
+                District page →
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -1768,6 +1780,30 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       {error && (
         <div className="absolute left-1/2 top-24 z-[800] -translate-x-1/2 rounded-md border border-rose-200 bg-rose-50 px-4 py-2 text-[12px] text-rose-800 shadow">
           {error}
+        </div>
+      )}
+
+      {/* Quick Zoom-to-City Pills (inspired by Diagram Chasing Swiss editorial atlas) */}
+      {hasPolygons && !focusedDistrict && !compareMode && (
+        <div className="hidden lg:flex absolute left-3 bottom-[72px] z-[680] items-center gap-1 rounded-full border border-[#D6D3CB] bg-[#FAF9F6]/94 px-2.5 py-1 text-[10px] backdrop-blur-sm">
+          <span className="font-semibold uppercase tracking-[0.08em] text-[#68645C] mr-0.5">Zoom to</span>
+          {(
+            [
+              ['Mumbai', 'Mumbai Suburban'],
+              ['Pune', 'Pune'],
+              ['Nagpur', 'Nagpur'],
+              ['Nashik', 'Nashik'],
+            ] as const
+          ).map(([lbl, distName]) => (
+            <button
+              key={lbl}
+              type="button"
+              onClick={() => drillIntoDistrict(distName)}
+              className="rounded-full border border-[#D6D3CB] bg-white px-2 py-0.5 font-semibold text-[#171916] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-[#FAF9F6]"
+            >
+              {lbl}
+            </button>
+          ))}
         </div>
       )}
 

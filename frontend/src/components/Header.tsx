@@ -13,6 +13,7 @@ interface HeaderProps {
 
 const TABS: { id: TabId; label: string; short: string; description: string }[] = [
   { id: 'map', label: 'Atlas', short: 'Atlas', description: 'Explore Maharashtra constituencies' },
+  { id: 'browse', label: 'Browse', short: 'Browse', description: 'Minimal directory of 35 districts and 288 constituencies' },
   { id: 'parties', label: 'Parties', short: 'Parties', description: 'Party performance and electoral change' },
   { id: 'caste', label: 'Cabinet', short: 'Cabinet', description: 'Representation and cabinet power' },
   { id: 'trees', label: 'Networks', short: 'Networks', description: 'Ministers and political networks' },

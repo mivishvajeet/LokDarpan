@@ -39,6 +39,7 @@ import { MapExplorer } from './components/MapExplorer';
 import { SeatDrawer } from './components/SeatDrawer';
 import { ELECTION_YEARS } from './lib/constants';
 
+const BrowseDirectory = lazy(() => import('./components/BrowseDirectory').then((m) => ({ default: m.BrowseDirectory })));
 const PartyRiseFall = lazy(() => import('./components/PartyRiseFall').then((m) => ({ default: m.PartyRiseFall })));
 const CasteCabinetPower = lazy(() => import('./components/CasteCabinetPower').then((m) => ({ default: m.CasteCabinetPower })));
 const PoliticalTrees = lazy(() => import('./components/PoliticalTrees').then((m) => ({ default: m.PoliticalTrees })));
@@ -52,7 +53,7 @@ const TabFallback: React.FC<{ label: string }> = ({ label }) => (
   </div>
 );
 
-const VALID_TABS: readonly TabId[] = ['map', 'parties', 'caste', 'trees', 'research'];
+const VALID_TABS: readonly TabId[] = ['map', 'browse', 'parties', 'caste', 'trees', 'research'];
 const VALID_LAYERS: readonly MapLayerId[] = ['party', 'swing', 'cabinet', 'kingmakers', 'strongholds', 'context'];
 
 export const App: React.FC = () => {
@@ -405,6 +406,13 @@ export const App: React.FC = () => {
           filterParty={filterParty}
           onFilterParty={(p) => setFilterParty((cur) => (cur === p ? null : p))}
           onClearFilterParty={() => setFilterParty(null)}
+          onOpenDistrictPage={(district) => {
+            const p = new URLSearchParams(window.location.search);
+            p.set('tab', 'browse');
+            p.set('district', district);
+            window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+            setActiveTab('browse');
+          }}
           meta={meta}
           cabinets={cabinets}
           partyMap={partyMap}
@@ -429,6 +437,49 @@ export const App: React.FC = () => {
           loading={yearLoading}
           error={yearError}
         />
+      )}
+
+      {activeTab === 'browse' && (
+        <Suspense fallback={<TabFallback label="Browse Directory" />}>
+          <BrowseDirectory
+            meta={meta}
+            partyMap={partyMap}
+            acGeoJson={acGeoJson}
+            distGeoJson={distGeoJson}
+            yearData={yearData}
+            selectedYear={selectedYear}
+            censusPca={censusPca}
+            districtMatrix={districtMatrix}
+            sugarBundle={sugarBundle}
+            strongholds={strongholds}
+            initialDistrict={new URLSearchParams(window.location.search).get('district')}
+            onDistrictUrlChange={(d) => {
+              const p = new URLSearchParams(window.location.search);
+              if (d) p.set('district', d);
+              else p.delete('district');
+              window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+            }}
+            onSelectSeat={(yr, s) => {
+              setSelectedYear(yr);
+              setLayer('party');
+              setFilterParty(null);
+              setSelectedSeatKey(s.ac_key);
+              setActiveTab('map');
+            }}
+            onOpenDistrictInAtlas={(district, yr) => {
+              setSelectedYear(yr);
+              setLayer('party');
+              setFilterParty(null);
+              const p = new URLSearchParams(window.location.search);
+              p.set('tab', 'map');
+              p.set('year', String(yr));
+              p.set('district', district);
+              p.delete('view');
+              window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+              setActiveTab('map');
+            }}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'parties' && (

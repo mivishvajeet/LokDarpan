@@ -1,4 +1,4 @@
-export type TabId = 'map' | 'parties' | 'caste' | 'trees' | 'research';
+export type TabId = 'map' | 'browse' | 'parties' | 'caste' | 'trees' | 'research';
 export type MapLayerId = 'party' | 'swing' | 'cabinet' | 'kingmakers' | 'strongholds' | 'context';
 
 export interface SourceItem {
