@@ -201,3 +201,13 @@ input[type='range'].sg-slider::-moz-range-thumb {
     right: 468px;
   }
 }
+
+/* Align zoom controls vertically with the single-row bottom ElectionChronicle dock */
+.maplibregl-ctrl-bottom-right {
+  bottom: 12px !important;
+  right: 12px !important;
+}
+
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+  margin: 0 !important;
+}

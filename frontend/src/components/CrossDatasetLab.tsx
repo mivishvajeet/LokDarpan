@@ -527,7 +527,7 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
               </svg>
 
               {/* Interactive clickable 3x3 Legend Matrix */}
-              <div className="absolute bottom-2.5 right-2.5 rounded border border-[#D6D3CB] bg-[#FAF9F6]/96 p-2 text-[8.5px] text-[#171916] shadow-sm">
+              <div className="absolute bottom-2.5 right-2.5 rounded border border-[#D6D3CB] bg-[#FAF9F6]/97 p-2 text-[9.5px] text-[#171916] shadow-sm">
                 <div className="mb-1 flex items-center justify-between gap-1 font-semibold">
                   <span>{bivarCfg.yLbl} ↑</span>
                   {selectedCell && (
@@ -541,33 +541,43 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-3 gap-0.5">
-                  {[2, 1, 0].map((ry) =>
-                    [0, 1, 2].map((cx) => {
-                      const key = `${ry}-${cx}`;
-                      const cnt = cellCounts.get(key) || 0;
-                      const on = selectedCell === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setSelectedCell(on ? null : key)}
-                          title={`Click to filter ${cnt} district${cnt === 1 ? '' : 's'} in this bin`}
-                          className={`flex h-4 w-4 items-center justify-center rounded-[1px] text-[7.5px] font-bold transition-transform ${
-                            on ? 'ring-1.5 ring-[#171916] scale-110 z-10' : 'hover:scale-105'
-                          }`}
-                          style={{
-                            backgroundColor: BIVAR_COLORS[ry][cx],
-                            color: ry === 2 || cx === 2 ? '#FFFFFF' : '#171916',
-                          }}
-                        >
-                          {cnt > 0 ? cnt : ''}
-                        </button>
-                      );
-                    })
-                  )}
+                <div className="flex items-stretch gap-1">
+                  <div className="flex flex-col justify-between py-0.5 text-[7.5px] font-medium uppercase tracking-wide text-[#68645C] leading-none">
+                    <span>Hi</span>
+                    <span>Lo</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-0.5">
+                    {[2, 1, 0].map((ry) =>
+                      [0, 1, 2].map((cx) => {
+                        const key = `${ry}-${cx}`;
+                        const cnt = cellCounts.get(key) || 0;
+                        const on = selectedCell === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setSelectedCell(on ? null : key)}
+                            title={`Click to filter ${cnt} district${cnt === 1 ? '' : 's'} in this bin`}
+                            className={`flex h-5 w-5 items-center justify-center rounded-[1px] text-[8.5px] font-bold transition-transform ${
+                              on ? 'ring-1.5 ring-[#171916] scale-110 z-10' : 'hover:scale-105'
+                            }`}
+                            style={{
+                              backgroundColor: BIVAR_COLORS[ry][cx],
+                              color: ry === 2 || cx === 2 ? '#FFFFFF' : '#171916',
+                            }}
+                          >
+                            {cnt > 0 ? cnt : ''}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
-                <div className="mt-1 text-center font-semibold">{bivarCfg.xLbl} →</div>
+                <div className="mt-1 flex items-center justify-between text-[7.5px] font-medium uppercase tracking-wide text-[#68645C] pl-3">
+                  <span>Lo</span>
+                  <span className="font-semibold normal-case tracking-normal text-[#171916]">{bivarCfg.xLbl} →</span>
+                  <span>Hi</span>
+                </div>
               </div>
 
               {mapTip && (
@@ -674,6 +684,39 @@ export const CrossDatasetLab: React.FC<CrossDatasetLabProps> = ({
               </div>
               <SourceTag label="ADR / MyNeta (Nominal INR)" url="https://www.myneta.info/Maharashtra2024/" kind="affidavit" />
             </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 border-b border-[#EFECE4] pb-2.5 text-[10px]">
+            <span className="self-center text-[9.5px] font-semibold uppercase tracking-wide text-[#68645C] mr-1">
+              2014→2024 shift:
+            </span>
+            {assetChartData.map((row) => (
+              <button
+                key={row.bin}
+                type="button"
+                onClick={() => setSelectedAssetBin((prev) => (prev === row.bin ? null : row.bin))}
+                className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 tabular font-semibold transition-colors ${
+                  selectedAssetBin === row.bin
+                    ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
+                    : 'border-[#E4E0D7] bg-[#FAF9F6] text-[#171916] hover:border-[#171916]'
+                }`}
+              >
+                <span className="font-sans font-medium opacity-80">{row.bin}</span>
+                <span
+                  className={
+                    selectedAssetBin === row.bin
+                      ? 'opacity-95'
+                      : row.shift_pp > 0
+                      ? 'text-[#8E2A1B]'
+                      : row.shift_pp < 0
+                      ? 'text-[#2F5D4B]'
+                      : 'text-[#68645C]'
+                  }
+                >
+                  {row.shift_pp > 0 ? `+${row.shift_pp}` : row.shift_pp}pp
+                </span>
+              </button>
+            ))}
           </div>
 
           <div className="h-[250px] w-full">

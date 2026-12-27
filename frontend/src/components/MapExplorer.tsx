@@ -64,6 +64,7 @@ interface MapExplorerProps {
   selectedSeatKey: string | null;
   onSelectSeat: (seat: SeatResult | null) => void;
   filterParty: string | null;
+  onFilterParty?: (party: string) => void;
   onClearFilterParty: () => void;
   meta: MetaBundle;
   cabinets: CabinetsBundle;
@@ -109,6 +110,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   selectedSeatKey,
   onSelectSeat,
   filterParty,
+  onFilterParty,
   onClearFilterParty,
   meta,
   cabinets,
@@ -481,6 +483,48 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       map.addSource('ac-src', { type: 'geojson', data: emptyFc, promoteId: 'ac_key' });
       map.addSource('dist-src', { type: 'geojson', data: emptyFc, promoteId: 'district' });
       map.addSource('reg-src', { type: 'geojson', data: emptyFc });
+      map.addSource('dist-leaders', { type: 'geojson', data: emptyFc });
+      map.addSource('sea-src', {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: {},
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [66.0, 12.0],
+                    [72.62, 12.0],
+                    [73.55, 15.6],
+                    [73.22, 16.9],
+                    [72.88, 18.2],
+                    [72.72, 19.1],
+                    [72.64, 20.1],
+                    [72.42, 22.0],
+                    [72.2, 25.0],
+                    [66.0, 25.0],
+                    [66.0, 12.0],
+                  ],
+                ],
+              },
+            },
+          ],
+        },
+      });
+
+      // Subtle pale Arabian Sea tint west of Konkan coastline (cartographic ground)
+      map.addLayer({
+        id: 'sea-wash',
+        type: 'fill',
+        source: 'sea-src',
+        paint: {
+          'fill-color': '#DCE6EA',
+          'fill-opacity': 0.55,
+        },
+      });
 
       // District context choropleth (Layer: context or pre-1978 backdrop)
       map.addLayer({
@@ -572,6 +616,19 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           'line-color': '#171916',
           'line-width': 1.0,
           'line-opacity': 0.4,
+        },
+      });
+
+      // Hairline leader lines for offset coastal district pills (Mumbai C / Mumbai S)
+      map.addLayer({
+        id: 'dist-leaders-line',
+        type: 'line',
+        source: 'dist-leaders',
+        paint: {
+          'line-color': '#171916',
+          'line-width': 0.8,
+          'line-opacity': 0.45,
+          'line-dasharray': [2, 1.5],
         },
       });
 
@@ -722,10 +779,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     map.setPaintProperty('ac-state-line', 'line-color', theme.ink);
     map.setPaintProperty('dist-line', 'line-color', theme.border);
     map.setPaintProperty('dist-outline', 'line-color', theme.ink);
+    map.setPaintProperty('dist-outline', 'line-opacity', focusedDistrict ? 0.16 : 0.34);
+    map.setPaintProperty('sea-wash', 'fill-color', mapTheme === 'dark' ? '#122026' : '#DCE6EA');
+    map.setPaintProperty('sea-wash', 'fill-opacity', mapTheme === 'dark' ? 0.65 : 0.55);
+    map.setPaintProperty('dist-leaders-line', 'line-color', theme.ink);
     map.setPaintProperty('reg-line', 'line-color', theme.regionStroke);
     map.setPaintProperty('reg-line', 'line-width', layer === 'kingmakers' ? 1.8 : 1.0);
     map.setPaintProperty('reg-line', 'line-opacity', layer === 'kingmakers' ? 0.72 : 0.38);
-  }, [mapReady, theme, layer]);
+  }, [mapReady, theme, mapTheme, layer, focusedDistrict]);
 
   // 3. Sync data & layer visibility
   useEffect(() => {
@@ -855,8 +916,22 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    // City labels (hidden in district overview, cabinet & kingmakers layers to prevent collisions)
-    if (geoLevel !== 'district' && layer !== 'cabinet' && layer !== 'kingmakers') {
+    // Subtle Arabian Sea cartographic label (only in full-state views)
+    if (!focusedDistrict && hasPolygons) {
+      const seaEl = document.createElement('div');
+      seaEl.style.cssText = `pointer-events:none;font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:${
+        mapTheme === 'dark' ? 'rgba(186,214,226,0.48)' : 'rgba(54,84,96,0.52)'
+      };transform:rotate(-78deg);white-space:nowrap;`;
+      seaEl.textContent = 'Arabian Sea';
+      markersRef.current.push(
+        new maplibregl.Marker({ element: seaEl, anchor: 'center' })
+          .setLngLat([72.55, 16.85])
+          .addTo(map)
+      );
+    }
+
+    // City labels (hidden in district overview, district drilldown, cabinet & kingmakers layers)
+    if (geoLevel !== 'district' && !focusedDistrict && layer !== 'cabinet' && layer !== 'kingmakers') {
       MH_CITY_LABELS_GEOJSON.features.forEach((f) => {
         const el = document.createElement('div');
         el.style.cssText = `display:flex;align-items:center;gap:3px;pointer-events:none;white-space:nowrap;`;
@@ -869,6 +944,68 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       });
     }
 
+    // Drilled-in district constituency labels (paper-haloed, collision-avoided, clickable)
+    if (hasPolygons && geoLevel === 'ac' && focusedDistrict && yearData?.seats) {
+      const distSeats = yearData.seats.filter(
+        (s) => s.district === focusedDistrict && s.centroid_lat != null && s.centroid_lon != null
+      );
+      // Place non-overlapping labels (prioritize currently selected seat, then higher AC area/rural spacing)
+      const placed: [number, number][] = [];
+      const minDeg = distSeats.length > 18 ? 0.14 : distSeats.length > 10 ? 0.10 : 0.06;
+      const ordered = [...distSeats].sort((a, b) => {
+        if (a.ac_key === selectedSeatKey) return -1;
+        if (b.ac_key === selectedSeatKey) return 1;
+        // Prefer names not containing dense urban city markers unless alone
+        const aCity = /City|Cantt|Cantonment|Central|North|South|East|West/i.test(a.ac_name) ? 1 : 0;
+        const bCity = /City|Cantt|Cantonment|Central|North|South|East|West/i.test(b.ac_name) ? 1 : 0;
+        return aCity - bCity;
+      });
+      ordered.forEach((s) => {
+        const lon = s.centroid_lon as number;
+        const lat = s.centroid_lat as number;
+        const collides =
+          s.ac_key !== selectedSeatKey &&
+          placed.some(([px, py]) => Math.hypot((lon - px) * 1.15, lat - py) < minDeg);
+        if (collides) return;
+        placed.push([lon, lat]);
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.title = `${s.ac_name} (#${s.ac_no}) — ${s.winner_party}, ${fmtPct(s.winner_vote_pct)}`;
+        const isDark = mapTheme === 'dark';
+        const isSel = selectedSeatKey === s.ac_key;
+        el.style.cssText = `background:none;border:none;padding:0 2px;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif;font-size:${
+          distSeats.length > 16 ? '9px' : '9.5px'
+        };font-weight:${isSel ? '800' : '700'};letter-spacing:0.01em;color:${
+          isDark ? '#F8FAFC' : '#171916'
+        };text-shadow:0 0 3px ${isDark ? '#141714' : '#FAF9F6'},0 0 5px ${
+          isDark ? '#141714' : '#FAF9F6'
+        },0 0 2px ${isDark ? '#141714' : '#FAF9F6'};transition:transform 100ms ease;`;
+        el.textContent = s.ac_name.length > 15 ? s.ac_name.replace('Cantonment', 'Cantt.').replace('Constituency', '').slice(0, 14) + '…' : s.ac_name;
+        el.onmouseenter = () => {
+          el.style.transform = 'scale(1.09)';
+          el.style.zIndex = '40';
+        };
+        el.onmouseleave = () => {
+          el.style.transform = 'scale(1)';
+          el.style.zIndex = '';
+        };
+        el.onclick = (ev) => {
+          ev.stopPropagation();
+          onSelectSeatRef.current(s);
+        };
+        markersRef.current.push(
+          new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat([lon, lat])
+            .addTo(map)
+        );
+      });
+    }
+
+    // Update hairline leader lines for offset coastal district pills
+    const leaderSrc = map.getSource('dist-leaders') as maplibregl.GeoJSONSource | undefined;
+    const leaderFeatures: any[] = [];
+
     // District seat-count pill markers (clickable drill-down in Districts (35) mode)
     if (hasPolygons && geoLevel === 'district' && distGeoJson && layer !== 'cabinet' && layer !== 'kingmakers') {
       const SHORT_DIST: Record<string, string> = {
@@ -880,8 +1017,8 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         'Sindhudurg': 'Sindhudurg',
       };
       const OFFSETS: Record<string, [number, number]> = {
-        'Mumbai City': [-0.36, -0.14],
-        'Mumbai Suburban': [-0.28, 0.11],
+        'Mumbai City': [-0.46, -0.16],
+        'Mumbai Suburban': [-0.36, 0.14],
         'Thane': [0.18, 0.04],
         'Gondia': [0.06, 0.06],
         'Bhandara': [-0.04, -0.06],
@@ -895,6 +1032,19 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         if (!ds) return;
         const shortName = SHORT_DIST[dname] || dname;
         const [dlon, dlat] = OFFSETS[dname] || [0, 0];
+        if (dname === 'Mumbai City' || dname === 'Mumbai Suburban') {
+          leaderFeatures.push({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [lon, lat],
+                [lon + dlon, lat + dlat],
+              ],
+            },
+          });
+        }
         const dotColor = ds.leadParty ? partyColor(ds.leadParty, partyMap) : '#64748B';
         const isDark = mapTheme === 'dark';
 
@@ -929,6 +1079,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         );
       });
     }
+    leaderSrc?.setData({ type: 'FeatureCollection', features: leaderFeatures });
 
     // Cabinet pins
     if (hasPolygons && layer === 'cabinet') {
@@ -972,7 +1123,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         );
       });
     }
-  }, [mapReady, theme, mapTheme, hasPolygons, geoLevel, distGeoJson, distSummaryMap, layer, activeMinisters, seatsByKey, partyMap, regionGeoJson, regionalStats, electionMeta]);
+  }, [mapReady, theme, mapTheme, hasPolygons, geoLevel, focusedDistrict, selectedSeatKey, yearData, distGeoJson, distSummaryMap, layer, activeMinisters, seatsByKey, partyMap, regionGeoJson, regionalStats, electionMeta]);
 
   // Ensure WebGL canvas resizes cleanly after returning from Compare overlay
   useEffect(() => {
@@ -994,6 +1145,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
             partyMap={partyMap}
             acGeoJson={acGeoJson}
             pre2008GeoJson={pre2008GeoJson}
+            distGeoJson={distGeoJson}
             regionGeoJson={regionGeoJson}
             onExit={() => setCompareMode(false)}
             onInspectSeat={(yr, seat) => {
@@ -1194,38 +1346,37 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="rounded-lg border border-[#D6D3CB] bg-[#FAF9F6]/96 p-2 shadow-sm backdrop-blur-md">
-          <div className="mb-1 px-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A]">
-            Quick Story Views
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {(
-              [
-                ['2024', 2024, 'party'],
-                ['2019', 2019, 'party'],
-                ['1995 Yuti', 1995, 'party'],
-                ['1980', 1980, 'party'],
-                ['1962', 1962, 'party'],
-                ['Cabinet', 'current', 'cabinet'],
-              ] as [string, number | 'current', MapLayerId][]
-            ).map(([lbl, yr, lyr]) => (
-              <button
-                key={lbl}
-                onClick={() => {
-                  onYearChange(yr);
-                  onLayerChange(lyr);
-                }}
-                className={`rounded border px-1.5 py-0.5 text-[9.5px] font-medium transition-colors ${
-                  selectedYear === yr && layer === lyr
-                    ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
-                    : 'border-[#D6D3CB] bg-white text-[#171916] hover:border-[#171916]'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
+          <div className="mt-1.5 border-t border-[#E4E0D7] pt-1.5 px-0.5">
+            <div className="mb-1 text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">
+              Quick Jumps
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {(
+                [
+                  ['2024', 2024, 'party'],
+                  ['2019', 2019, 'party'],
+                  ['1995', 1995, 'party'],
+                  ['1980', 1980, 'party'],
+                  ['1962', 1962, 'party'],
+                  ['Cabinet', 'current', 'cabinet'],
+                ] as [string, number | 'current', MapLayerId][]
+              ).map(([lbl, yr, lyr]) => (
+                <button
+                  key={lbl}
+                  onClick={() => {
+                    onYearChange(yr);
+                    onLayerChange(lyr);
+                  }}
+                  className={`rounded border px-1.5 py-0.5 text-[9.5px] font-medium transition-colors ${
+                    selectedYear === yr && layer === lyr
+                      ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
+                      : 'border-[#D6D3CB] bg-white text-[#171916] hover:border-[#171916]'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -1249,15 +1400,36 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
             </div>
           )}
           {layer === 'party' && (
-            <div className="space-y-1">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">Parties (opacity = vote %)</div>
-              <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                {['BJP', 'INC', 'SHS', 'SS-UBT', 'NCP', 'NCP-SP', 'PWPI', 'IND'].map((p) => (
-                  <span key={p} className="flex items-center gap-1 text-[11px] text-[#171916]">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: partyColor(p, partyMap) }} />
-                    <span>{partyGlyph(p, partyMap)} {p}</span>
-                  </span>
-                ))}
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-[#52504A]">Parties (click to filter)</div>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+                {['BJP', 'INC', 'SHS', 'SS-UBT', 'NCP', 'NCP-SP', 'PWPI', 'IND'].map((p) => {
+                  const active = filterParty === p;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => onFilterParty?.(p)}
+                      className={`flex items-center gap-1 rounded px-1 py-0.5 text-left text-[10.5px] transition-colors ${
+                        active ? 'bg-[#171916] text-[#F4F1E9] font-semibold' : 'text-[#171916] hover:bg-[#EFECE4]'
+                      }`}
+                    >
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: partyColor(p, partyMap) }} />
+                      <span className="truncate">{partyGlyph(p, partyMap)} {p}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="border-t border-[#E4E0D7] pt-1.5">
+                <div className="mb-1 flex items-center justify-between text-[9px] font-semibold uppercase tracking-wide text-[#68645C]">
+                  <span>Vote share</span>
+                  <span className="tabular font-normal">30% → 70%+</span>
+                </div>
+                <div className="flex h-2 w-full overflow-hidden rounded-sm">
+                  {[0.36, 0.52, 0.68, 0.82, 0.95].map((op) => (
+                    <span key={op} className="flex-1" style={{ backgroundColor: '#171916', opacity: op }} />
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -1502,63 +1674,84 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           selectedSeatKey ? 'md:right-[472px] max-w-[calc(100vw-24px)] md:max-w-[calc(100vw-720px)]' : 'md:right-3 max-w-[calc(100vw-24px)]'
         }`}
       >
-        <div className="grid grid-cols-3 divide-x divide-[#D6D3CB] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 backdrop-blur-sm w-full md:w-auto md:max-w-[500px] overflow-hidden">
-          <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
-            <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Alliance</div>
-            <div className="mt-0.5 text-[11px] md:text-[14px] font-bold tabular text-[#171916] whitespace-nowrap">
-              {electionMeta.coalition_seats ?? '—'}/{electionMeta.house_size}
+        <div className="w-full md:w-auto md:max-w-[500px] overflow-hidden rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/96 backdrop-blur-sm">
+          <div className="grid grid-cols-3 divide-x divide-[#D6D3CB]">
+            <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
+              <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Alliance</div>
+              <div className="mt-0.5 text-[11px] md:text-[14px] font-bold tabular text-[#171916] whitespace-nowrap">
+                {electionMeta.coalition_seats ?? '—'}/{electionMeta.house_size}
+              </div>
+              <div className="truncate text-[9px] md:text-[10px] text-[#52504A]">{electionMeta.ruling_alliance}</div>
             </div>
-            <div className="truncate text-[9px] md:text-[10px] text-[#52504A]">{electionMeta.ruling_alliance}</div>
-          </div>
-          <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
-            <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">CM</div>
-            <div className="mt-0.5 truncate text-[10.5px] md:text-[13px] font-bold text-[#171916]">
-              {electionMeta.cm_post_election}
+            <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
+              <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">CM</div>
+              <div className="mt-0.5 truncate text-[10.5px] md:text-[13px] font-bold text-[#171916]">
+                {electionMeta.cm_post_election}
+              </div>
+              <div className="truncate text-[9px] md:text-[10px] text-[#52504A]">{electionMeta.cm_home_region}</div>
             </div>
-            <div className="truncate text-[9px] md:text-[10px] text-[#52504A]">{electionMeta.cm_home_region}</div>
-          </div>
-          <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
-            <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Turnout</div>
-            <div className="mt-0.5 text-[11px] md:text-[14px] font-bold tabular text-[#171916] whitespace-nowrap">
-              {fmtPct(electionMeta.statewide_turnout_pct, 1)}
+            <div className="px-1.5 md:px-3 py-1.5 md:py-2 min-w-0">
+              <div className="text-[8px] md:text-[9px] font-semibold uppercase tracking-wider text-[#52504A] truncate">Turnout</div>
+              <div className="mt-0.5 text-[11px] md:text-[14px] font-bold tabular text-[#171916] whitespace-nowrap">
+                {fmtPct(electionMeta.statewide_turnout_pct, 1)}
+              </div>
+              <div className="truncate text-[9px] md:text-[10px] text-[#52504A] tabular">{isCurrent ? cabinets.as_of_date : `${effectiveYear} ECI`}</div>
             </div>
-            <div className="truncate text-[9px] md:text-[10px] text-[#52504A] tabular">{isCurrent ? cabinets.as_of_date : `${effectiveYear} ECI`}</div>
           </div>
-        </div>
-        <div className="hidden sm:block">
-        <SourceTag
-          label={
-            isCurrent
-              ? `Cabinet as of ${cabinets.as_of_date}`
-              : effectiveYear >= 2009
-              ? 'DataMeet CC BY 2.5 + TCPD/ECI'
-              : effectiveYear >= 1978
-              ? 'TCPD pre2008Maps (~7.8km S shift noted)'
-              : 'TCPD AE (1962–1972 Grid)'
-          }
-          url={effectiveYear >= 2009 ? 'https://github.com/datameet/maps' : 'https://github.com/tcpd/pre2008Maps'}
-          kind="official"
-        />
+          <div className="hidden sm:flex items-center justify-end border-t border-[#E4E0D7] bg-[#F4F1E9]/65 px-2.5 py-1">
+            <SourceTag
+              label={
+                isCurrent
+                  ? `Cabinet as of ${cabinets.as_of_date}`
+                  : effectiveYear >= 2009
+                  ? 'DataMeet CC BY 2.5 + TCPD/ECI'
+                  : effectiveYear >= 1978
+                  ? 'TCPD pre2008Maps (~7.8km S shift noted)'
+                  : 'TCPD AE (1962–1972 Grid)'
+              }
+              url={effectiveYear >= 2009 ? 'https://github.com/datameet/maps' : 'https://github.com/tcpd/pre2008Maps'}
+              kind="official"
+            />
+          </div>
         </div>
         {hemicycleCounts.length > 0 && !selectedSeatKey && (
-          <div className="hidden lg:block w-[225px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/95 px-2 pt-2 pb-1.5 backdrop-blur-sm">
-            <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A] text-center mb-0.5">
-              {effectiveYear} Vidhan Sabha Composition
+          <div className="hidden lg:block w-[238px] rounded-md border border-[#D6D3CB] bg-[#FAF9F6]/96 px-2.5 pt-2 pb-2 backdrop-blur-sm">
+            <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#52504A] text-center mb-1">
+              {effectiveYear} House · Click party to filter
             </div>
-            <div className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[10px] tabular mb-1">
-              {[...hemicycleCounts].sort((a, b) => b.seats - a.seats).slice(0, 4).map((x) => (
-                <span key={x.party} className="inline-flex items-center gap-1 font-semibold text-[#171916]">
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(x.party, partyMap) }} />
-                  {x.party} {x.seats}
-                </span>
-              ))}
+            <div className="flex flex-wrap justify-center gap-1 text-[10px] tabular mb-1.5">
+              {[...hemicycleCounts].sort((a, b) => b.seats - a.seats).slice(0, 4).map((x) => {
+                const active = filterParty === x.party;
+                return (
+                  <button
+                    key={x.party}
+                    type="button"
+                    onClick={() => onFilterParty?.(x.party)}
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#171916] text-[#F4F1E9]'
+                        : 'text-[#171916] hover:bg-[#EFECE4]'
+                    }`}
+                  >
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColor(x.party, partyMap) }} />
+                    {x.party} {x.seats}
+                  </button>
+                );
+              })}
             </div>
-            <div className="h-1.5 w-full flex overflow-hidden rounded-full bg-[#E7E4DC]">
+            <div className="h-2 w-full flex overflow-hidden rounded-full bg-[#E7E4DC]">
               {[...hemicycleCounts].sort((a, b) => b.seats - a.seats).map((x) => (
-                <div
+                <button
                   key={x.party}
-                  style={{ width: `${(x.seats / electionMeta.house_size) * 100}%`, backgroundColor: partyColor(x.party, partyMap) }}
-                  title={`${x.party}: ${x.seats}`}
+                  type="button"
+                  onClick={() => onFilterParty?.(x.party)}
+                  style={{
+                    width: `${(x.seats / electionMeta.house_size) * 100}%`,
+                    backgroundColor: partyColor(x.party, partyMap),
+                    opacity: filterParty && filterParty !== x.party ? 0.25 : 1,
+                  }}
+                  title={`Filter map to ${x.party} (${x.seats} seats)`}
+                  aria-label={`Filter map to ${x.party}, ${x.seats} seats`}
                 />
               ))}
             </div>

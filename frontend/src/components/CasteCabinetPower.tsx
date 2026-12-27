@@ -108,6 +108,37 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
         </div>
       </div>
 
+      {/* 3-number Editorial Lead Strip */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 border-b border-[#D6D3CB] pb-5">
+        <div className="border-l-2 border-[#171916] pl-3">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Tracked Senior Ministers</div>
+          <div className="mt-0.5 font-editorial text-[26px] font-bold tabular leading-tight text-[#171916]">
+            {bundle.disparity.active_tracked_ministers}
+          </div>
+          <div className="text-[11px] text-[#52504A]">
+            {weightMode === 'max' ? `${bundle.disparity.total_max_points} weighted pts (max)` : `${bundle.disparity.total_sum_points} weighted pts (sum)`}
+          </div>
+        </div>
+        <div className="border-l-2 border-[#496B58] pl-3">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Registered Sugar Mills</div>
+          <div className="mt-0.5 font-editorial text-[26px] font-bold tabular leading-tight text-[#171916]">
+            {sugarBundle?.total_factories_parsed ?? '—'}
+          </div>
+          <div className="text-[11px] text-[#52504A]">Cooperative &amp; private · mahasugar.in</div>
+        </div>
+        <div className="border-l-2 border-[#A94332] pl-3">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Median 2024 Winner Assets</div>
+          <div className="mt-0.5 font-editorial text-[26px] font-bold tabular leading-tight text-[#171916]">
+            {affidavitsBundle?.by_year['2024'] ? `₹${affidavitsBundle.by_year['2024'].median_assets_cr} Cr` : '—'}
+          </div>
+          <div className="text-[11px] text-[#52504A]">
+            {affidavitsBundle?.by_year['2024']
+              ? `${affidavitsBundle.by_year['2024'].pct_with_pending_cases}% self-declared pending cases (≠ guilt)`
+              : 'ADR / MyNeta self-declarations'}
+          </div>
+        </div>
+      </div>
+
       {/* Mandatory Survey Badge Notice */}
       <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[12px] text-amber-950">
         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
@@ -119,6 +150,10 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
       </div>
 
       {/* Portfolio Power Disparity */}
+      <div className="flex items-center gap-2 border-t border-[#D6D3CB] pt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#68645C]">
+        <span className="font-mono text-[#A94332]">01</span>
+        <span>Cabinet Power &amp; Representation</span>
+      </div>
       <section className="grid gap-5 lg:grid-cols-2">
         <div className="rounded-md border border-[#D6D3CB] bg-white p-5 ">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -259,6 +294,10 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
       </section>
 
       {/* CSDS-Lokniti 2014 Post-Poll Survey */}
+      <div className="flex items-center gap-2 border-t border-[#D6D3CB] pt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#68645C]">
+        <span className="font-mono text-[#A94332]">02</span>
+        <span>Community Vote Estimates &amp; Census Benchmarks</span>
+      </div>
       <section className="rounded-md border border-[#D6D3CB] bg-white p-5  space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -396,6 +435,11 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
 
       {/* Official Sugar Cooperative Belt (mahasugar.in) */}
       {sugarBundle && sugarBundle.by_district.length > 0 && (
+        <>
+        <div className="flex items-center gap-2 border-t border-[#D6D3CB] pt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#68645C]">
+          <span className="font-mono text-[#A94332]">03</span>
+          <span>Sugar Cooperative Economy</span>
+        </div>
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -573,10 +617,16 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
             );
           })()}
         </section>
+        </>
       )}
 
       {/* Real ADR / MyNeta Affidavit Summary (2014, 2019, 2024 Winners) */}
       {affidavitsBundle && (
+        <>
+        <div className="flex items-center gap-2 border-t border-[#D6D3CB] pt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#68645C]">
+          <span className="font-mono text-[#A94332]">04</span>
+          <span>Candidate Affidavits &amp; Declared Assets</span>
+        </div>
         <section className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -703,6 +753,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
             </div>
           )}
         </section>
+        </>
       )}
 
       {/* District-Level Ecological Correlations (n=35) */}
@@ -960,7 +1011,11 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
       })()}
 
       {/* Milestone 5: Cross-Dataset Visualisation Lab */}
-      <div id="cross-dataset-lab">
+      <div id="cross-dataset-lab" className="border-t border-[#D6D3CB] pt-4 space-y-3">
+        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#68645C]">
+          <span className="font-mono text-[#A94332]">05</span>
+          <span>Cross-Dataset Spatial &amp; Wealth Lab</span>
+        </div>
         <CrossDatasetLab matrix={districtMatrix} assetDist={assetDist} distGeoJson={distGeoJson} />
       </div>
     </main>

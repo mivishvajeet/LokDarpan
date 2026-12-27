@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div ref={wrapRef} className="relative hidden sm:block">
-            <div className="sg-search-shell flex h-8 w-[clamp(150px,19vw,230px)] items-center gap-2 border border-[#D6D3CB] bg-white/70 px-2.5 transition-colors focus-within:border-[#8B857A] focus-within:bg-white">
+            <div className="sg-search-shell flex h-8 w-[clamp(165px,20vw,255px)] items-center gap-2 border border-[#D6D3CB] bg-white/70 px-2.5 transition-colors focus-within:border-[#8B857A] focus-within:bg-white">
               <Search className="h-3.5 w-3.5 shrink-0 text-[#77736A]" aria-hidden="true" />
               <input
                 type="text"
@@ -127,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
                   if (e.key === 'Escape') setOpen(false);
                   if (e.key === 'Enter' && matches.length > 0) chooseResult(matches[0]);
                 }}
-                placeholder="Search constituencies, people…"
+                placeholder="Search seats, MLAs, parties…"
                 aria-label="Search constituencies, ministers, politicians and parties"
                 aria-expanded={open && query.trim().length > 0}
                 aria-controls="sg-search-results"

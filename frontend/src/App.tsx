@@ -403,6 +403,7 @@ export const App: React.FC = () => {
           selectedSeatKey={selectedSeatKey}
           onSelectSeat={(s) => setSelectedSeatKey(s ? s.ac_key : null)}
           filterParty={filterParty}
+          onFilterParty={(p) => setFilterParty((cur) => (cur === p ? null : p))}
           onClearFilterParty={() => setFilterParty(null)}
           meta={meta}
           cabinets={cabinets}
