@@ -565,7 +565,11 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                 <MiniKpi label="Avg Turnout" value={`${yearSummary.avg_turnout_pct}%`} hint="AC mean (TCPD/ECI)" />
                 <MiniKpi label="Close Seats (<5%)" value={String(yearSummary.close_under_5)} hint={`Under 3%: ${yearSummary.close_under_3} seats`} />
                 <MiniKpi label="Spoiler-Gap Seats" value={String(yearSummary.spoiler_seats)} hint="3rd place > margin" />
-                <MiniKpi label="Women Won" value={String(yearSummary.women_won)} hint={`${yearSummary.women_contested} contested`} />
+                <MiniKpi
+                  label="Women Won"
+                  value={yearSummary.women_won != null ? String(yearSummary.women_won) : 'N/A'}
+                  hint={yearSummary.women_contested != null ? `${yearSummary.women_contested} contested` : 'TCPD 1972 sex gap'}
+                />
                 <MiniKpi label="Total Candidates" value={yearSummary.total_candidates.toLocaleString('en-IN')} hint={`Avg ${(yearSummary.total_candidates / yearSummary.seats).toFixed(1)} / seat`} />
               </div>
             )}

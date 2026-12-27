@@ -118,7 +118,7 @@ const BRIEFS: Brief[] = [
       'Recontest win rate: loyalists 41.7% (1,297 / 3,111) vs turncoats 37.4% (234 / 626).',
       'Incumbent survival ranged from 33.0% (1978 post-Emergency) to 60.5% (1999); 55.9% in 2019.',
       'Median winner age rose every cycle from 2004–2019: 48 → 49 → 50 → 51 years (mean 47.7 → 51.4).',
-      'Pre-election Logistic Regression (2014→2019, n = 227): held-out test AUC = 0.85, Brier = 0.161.',
+      'Single-cycle logit (2014→2019, n = 227): test AUC = 0.85, Brier = 0.161. Pooled 7-cycle out-of-time check (1985–2014 → 2019, n = 1,431, excl. 2004→2009): AUC = 0.798, Brier = 0.182; turncoat OR = 1.01× (95% CI [−0.099, 0.135]).',
     ],
     interpretation:
       'Raw win-rate gaps do not isolate causal effects of switching — stronger incumbents may face different incentives to defect or stay.',

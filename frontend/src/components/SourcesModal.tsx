@@ -197,8 +197,43 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({
                     </table>
                   </div>
                   <p className="mt-2 text-[11px] text-amber-800">{analytics.reelection_model.omitted_features_note}</p>
+                  {analytics.reelection_model.multi_cycle?.pooled_temporal && (
+                    <div className="mt-3 border-t border-[#EFECE4] pt-3">
+                      <h4 className="text-[12px] font-semibold text-[#171916]">
+                        Pooled Multi-Cycle Temporal Check (1980–2019, excludes 2004→2009)
+                      </h4>
+                      <p className="mt-0.5 text-[11px] text-[#52504A] tabular">
+                        Train: {analytics.reelection_model.multi_cycle.pooled_temporal.train_cycles} (n={analytics.reelection_model.multi_cycle.pooled_temporal.n_train}) · Test: {analytics.reelection_model.multi_cycle.pooled_temporal.test_cycle} (n={analytics.reelection_model.multi_cycle.pooled_temporal.n_test}) · AUC={analytics.reelection_model.multi_cycle.pooled_temporal.test_roc_auc} · Brier={analytics.reelection_model.multi_cycle.pooled_temporal.test_brier_score}.
+                      </p>
+                      <div className="mt-2 overflow-x-auto">
+                        <table className="w-full text-left text-[11.5px]">
+                          <thead className="border-b border-[#D6D3CB] text-slate-500">
+                            <tr>
+                              <th className="py-1 pr-3">Feature</th>
+                              <th className="py-1 pr-3">Std Coef</th>
+                              <th className="py-1 pr-3">OR (per 1 SD)</th>
+                              <th className="py-1">Bootstrap 95% CI</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#EFECE4] tabular">
+                            {analytics.reelection_model.multi_cycle.pooled_temporal.coefficients.map((c) => (
+                              <tr key={c.feature}>
+                                <td className="py-1 pr-3 font-sans font-medium">{c.label}</td>
+                                <td className="py-1 pr-3">{c.std_coef.toFixed(3)}</td>
+                                <td className="py-1 pr-3">{c.odds_ratio_1sd.toFixed(2)}</td>
+                                <td className="py-1">[{c.ci95_low.toFixed(3)}, {c.ci95_high.toFixed(3)}]</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
+              <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 text-[11.5px] text-amber-950">
+                <strong>Known Upstream Coding Gap (1972):</strong> Raw TCPD <code>1972</code> candidate records code all 1,196 rows as <code>M</code> (0 coded <code>F</code>). Women contested and won counts for 1972 are therefore exported as <code>null</code> (shown as “N/A”), never zero.
+              </div>
             </div>
           )}
 

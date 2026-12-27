@@ -35,6 +35,7 @@ import {
   YearBundle,
 } from './types';
 import { Header } from './components/Header';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { MapExplorer } from './components/MapExplorer';
 import { SeatDrawer } from './components/SeatDrawer';
 import { ELECTION_YEARS } from './lib/constants';
@@ -119,6 +120,7 @@ export const App: React.FC = () => {
   const yearCacheRef = useRef<Map<number, YearBundle>>(new Map());
   const loadedYearRef = useRef<number | null>(null);
   const seatDetailsLoadedRef = useRef(false);
+  const pre2008LoadedRef = useRef(false);
   const [yearData, setYearData] = useState<YearBundle | null>(null);
 
   // Keep one canonical shareable URL for app navigation state.
@@ -216,7 +218,6 @@ export const App: React.FC = () => {
       fetchJson('/data/coverage.json', signal),
       fetchJson('/data/search_index.json', signal),
       fetchJson('/data/geo_ac_2009.geojson', signal),
-      fetchJson('/data/geo_ac_pre2008.geojson', signal),
       fetchJson('/data/geo_districts.geojson', signal),
       fetchJson('/data/geo_regions.geojson', signal),
       fetchJson('/data/sugar_economy.json', signal),
@@ -240,7 +241,7 @@ export const App: React.FC = () => {
       fetchJson('/data/data_gaps.json', signal),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, acg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -250,7 +251,6 @@ export const App: React.FC = () => {
           setCoverage(cov);
           setSearchIndex(si);
           setAcGeoJson(acg);
-          setPre2008GeoJson(preg);
           setDistGeoJson(dg);
           setRegionGeoJson(rg);
           setSugarBundle(sg);
@@ -305,6 +305,23 @@ export const App: React.FC = () => {
       });
     return () => controller.abort();
   }, [activeTab, selectedSeatKey]);
+
+  // Lazy-load pre-2008 AC boundaries (~2.18 MB raw) only when entering the Atlas map/compare view.
+  useEffect(() => {
+    if (pre2008LoadedRef.current || activeTab !== 'map') return;
+    const controller = new AbortController();
+    fetchJson('/data/geo_ac_pre2008.geojson', controller.signal)
+      .then((preg) => {
+        if (controller.signal.aborted) return;
+        pre2008LoadedRef.current = true;
+        setPre2008GeoJson(preg);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        console.error('Pre-2008 GeoJSON failed to load:', err);
+      });
+    return () => controller.abort();
+  }, [activeTab]);
 
   // Lazy-load per-year election JSON. Cancel obsolete requests so a slow
   // response from a previously selected year cannot overwrite the current one.
@@ -474,6 +491,11 @@ export const App: React.FC = () => {
       )}
 
       {activeTab === 'map' && (
+        <ErrorBoundary
+          fallbackTitle="Interactive map unavailable"
+          onReset={() => setActiveTab('browse')}
+          resetLabel="Open Browse directory (no WebGL needed)"
+        >
         <MapExplorer
           selectedYear={selectedYear}
           onYearChange={(y) => {
@@ -518,6 +540,7 @@ export const App: React.FC = () => {
           loading={yearLoading}
           error={yearError}
         />
+        </ErrorBoundary>
       )}
 
       {activeTab === 'browse' && (
