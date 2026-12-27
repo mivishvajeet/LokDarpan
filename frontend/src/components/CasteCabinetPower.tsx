@@ -94,7 +94,7 @@ export const CasteCabinetPower: React.FC<CasteCabinetPowerProps> = ({
               Caste, Cooperatives &amp; Cabinet Power
             </h1>
             <p className="mt-2 max-w-[700px] text-[13.5px] text-[#52504A]">
-              Census 2011, litigated commission estimates, CSDS–Lokniti surveys, official sugar factories (mahasugar.in), and ADR/MyNeta affidavits (as of {bundle.disparity.as_of_date}).
+              Census 2011, litigated commission estimates, CSDS–Lokniti surveys, official sugar factories (mahasugar.in), and ADR/MyNeta affidavits (<span className="whitespace-nowrap">as of {bundle.disparity.as_of_date}</span>).
             </p>
           </div>
           <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11.5px]">

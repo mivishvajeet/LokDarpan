@@ -33,6 +33,12 @@ export const Header: React.FC<HeaderProps> = ({
   const [open, setOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const activeEl = navRef.current?.querySelector('[aria-current="page"]') as HTMLElement | null;
+    activeEl?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }, [activeTab]);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -86,6 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="mx-1 hidden h-7 w-px shrink-0 bg-[#D6D3CB] md:block" />
 
         <nav
+          ref={navRef}
           className="sg-primary-nav flex h-full min-w-0 flex-1 items-center gap-0.5 overflow-x-auto"
           aria-label="Primary navigation"
         >
@@ -98,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => onTabChange(tab.id)}
                 title={tab.description}
                 aria-current={active ? 'page' : undefined}
-                className={`sg-nav-link relative flex h-9 shrink-0 items-center justify-center rounded-sm px-2 sm:px-2.5 lg:px-3 text-[10.5px] sm:text-[11px] lg:text-[12px] font-semibold tracking-[-0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A94332] ${
+                className={`sg-nav-link relative flex h-9 shrink-0 items-center justify-center rounded-sm px-1.5 sm:px-2.5 lg:px-3 text-[10.5px] sm:text-[11px] lg:text-[12px] font-semibold tracking-[-0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A94332] ${
                   active
                     ? 'bg-[#EEEAE1] text-[#171916]'
                     : 'text-[#68645C] hover:bg-[#F1EEE7] hover:text-[#171916]'
@@ -114,7 +121,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div ref={wrapRef} className="relative hidden sm:block">
+          <div ref={wrapRef} className="relative hidden lg:block">
             <div className="sg-search-shell flex h-8 w-[clamp(165px,20vw,255px)] items-center gap-2 border border-[#D6D3CB] bg-white/70 px-2.5 transition-colors focus-within:border-[#8B857A] focus-within:bg-white">
               <Search className="h-3.5 w-3.5 shrink-0 text-[#77736A]" aria-hidden="true" />
               <input
@@ -200,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setMobileSearchOpen((v) => !v)}
-            className="sm:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#D6D3CB] bg-white/70 text-[#3F3D37] transition-colors hover:border-[#A8A297] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A94332]"
+            className="lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#D6D3CB] bg-white/70 text-[#3F3D37] transition-colors hover:border-[#A8A297] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A94332]"
             aria-label="Toggle search"
             title="Search constituencies, leaders, parties"
           >
@@ -222,7 +229,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile inline search drawer */}
       {mobileSearchOpen && (
-        <div className="sm:hidden border-b border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2 shadow-md">
+        <div className="lg:hidden border-b border-[#D6D3CB] bg-[#FAF9F6] px-3 py-2 shadow-md">
           <div className="flex items-center rounded-md border border-[#D6D3CB] bg-white px-2.5 py-1.5">
             <Search className="mr-2 h-3.5 w-3.5 text-[#52504A]" />
             <input

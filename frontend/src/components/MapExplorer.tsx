@@ -95,7 +95,7 @@ const MH_BOUNDS: [[number, number], [number, number]] = [
 
 function getMapPadding(width: number, hasDrawer: boolean) {
   if (width < 768) {
-    return { top: 96, bottom: 78, left: 16, right: 16 };
+    return { top: 122, bottom: 98, left: 26, right: 20 };
   }
   if (width < 1180) {
     return { top: 82, bottom: 86, left: 262, right: hasDrawer ? 476 : 44 };
@@ -1224,7 +1224,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       )}
 
       {/* Top-Left: Compact Layers, Story Views, Tools & Legend (collapsible on mobile!) */}
-      <div className="absolute left-3 top-[68px] md:top-3 z-[700] flex max-h-[calc(100vh-146px)] w-[212px] lg:w-[234px] flex-col gap-1.5 overflow-y-auto pr-0.5">
+      <div className="absolute left-3 top-[68px] sm:top-[104px] md:top-3 z-[700] flex max-h-[calc(100vh-146px)] w-[212px] lg:w-[234px] flex-col gap-1.5 overflow-y-auto pr-0.5">
         {!layersOpen ? (
           <button
             onClick={() => setLayersOpen(true)}

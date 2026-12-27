@@ -83,6 +83,14 @@
   overscroll-behavior-x: contain;
 }
 
+@media (max-width: 767px) {
+  .sg-primary-nav {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 84%, transparent 100%);
+    padding-right: 18px;
+  }
+}
+
 .sg-primary-nav::-webkit-scrollbar {
   display: none;
 }
@@ -202,10 +210,16 @@ input[type='range'].sg-slider::-moz-range-thumb {
   }
 }
 
-/* Align zoom controls vertically with the single-row bottom ElectionChronicle dock */
+/* Keep zoom controls cleanly above the bottom ElectionChronicle dock on mobile */
 .maplibregl-ctrl-bottom-right {
-  bottom: 12px !important;
+  bottom: 84px !important;
   right: 12px !important;
+}
+
+@media (min-width: 768px) {
+  .maplibregl-ctrl-bottom-right {
+    bottom: 12px !important;
+  }
 }
 
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl {

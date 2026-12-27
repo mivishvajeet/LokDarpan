@@ -321,7 +321,7 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
           <div className="border-l-2 border-[#A94332] pl-3">
             <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Cabinet Horizon</div>
             <div className="mt-0.5 text-[24px] font-bold tabular leading-tight text-[#171916]">2025–26</div>
-            <div className="text-[11px] text-[#52504A]">Tracked through {cabinets.as_of_date}</div>
+            <div className="text-[11px] text-[#52504A] whitespace-nowrap">Through {cabinets.as_of_date}</div>
           </div>
         </div>
       </header>
@@ -330,12 +330,12 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
       <section className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="overflow-hidden rounded-md border border-[#D6D3CB] bg-white ">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6D3CB] bg-[#FAF9F6] px-4 py-2.5">
-            <div className="flex flex-wrap gap-1">
+            <div className="flex w-full sm:w-auto flex-nowrap overflow-x-auto sm:flex-wrap gap-1 pb-0.5 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {treeIds.map((tid) => (
                 <button
                   key={tid}
                   onClick={() => setTreeFilter(tid)}
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                     treeFilter === tid ? 'bg-[#171916] text-white' : 'bg-white border border-[#D6D3CB] text-[#52504A] hover:text-[#171916]'
                   }`}
                 >

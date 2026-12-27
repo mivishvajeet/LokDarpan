@@ -358,13 +358,13 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
                   <Shuffle className="h-3 w-3" /> Shuffle
                 </button>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap">
                 {quickAreas.map((d) => (
                   <button
                     key={d}
                     type="button"
                     onClick={() => onOpenDistrict(d)}
-                    className="rounded-full border border-[#E2E2E0] bg-[#FAF9F7] px-2.5 py-1 text-[11px] font-medium text-[#171916] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
+                    className="truncate rounded-full border border-[#E2E2E0] bg-[#FAF9F7] px-2.5 py-1 text-[11px] font-medium text-[#171916] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
                   >
                     {d === 'Mumbai Suburban' ? 'Mumbai' : d}
                   </button>
