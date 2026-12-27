@@ -318,6 +318,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           {[
             ['#pf-timeline', 'Timeline'],
             ['#pf-snapshot', 'Election Snapshot'],
+            ['#pf-seat-matrix', 'Seat Matrix'],
             ['#pf-breakthrough', 'Where Parties Won'],
             ['#pf-lineage', 'Lineage River'],
             ['#pf-volatility', 'Volatility & Distortion'],
@@ -515,15 +516,6 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
         </p>
       </section>
 
-      {/* Interactive Major Parties × Every Election (1962–2024) */}
-      <PartySeatMatrix
-        bundle={bundle}
-        partyMap={partyMap}
-        selectedYear={selectedYear}
-        onSelectYear={selectSnapshotYear}
-        onOpenPartyOnMap={onFilterPartyOnMap}
-      />
-
       {/* KEPT INTACT: Interactive Year Selector Strip + Hemicycle + Snapshot KPIs */}
       <section id="pf-snapshot" className="scroll-mt-16 rounded-md border border-[#D6D3CB] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -710,6 +702,15 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Folded by default: Interactive Major Parties × Every Election (1962–2024) */}
+      <PartySeatMatrix
+        bundle={bundle}
+        partyMap={partyMap}
+        selectedYear={selectedYear}
+        onSelectYear={selectSnapshotYear}
+        onOpenPartyOnMap={onFilterPartyOnMap}
+      />
 
       {/* Party-to-Constituency Breakthrough Studio (moved cleanly below Snapshot) */}
       <div id="pf-breakthrough" className="scroll-mt-16 space-y-2">

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play } from 'lucide-react';
 import { PartiesBundle, PartyInfo } from '../types';
 import { ELECTION_YEARS, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
@@ -30,6 +30,7 @@ export const PartySeatMatrix: React.FC<PartySeatMatrixProps> = ({
   onSelectYear,
   onOpenPartyOnMap,
 }) => {
+  const [expanded, setExpanded] = useState(false);
   const [view, setView] = useState<'table' | 'cards' | 'race'>('table');
   const [focusParty, setFocusParty] = useState<string | null>(null);
   const [hoverCell, setHoverCell] = useState<{ party: string; year: number; won: number; votePct: number; contested: number } | null>(null);
@@ -117,46 +118,76 @@ export const PartySeatMatrix: React.FC<PartySeatMatrixProps> = ({
   const yrIndex = ELECTION_YEARS.indexOf(selectedYear as (typeof ELECTION_YEARS)[number]);
 
   return (
-    <section id="pf-seat-matrix" className="scroll-mt-16 rounded-md border border-[#E5E5E3] bg-white p-5 space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E5E3] pb-3">
+    <section id="pf-seat-matrix" className="scroll-mt-16 rounded-md border border-[#E5E5E3] bg-white px-5 py-4 space-y-4">
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${expanded ? 'border-b border-[#E5E5E3] pb-3' : ''}`}>
         <div>
           <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A94332]">
             Every Election · Every Major Party
           </div>
-          <h2 className="mt-0.5 font-editorial text-[22px] font-semibold text-[#171916]">
+          <h2 className="mt-0.5 font-editorial text-[20px] font-semibold text-[#171916]">
             Seats Won per Election (1962–2024)
           </h2>
           <p className="mt-0.5 text-[12px] text-[#52504A]">
-            Click any party to highlight its full 62-year story, click any year column to jump the Snapshot, or press <strong>Play</strong> in Race mode.
+            {expanded
+              ? 'Click any party to highlight its full 62-year story, click any year column to jump the Snapshot, or press Play in Race mode.'
+              : 'Full 11-party × 14-election heatmap table, mini sparklines & animated race bars.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
-            {(
-              [
-                ['table', 'Heatmap Table'],
-                ['cards', 'Mini Sparklines'],
-                ['race', 'Year Race Bars'],
-              ] as const
-            ).map(([k, lbl]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => {
-                  setView(k);
-                  if (k !== 'race') setPlaying(false);
-                }}
-                className={`rounded px-2.5 py-1 font-medium transition-colors ${
-                  view === k ? 'bg-[#171916] text-white' : 'text-[#52504A] hover:text-[#171916]'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
-          <SourceTag label="Official TCPD / ECI" kind="official" />
+          {expanded && (
+            <>
+              <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                {(
+                  [
+                    ['table', 'Heatmap Table'],
+                    ['cards', 'Mini Sparklines'],
+                    ['race', 'Year Race Bars'],
+                  ] as const
+                ).map(([k, lbl]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      setView(k);
+                      if (k !== 'race') setPlaying(false);
+                    }}
+                    className={`rounded px-2.5 py-1 font-medium transition-colors ${
+                      view === k ? 'bg-[#171916] text-white' : 'text-[#52504A] hover:text-[#171916]'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+              <SourceTag label="Official TCPD / ECI" kind="official" />
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setExpanded((prev) => {
+                if (prev) setPlaying(false);
+                return !prev;
+              });
+            }}
+            aria-expanded={expanded}
+            className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-3 py-1.5 text-[11.5px] font-semibold text-[#171916] transition-colors hover:border-[#171916] hover:bg-white"
+          >
+            {expanded ? (
+              <>
+                Collapse <ChevronUp className="h-3.5 w-3.5" />
+              </>
+            ) : (
+              <>
+                Expand <ChevronDown className="h-3.5 w-3.5" />
+              </>
+            )}
+          </button>
         </div>
       </div>
+
+      {expanded && (
+        <>
 
       {/* Live Hover / Focus Strip */}
       <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-2 rounded border border-[#EFECE4] bg-[#FAF9F6] px-3 py-1.5 text-[11.5px]">
@@ -432,6 +463,8 @@ export const PartySeatMatrix: React.FC<PartySeatMatrixProps> = ({
             })}
           </div>
         </div>
+      )}
+        </>
       )}
     </section>
   );
