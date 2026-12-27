@@ -17,7 +17,7 @@ import { AnalyticsBundle, Bombay1957Bundle, ByElectionRow, DepositRow, PartiesBu
 import { ELECTION_YEARS, REGIONS, partyColor } from '../lib/constants';
 import { SourceTag } from './SourceTag';
 import { InteractiveChartTooltip } from './InteractiveChartTooltip';
-import { Hemicycle, HemicyclePreset } from './Hemicycle';
+import { Hemicycle, HemicycleMode, HemicyclePreset } from './Hemicycle';
 import { PartyBreakthrough } from './PartyBreakthrough';
 import { PartyFlowChart } from './PartyFlowChart';
 
@@ -67,8 +67,11 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [activeParties, setActiveParties] = useState<string[]>(DEFAULT_ON);
   const [eraId, setEraId] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<number>(2024);
+  const [hemiMode, setHemiMode] = useState<HemicycleMode>('inspect');
+  const [hemiInspected, setHemiInspected] = useState<string | null>(null);
   const [hemiHover, setHemiHover] = useState<string | null>(null);
   const [hemiSelected, setHemiSelected] = useState<string[]>([]);
+  const [showAllSnapshotRows, setShowAllSnapshotRows] = useState(false);
   const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
   const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
   const [selectedReelectionFeature, setSelectedReelectionFeature] = useState<string | null>(null);
@@ -160,14 +163,25 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   }, [selectedYear]);
 
   const toggleHemiParty = (party: string) => {
-    setHemiSelected((prev) => (prev.includes(party) ? prev.filter((p) => p !== party) : [...prev, party]));
+    if (hemiMode === 'coalition') {
+      setHemiSelected((prev) => (prev.includes(party) ? prev.filter((p) => p !== party) : [...prev, party]));
+    } else {
+      setHemiInspected((prev) => (prev === party ? null : party));
+    }
   };
 
   const selectSnapshotYear = (yr: number) => {
     setSelectedYear(yr);
     setHemiSelected([]);
+    setHemiInspected(null);
     setHemiHover(null);
+    setShowAllSnapshotRows(false);
   };
+
+  const prevSnapshotYear = useMemo(() => {
+    const idx = ELECTION_YEARS.indexOf(selectedYear as (typeof ELECTION_YEARS)[number]);
+    return idx > 0 ? ELECTION_YEARS[idx - 1] : null;
+  }, [selectedYear]);
 
   const volData = useMemo(
     () =>
@@ -398,16 +412,26 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             seatCounts={strikeTable.map((s) => ({
               party: s.party,
               seats: s.won,
+              contested: s.contested,
+              strike_rate_pct: s.strike_rate_pct,
               vote_share_pct: s.vote_share_pct,
               delta_seats: s.delta_seats,
             }))}
             houseSize={selectedYear === 1962 ? 264 : selectedYear <= 1972 ? 270 : 288}
             year={selectedYear}
+            prevYear={prevSnapshotYear}
             partyMap={partyMap}
+            mode={hemiMode}
+            onModeChange={(m) => {
+              setHemiMode(m);
+              if (m === 'inspect') setHemiSelected([]);
+            }}
+            inspectedParty={hemiInspected}
+            onInspectParty={setHemiInspected}
             hoveredParty={hemiHover}
             onHoverParty={setHemiHover}
             selectedParties={hemiSelected}
-            onToggleParty={toggleHemiParty}
+            onToggleCoalitionParty={toggleHemiParty}
             onSetSelectedParties={setHemiSelected}
             presets={coalitionPresets}
             onOpenPartyOnMap={onFilterPartyOnMap}
@@ -425,12 +449,19 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             )}
 
             <div className="overflow-x-auto border-t border-[#EFECE4] pt-3">
-              <div className="mb-1.5 flex items-center justify-between text-[10px] text-[#77736B]">
-                <span>Hover any row to spotlight seats · Click any row to add/remove in coalition</span>
-                {hemiSelected.length > 0 && (
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#77736B]">
+                <span>
+                  {hemiMode === 'coalition'
+                    ? 'Coalition mode: click rows to add/remove parties in the majority meter'
+                    : 'Inspect mode: hover to spotlight · click any row to pin its details'}
+                </span>
+                {(hemiMode === 'coalition' ? hemiSelected.length > 0 : Boolean(hemiInspected)) && (
                   <button
                     type="button"
-                    onClick={() => setHemiSelected([])}
+                    onClick={() => {
+                      setHemiSelected([]);
+                      setHemiInspected(null);
+                    }}
                     className="font-semibold text-[#A94332] hover:underline"
                   >
                     Clear selection
@@ -440,18 +471,18 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               <table className="w-full text-left text-[12px]">
                 <thead className="border-b border-[#D6D3CB] text-[#52504A]">
                   <tr>
-                    <th className="py-1 pr-2">Party</th>
-                    <th className="py-1 px-2 text-right">Won</th>
-                    <th className="py-1 px-2 text-right">Δ</th>
-                    <th className="py-1 px-2 text-right">Contested</th>
-                    <th className="py-1 px-2 text-right">Strike %</th>
-                    <th className="py-1 pl-2 text-right">Vote %</th>
-                    <th className="py-1 pl-2 text-right">Map</th>
+                    <th className="py-1.5 pr-2">Party</th>
+                    <th className="py-1.5 px-2 text-right">Won</th>
+                    <th className="py-1.5 px-2 text-right">Δ</th>
+                    <th className="py-1.5 px-2 text-right">Contested</th>
+                    <th className="py-1.5 px-2 text-right">Strike %</th>
+                    <th className="py-1.5 px-2 text-right">Vote %</th>
+                    <th className="py-1.5 pl-2 text-right">Map</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1EFEA] tabular" onMouseLeave={() => setHemiHover(null)}>
-                  {strikeTable.slice(0, 9).map((r) => {
-                    const inCoalition = hemiSelected.includes(r.party);
+                  {(showAllSnapshotRows ? strikeTable : strikeTable.slice(0, 9)).map((r) => {
+                    const isActive = hemiMode === 'coalition' ? hemiSelected.includes(r.party) : hemiInspected === r.party;
                     const isHvr = hemiHover === r.party;
                     return (
                       <tr
@@ -459,7 +490,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                         onMouseEnter={() => setHemiHover(r.party)}
                         onClick={() => toggleHemiParty(r.party)}
                         className={`cursor-pointer transition-colors ${
-                          inCoalition ? 'bg-[#EAE5DA]' : isHvr ? 'bg-[#FAF9F6]' : 'hover:bg-[#FAF9F6]'
+                          isActive ? 'bg-[#EAE5DA]' : isHvr ? 'bg-[#FAF9F6]' : 'hover:bg-[#FAF9F6]'
                         }`}
                       >
                         <td className="py-1.5 pr-2 font-sans font-semibold text-[#171916]">
@@ -468,13 +499,13 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                               className="h-2.5 w-2.5 rounded-full shrink-0"
                               style={{
                                 backgroundColor: partyColor(r.party, partyMap),
-                                boxShadow: inCoalition ? '0 0 0 2px #171916' : undefined,
+                                boxShadow: isActive ? '0 0 0 2px #171916' : undefined,
                               }}
                             />
                             {r.party}
-                            {inCoalition && (
+                            {isActive && (
                               <span className="rounded bg-[#171916] px-1 py-0 text-[8.5px] font-bold uppercase text-[#F4F1E9]">
-                                IN
+                                {hemiMode === 'coalition' ? 'IN' : 'PIN'}
                               </span>
                             )}
                           </span>
@@ -499,7 +530,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                         </td>
                         <td className="py-1.5 px-2 text-right text-[#52504A]">{r.contested}</td>
                         <td className="py-1.5 px-2 text-right">{r.strike_rate_pct.toFixed(1)}%</td>
-                        <td className="py-1.5 pl-2 text-right">{r.vote_share_pct.toFixed(2)}%</td>
+                        <td className="py-1.5 px-2 text-right">{r.vote_share_pct.toFixed(2)}%</td>
                         <td className="py-1.5 pl-2 text-right">
                           <button
                             type="button"
@@ -507,7 +538,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                               e.stopPropagation();
                               onFilterPartyOnMap(r.party);
                             }}
-                            className="inline-flex items-center gap-0.5 text-[11px] font-sans font-medium text-teal-800 hover:underline"
+                            className="inline-flex items-center gap-0.5 text-[11px] font-sans font-medium text-teal-800 hover:underline whitespace-nowrap"
                           >
                             View <ExternalLink className="h-3 w-3" />
                           </button>
@@ -517,6 +548,20 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
                   })}
                 </tbody>
               </table>
+              {strikeTable.length > 9 && (
+                <div className="mt-2 flex items-center justify-between text-[10.5px] text-[#77736B]">
+                  <span>
+                    Showing {showAllSnapshotRows ? strikeTable.length : 9} of {strikeTable.length} winning parties ({strikeTable.reduce((s, r) => s + r.won, 0)} seats total)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSnapshotRows((v) => !v)}
+                    className="rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2.5 py-0.5 font-semibold text-[#171916] hover:border-[#171916]"
+                  >
+                    {showAllSnapshotRows ? 'Show fewer' : `Show all ${strikeTable.length}`}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

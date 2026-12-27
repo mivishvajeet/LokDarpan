@@ -1,9 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, RotateCcw, Sparkles } from 'lucide-react';
+import { ExternalLink, RotateCcw, Sparkles, X } from 'lucide-react';
 import { PartyInfo } from '../types';
 import { partyColor } from '../lib/constants';
 
 export type HemicycleLayout = 'seats' | 'coalition' | 'rings';
+export type HemicycleMode = 'inspect' | 'coalition';
+
+export interface HemicycleSeatEntry {
+  party: string;
+  seats: number;
+  contested?: number;
+  strike_rate_pct?: number;
+  vote_share_pct?: number;
+  delta_seats?: number | null;
+}
 
 export interface HemicyclePreset {
   id: string;
@@ -12,69 +22,106 @@ export interface HemicyclePreset {
 }
 
 interface HemicycleProps {
-  seatCounts: { party: string; seats: number; vote_share_pct?: number; delta_seats?: number | null }[];
+  seatCounts: HemicycleSeatEntry[];
   houseSize: number;
   year?: number;
+  prevYear?: number | null;
   partyMap: Map<string, PartyInfo>;
   compact?: boolean;
-  /** Controlled hover party (syncs with adjacent party table) */
+  /** Controlled mode & selections (sync cleanly with adjacent party table) */
+  mode?: HemicycleMode;
+  onModeChange?: (mode: HemicycleMode) => void;
+  inspectedParty?: string | null;
+  onInspectParty?: (party: string | null) => void;
   hoveredParty?: string | null;
   onHoverParty?: (party: string | null) => void;
-  /** Controlled coalition selection (allows clicking table rows to build coalition) */
   selectedParties?: string[];
-  onToggleParty?: (party: string) => void;
+  onToggleCoalitionParty?: (party: string) => void;
   onSetSelectedParties?: (parties: string[]) => void;
   presets?: HemicyclePreset[];
   onOpenPartyOnMap?: (party: string) => void;
 }
 
 /**
- * Interactive editorial SVG parliamentary hemicycle (Maharashtra Vidhan Sabha).
- * Supports hover focus, click-to-build coalition majority sandbox, 3 arc layouts,
- * historical presets, and cross-filtering with the Election Snapshot table.
+ * Refined, zero-layout-shift interactive SVG parliamentary hemicycle.
+ * - Inspect mode (default): click any dot or chip to pin a party's full stats without reordering dots.
+ * - Build Coalition mode: combine parties or apply historical presets against the MAJ threshold.
+ * - Three arc layouts: By Seats, Alliance Split (with Coalition/Opposition labels), and Ring Bands.
  */
 export const Hemicycle: React.FC<HemicycleProps> = ({
   seatCounts,
   houseSize,
   year,
+  prevYear = null,
   partyMap,
   compact = false,
-  hoveredParty: extHoveredParty,
+  mode: extMode,
+  onModeChange,
+  inspectedParty: extInspected,
+  onInspectParty,
+  hoveredParty: extHovered,
   onHoverParty,
-  selectedParties: extSelectedParties,
-  onToggleParty,
+  selectedParties: extSelected,
+  onToggleCoalitionParty,
   onSetSelectedParties,
   presets = [],
   onOpenPartyOnMap,
 }) => {
+  const [localMode, setLocalMode] = useState<HemicycleMode>('inspect');
+  const [localInspected, setLocalInspected] = useState<string | null>(null);
   const [localHover, setLocalHover] = useState<string | null>(null);
   const [localSelected, setLocalSelected] = useState<string[]>([]);
   const [layout, setLayout] = useState<HemicycleLayout>('seats');
+  const [showAllChips, setShowAllChips] = useState(false);
 
-  const hoveredParty = extHoveredParty !== undefined ? extHoveredParty : localHover;
+  const mode = extMode ?? localMode;
+  const setMode = (m: HemicycleMode) => {
+    if (onModeChange) onModeChange(m);
+    else setLocalMode(m);
+  };
+
+  const inspectedParty = extInspected !== undefined ? extInspected : localInspected;
+  const setInspected = (p: string | null) => {
+    if (onInspectParty) onInspectParty(p);
+    else setLocalInspected(p);
+  };
+
+  const hoveredParty = extHovered !== undefined ? extHovered : localHover;
   const setHover = (p: string | null) => {
     if (onHoverParty) onHoverParty(p);
     else setLocalHover(p);
   };
 
-  const selectedParties = extSelectedParties !== undefined ? extSelectedParties : localSelected;
-  const toggleParty = (p: string) => {
-    if (onToggleParty) onToggleParty(p);
-    else {
-      setLocalSelected((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
-    }
+  const selectedParties = extSelected !== undefined ? extSelected : localSelected;
+  const toggleCoalition = (p: string) => {
+    if (onToggleCoalitionParty) onToggleCoalitionParty(p);
+    else setLocalSelected((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
   };
   const setSelected = (ps: string[]) => {
     if (onSetSelectedParties) onSetSelectedParties(ps);
     else setLocalSelected(ps);
   };
 
+  const handlePartyClick = (party: string) => {
+    if (mode === 'coalition') {
+      toggleCoalition(party);
+    } else {
+      setInspected(inspectedParty === party ? null : party);
+    }
+  };
+
   const majority = Math.floor(houseSize / 2) + 1;
+
+  const allParties = useMemo(
+    () => [...seatCounts].filter((x) => x.seats > 0).sort((a, b) => b.seats - a.seats),
+    [seatCounts]
+  );
+
   const seatLookup = useMemo(() => {
-    const m = new Map<string, { party: string; seats: number; vote_share_pct?: number; delta_seats?: number | null }>();
-    seatCounts.forEach((s) => m.set(s.party, s));
+    const m = new Map<string, HemicycleSeatEntry>();
+    allParties.forEach((s) => m.set(s.party, s));
     return m;
-  }, [seatCounts]);
+  }, [allParties]);
 
   const coalitionSeats = useMemo(
     () => selectedParties.reduce((sum, p) => sum + (seatLookup.get(p)?.seats || 0), 0),
@@ -82,20 +129,27 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
   );
   const hasMajority = coalitionSeats >= majority;
   const coalitionDiff = coalitionSeats - majority;
+  const coalitionPct = Math.min(100, (coalitionSeats / houseSize) * 100);
+  const majPct = (majority / houseSize) * 100;
 
-  const sortedParties = useMemo(() => {
-    const base = [...seatCounts].filter((x) => x.seats > 0).sort((a, b) => b.seats - a.seats);
-    if (layout === 'coalition' && selectedParties.length > 0) {
-      const inC = base.filter((x) => selectedParties.includes(x.party));
-      const outC = base.filter((x) => !selectedParties.includes(x.party));
+  // Only reorder into coalition-left / opposition-right when explicitly in Alliance Split + Coalition mode with selections
+  const orderedParties = useMemo(() => {
+    if (layout === 'coalition' && mode === 'coalition' && selectedParties.length > 0) {
+      const inC = allParties.filter((x) => selectedParties.includes(x.party));
+      const outC = allParties.filter((x) => !selectedParties.includes(x.party));
       return [...inC, ...outC];
     }
-    return base;
-  }, [seatCounts, layout, selectedParties]);
+    return allParties;
+  }, [allParties, layout, mode, selectedParties]);
+
+  const w = compact ? 240 : 380;
+  const h = compact ? 122 : 210;
+  const cx = w / 2;
+  const cy = compact ? 112 : 188;
 
   const dots = useMemo(() => {
     const expanded: { party: string; seatIndex: number; partyTotal: number }[] = [];
-    sortedParties.forEach((x) => {
+    orderedParties.forEach((x) => {
       for (let i = 0; i < x.seats; i++) {
         expanded.push({ party: x.party, seatIndex: i + 1, partyTotal: x.seats });
       }
@@ -105,8 +159,6 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
     const rows = compact ? 5 : 7;
     const innerR = compact ? 52 : 76;
     const outerR = compact ? 104 : 158;
-    const cx = compact ? 120 : 190;
-    const cy = compact ? 112 : 186;
 
     const radii: number[] = [];
     for (let r = 0; r < rows; r++) {
@@ -125,7 +177,7 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
       const rad = radii[rIdx];
       for (let i = 0; i < cnt; i++) {
         const t = cnt === 1 ? 0.5 : i / (cnt - 1);
-        const angle = Math.PI - t * Math.PI; // PI (left) -> 0 (right)
+        const angle = Math.PI - t * Math.PI;
         pts.push({
           x: cx + Math.cos(angle) * rad,
           y: cy - Math.sin(angle) * rad,
@@ -137,36 +189,34 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
     });
 
     if (layout === 'rings') {
-      // Fill inner concentric arcs first so largest parties form architectural rings
       pts.sort((a, b) => a.rIdx - b.rIdx || b.angle - a.angle);
     } else {
-      // Sweep cleanly left -> right across angular wedges
       pts.sort((a, b) => b.angle - a.angle || a.r - b.r);
     }
 
     return pts.map((p, idx) => ({
       ...p,
+      idx,
       party: expanded[idx]?.party || 'OTH',
       seatIndex: expanded[idx]?.seatIndex || idx + 1,
       partyTotal: expanded[idx]?.partyTotal || 0,
     }));
-  }, [sortedParties, houseSize, compact, layout]);
+  }, [orderedParties, houseSize, compact, layout, cx, cy]);
 
-  const w = compact ? 240 : 380;
-  const h = compact ? 122 : 206;
-  const cx = w / 2;
-  const cy = compact ? 112 : 186;
-  const majAngle = useMemo(() => {
-    if (layout === 'coalition' && selectedParties.length > 0 && coalitionSeats > 0 && dots.length > 0) {
-      return Math.PI - (Math.min(houseSize, coalitionSeats) / houseSize) * Math.PI;
+  const splitRayAngle = useMemo(() => {
+    if (layout !== 'coalition' || mode !== 'coalition' || selectedParties.length === 0 || coalitionSeats === 0 || coalitionSeats >= houseSize) {
+      return null;
     }
-    return Math.PI / 2;
-  }, [layout, selectedParties, coalitionSeats, houseSize, dots.length]);
+    return Math.PI - (coalitionSeats / houseSize) * Math.PI;
+  }, [layout, mode, selectedParties.length, coalitionSeats, houseSize]);
 
-  const activeInfo = hoveredParty ? seatLookup.get(hoveredParty) || null : null;
-  const activeColor = activeInfo ? partyColor(activeInfo.party, partyMap) : null;
-  const coalitionPct = Math.min(100, (coalitionSeats / houseSize) * 100);
-  const majPct = (majority / houseSize) * 100;
+  // Which party is currently highlighted in the center readout?
+  const focusParty = hoveredParty ?? (mode === 'inspect' ? inspectedParty : null);
+  const focusInfo = focusParty ? seatLookup.get(focusParty) || null : null;
+  const focusColor = focusInfo ? partyColor(focusInfo.party, partyMap) : null;
+
+  const chipsToShow = showAllChips ? allParties : allParties.slice(0, 8);
+  const hiddenChipCount = allParties.length - chipsToShow.length;
 
   if (compact) {
     return (
@@ -175,8 +225,8 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
         <text x={cx} y={6} textAnchor="middle" fontSize={8} fill="#52504A" className="tabular">
           MAJ {majority}
         </text>
-        {dots.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={2.9} fill={partyColor(d.party, partyMap)}>
+        {dots.map((d) => (
+          <circle key={d.idx} cx={d.x} cy={d.y} r={2.9} fill={partyColor(d.party, partyMap)}>
             <title>{d.party}</title>
           </circle>
         ))}
@@ -192,40 +242,65 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
 
   return (
     <div className="space-y-3 rounded-lg border border-[#E5E0D6] bg-[#FAF9F6] p-3.5">
-      {/* Top interactive mode bar */}
+      {/* Row 1: Clear 2-mode pill (Inspect vs Build Coalition) + Layout switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded border border-[#D6D3CB] bg-white p-0.5 text-[10px]">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('inspect');
+              if (layout === 'coalition') setLayout('seats');
+            }}
+            aria-pressed={mode === 'inspect'}
+            className={`rounded px-2 py-0.5 font-semibold transition-colors ${
+              mode === 'inspect' ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#52504A] hover:text-[#171916]'
+            }`}
+          >
+            Inspect
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('coalition');
+              setInspected(null);
+            }}
+            aria-pressed={mode === 'coalition'}
+            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold transition-colors ${
+              mode === 'coalition' ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#52504A] hover:text-[#171916]'
+            }`}
+          >
+            <Sparkles className="h-2.5 w-2.5" /> Coalition
+          </button>
+        </div>
+
         <div className="inline-flex rounded border border-[#D6D3CB] bg-white p-0.5 text-[10px]">
           {(
             [
-              ['seats', 'By Seats'],
-              ['coalition', 'Alliance Split'],
-              ['rings', 'Ring Bands'],
+              ['seats', 'Wedges'],
+              ['coalition', 'Split'],
+              ['rings', 'Rings'],
             ] as [HemicycleLayout, string][]
-          ).map(([id, lbl]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setLayout(id)}
-              className={`rounded px-2 py-0.5 font-semibold transition-colors ${
-                layout === id ? 'bg-[#171916] text-[#F4F1E9]' : 'text-[#52504A] hover:text-[#171916]'
-              }`}
-            >
-              {lbl}
-            </button>
-          ))}
+          ).map(([id, lbl]) => {
+            const disabled = id === 'coalition' && mode !== 'coalition';
+            return (
+              <button
+                key={id}
+                type="button"
+                disabled={disabled}
+                title={disabled ? 'Switch to Coalition mode to split coalition vs opposition' : undefined}
+                onClick={() => setLayout(id)}
+                className={`rounded px-2 py-0.5 font-semibold transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
+                  layout === id ? 'bg-[#EAE5DA] text-[#171916]' : 'text-[#52504A] hover:text-[#171916]'
+                }`}
+              >
+                {lbl}
+              </button>
+            );
+          })}
         </div>
-        {selectedParties.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setSelected([])}
-            className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-white px-2 py-0.5 text-[10px] font-medium text-[#52504A] hover:border-[#171916] hover:text-[#171916]"
-          >
-            <RotateCcw className="h-2.5 w-2.5" /> Clear ({selectedParties.length})
-          </button>
-        )}
       </div>
 
-      {/* Interactive SVG Hemicycle */}
+      {/* SVG Hemicycle (smooth, gap-free hit targets, zero reordering in Inspect mode!) */}
       <div className="relative">
         <svg
           viewBox={`0 0 ${w} ${h}`}
@@ -234,294 +309,337 @@ export const Hemicycle: React.FC<HemicycleProps> = ({
           aria-label={`Interactive ${year ?? ''} Vidhan Sabha hemicycle showing ${houseSize} seats, majority ${majority}`}
           onMouseLeave={() => setHover(null)}
         >
-          {/* Subtle amphitheatre backdrop arcs */}
-          <path
-            d={`M ${cx - 166} ${cy} A 166 166 0 0 1 ${cx + 166} ${cy}`}
-            fill="none"
-            stroke="#E5E0D6"
-            strokeWidth={1}
-          />
-          <path
-            d={`M ${cx - 68} ${cy} A 68 68 0 0 1 ${cx + 68} ${cy}`}
-            fill="#F4F1E9"
-            fillOpacity={0.7}
-            stroke="#E5E0D6"
-            strokeWidth={1}
-          />
+          {/* Amphitheatre backdrop arcs */}
+          <path d={`M ${cx - 166} ${cy} A 166 166 0 0 1 ${cx + 166} ${cy}`} fill="none" stroke="#E5E0D6" strokeWidth={1} />
+          <path d={`M ${cx - 68} ${cy} A 68 68 0 0 1 ${cx + 68} ${cy}`} fill="#F4F1E9" fillOpacity={0.75} stroke="#E5E0D6" strokeWidth={1} />
 
-          {/* Majority vertical needle (turns Forest green when coalition reaches MAJ!) */}
+          {/* Majority threshold line & badge */}
           <line
             x1={cx}
-            y1={16}
+            y1={17}
             x2={cx}
             y2={cy - 68}
-            stroke={selectedParties.length > 0 && hasMajority ? '#496B58' : '#171916'}
-            strokeWidth={selectedParties.length > 0 && hasMajority ? 1.8 : 1.1}
+            stroke={mode === 'coalition' && selectedParties.length > 0 && hasMajority ? '#496B58' : '#171916'}
+            strokeWidth={mode === 'coalition' && selectedParties.length > 0 && hasMajority ? 1.8 : 1.1}
             strokeDasharray="3.5,2.5"
-            opacity={selectedParties.length > 0 && hasMajority ? 0.9 : 0.45}
+            opacity={mode === 'coalition' && selectedParties.length > 0 && hasMajority ? 0.92 : 0.4}
           />
           <rect
-            x={cx - 26}
+            x={cx - 28}
             y={2}
-            width={52}
-            height={14}
+            width={56}
+            height={15}
             rx={3}
-            fill={selectedParties.length > 0 && hasMajority ? '#496B58' : '#EFECE4'}
+            fill={mode === 'coalition' && selectedParties.length > 0 && hasMajority ? '#496B58' : '#EFECE4'}
           />
           <text
             x={cx}
-            y={12}
+            y={12.5}
             textAnchor="middle"
             fontSize={8.2}
             fontWeight={700}
-            fill={selectedParties.length > 0 && hasMajority ? '#FAF9F6' : '#52504A'}
+            fill={mode === 'coalition' && selectedParties.length > 0 && hasMajority ? '#FAF9F6' : '#52504A'}
             className="tabular"
           >
             MAJ {majority}
           </text>
 
-          {/* Optional live coalition boundary line in Alliance Split view */}
-          {layout === 'coalition' && selectedParties.length > 0 && coalitionSeats > 0 && coalitionSeats < houseSize && (
+          {/* Split dividing ray when in Coalition + Split layout */}
+          {splitRayAngle != null && (
             <line
-              x1={cx + Math.cos(majAngle) * 70}
-              y1={cy - Math.sin(majAngle) * 70}
-              x2={cx + Math.cos(majAngle) * 168}
-              y2={cy - Math.sin(majAngle) * 168}
+              x1={cx + Math.cos(splitRayAngle) * 70}
+              y1={cy - Math.sin(splitRayAngle) * 70}
+              x2={cx + Math.cos(splitRayAngle) * 168}
+              y2={cy - Math.sin(splitRayAngle) * 168}
               stroke={hasMajority ? '#496B58' : '#A94332'}
-              strokeWidth={1.6}
-              strokeDasharray="2,2"
+              strokeWidth={1.8}
+              strokeDasharray="2.5,2"
             />
           )}
 
-          {/* Interactive Seat Dots */}
-          {dots.map((d, i) => {
+          {/* Left/Right arc labels in Coalition Split mode */}
+          {layout === 'coalition' && mode === 'coalition' && selectedParties.length > 0 && (
+            <>
+              <text x={24} y={cy + 14} fontSize={8} fontWeight={700} fill={hasMajority ? '#496B58' : '#A94332'} letterSpacing="0.08em">
+                COALITION ({coalitionSeats})
+              </text>
+              <text x={w - 24} y={cy + 14} textAnchor="end" fontSize={8} fontWeight={700} fill="#77736B" letterSpacing="0.08em">
+                OPPOSITION ({Math.max(0, houseSize - coalitionSeats)})
+              </text>
+            </>
+          )}
+
+          {/* Seat dots — each paired with a seamless r=5.6 hit circle to stop hover flicker */}
+          {dots.map((d) => {
             const col = partyColor(d.party, partyMap);
-            const inCoalition = selectedParties.includes(d.party);
-            const isHovered = hoveredParty === d.party;
+            const inCoalition = mode === 'coalition' && selectedParties.includes(d.party);
+            const isFocused = focusParty === d.party;
             const dimmed =
-              (hoveredParty != null && !isHovered) ||
-              (hoveredParty == null && selectedParties.length > 0 && !inCoalition);
-            const r = isHovered ? 5.1 : inCoalition && selectedParties.length > 0 ? 4.4 : 4.0;
+              focusParty != null
+                ? !isFocused
+                : mode === 'coalition' && selectedParties.length > 0 && !inCoalition;
+            const r = isFocused ? 4.8 : inCoalition ? 4.3 : 3.9;
             return (
-              <circle
-                key={`${d.party}-${d.seatIndex}-${i}`}
-                cx={d.x}
-                cy={d.y}
-                r={r}
-                fill={col}
-                fillOpacity={dimmed ? 0.2 : 1}
-                stroke={isHovered ? '#171916' : inCoalition ? '#FFFFFF' : 'transparent'}
-                strokeWidth={isHovered ? 1.2 : inCoalition ? 1.1 : 0}
-                className="cursor-pointer transition-[fill-opacity,r] duration-150"
+              <g
+                key={d.idx}
+                className="cursor-pointer"
                 onMouseEnter={() => setHover(d.party)}
-                onClick={() => toggleParty(d.party)}
+                onClick={() => handlePartyClick(d.party)}
               >
+                <circle cx={d.x} cy={d.y} r={5.8} fill="transparent" />
+                <circle
+                  cx={d.x}
+                  cy={d.y}
+                  r={r}
+                  fill={col}
+                  fillOpacity={dimmed ? 0.16 : 1}
+                  stroke={isFocused ? '#171916' : inCoalition ? '#FFFFFF' : 'transparent'}
+                  strokeWidth={isFocused ? 1.1 : inCoalition ? 0.9 : 0}
+                  style={{ transition: 'fill-opacity 120ms ease, r 120ms ease' }}
+                />
                 <title>
-                  {d.party} — seat {d.seatIndex} of {d.partyTotal} (click to toggle in coalition)
+                  {d.party} · {d.partyTotal} seat{d.partyTotal === 1 ? '' : 's'} (#{d.seatIndex} of {d.partyTotal})
                 </title>
-              </circle>
+              </g>
             );
           })}
 
-          {/* Dynamic Center Readout */}
-          {activeInfo ? (
+          {/* Center Readout */}
+          {focusInfo ? (
             <>
-              <text
-                x={cx}
-                y={cy - 34}
-                textAnchor="middle"
-                fontSize={10}
-                fontWeight={700}
-                fill={activeColor || '#171916'}
-                letterSpacing="0.06em"
-              >
-                {activeInfo.party}
+              <text x={cx} y={cy - 36} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={focusColor || '#171916'} letterSpacing="0.06em">
+                {focusInfo.party}
               </text>
-              <text
-                x={cx}
-                y={cy - 10}
-                textAnchor="middle"
-                fontSize={27}
-                fontWeight={700}
-                fill="#171916"
-                className="tabular"
-              >
-                {activeInfo.seats}
+              <text x={cx} y={cy - 11} textAnchor="middle" fontSize={28} fontWeight={700} fill="#171916" className="tabular">
+                {focusInfo.seats}
               </text>
               <text x={cx} y={cy + 4} textAnchor="middle" fontSize={8.5} fill="#52504A" className="tabular">
-                {((activeInfo.seats / houseSize) * 100).toFixed(1)}% of house
-                {activeInfo.delta_seats != null
-                  ? ` · ${activeInfo.delta_seats > 0 ? '+' : ''}${activeInfo.delta_seats}`
-                  : ''}
+                {((focusInfo.seats / houseSize) * 100).toFixed(1)}% seats
+                {focusInfo.vote_share_pct != null ? ` · ${focusInfo.vote_share_pct.toFixed(1)}% vote` : ''}
               </text>
             </>
-          ) : selectedParties.length > 0 ? (
+          ) : mode === 'coalition' && selectedParties.length > 0 ? (
             <>
               <text
                 x={cx}
-                y={cy - 34}
+                y={cy - 36}
                 textAnchor="middle"
-                fontSize={9}
+                fontSize={8.5}
                 fontWeight={700}
                 fill={hasMajority ? '#496B58' : '#A94332'}
                 letterSpacing="0.08em"
               >
                 {hasMajority ? 'MAJORITY REACHED' : `${Math.abs(coalitionDiff)} SHORT OF MAJ`}
               </text>
-              <text
-                x={cx}
-                y={cy - 10}
-                textAnchor="middle"
-                fontSize={27}
-                fontWeight={700}
-                fill={hasMajority ? '#2F5D4B' : '#171916'}
-                className="tabular"
-              >
+              <text x={cx} y={cy - 11} textAnchor="middle" fontSize={28} fontWeight={700} fill={hasMajority ? '#2F5D4B' : '#171916'} className="tabular">
                 {coalitionSeats}
               </text>
               <text x={cx} y={cy + 4} textAnchor="middle" fontSize={8.5} fill="#52504A" className="tabular">
-                {selectedParties.length} part{selectedParties.length === 1 ? 'y' : 'ies'} · {coalitionPct.toFixed(1)}%
+                {selectedParties.length} part{selectedParties.length === 1 ? 'y' : 'ies'} · {coalitionPct.toFixed(1)}% of house
               </text>
             </>
           ) : (
             <>
-              <text x={cx} y={cy - 12} textAnchor="middle" fontSize={29} fontWeight={700} fill="#171916" className="tabular">
+              <text x={cx} y={cy - 13} textAnchor="middle" fontSize={30} fontWeight={700} fill="#171916" className="tabular">
                 {houseSize}
               </text>
-              <text x={cx} y={cy + 4} textAnchor="middle" fontSize={8.5} fill="#52504A" letterSpacing="0.1em">
+              <text x={cx} y={cy + 3} textAnchor="middle" fontSize={8.5} fill="#52504A" letterSpacing="0.1em">
                 ELECTED SEATS
               </text>
             </>
           )}
         </svg>
+      </div>
 
-        {activeInfo && onOpenPartyOnMap && (
-          <div className="mt-1 flex justify-center">
-            <button
-              type="button"
-              onClick={() => onOpenPartyOnMap(activeInfo.party)}
-              className="inline-flex items-center gap-1 rounded-full border border-[#D6D3CB] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#171916] hover:border-[#171916]"
-            >
-              Highlight {activeInfo.party} on map <ExternalLink className="h-2.5 w-2.5" />
-            </button>
+      {/* Fixed-height Detail / Action Strip (ZERO layout shift on hover!) */}
+      <div className="min-h-[60px] rounded-md border border-[#E5E0D6] bg-white px-3 py-2 flex flex-col justify-center">
+        {mode === 'inspect' ? (
+          focusInfo ? (
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: focusColor || '#52504A' }} />
+                  <span className="font-bold text-[12.5px] text-[#171916]">{focusInfo.party}</span>
+                  {inspectedParty === focusInfo.party && (
+                    <span className="rounded bg-[#EAE5DA] px-1 py-0 text-[8.5px] font-bold uppercase text-[#52504A]">Pinned</span>
+                  )}
+                  {focusInfo.delta_seats != null && (
+                    <span
+                      className={`font-mono text-[10.5px] font-bold tabular ${
+                        focusInfo.delta_seats > 0 ? 'text-[#496B58]' : focusInfo.delta_seats < 0 ? 'text-[#A94332]' : 'text-[#77736B]'
+                      }`}
+                    >
+                      {focusInfo.delta_seats > 0 ? `+${focusInfo.delta_seats}` : focusInfo.delta_seats} vs {prevYear}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-0.5 text-[10.5px] text-[#52504A] tabular">
+                  <strong>{focusInfo.seats}</strong> / {houseSize} seats
+                  {focusInfo.contested != null && <> · {focusInfo.contested} contested</>}
+                  {focusInfo.strike_rate_pct != null && <> · {focusInfo.strike_rate_pct.toFixed(1)}% strike</>}
+                  {focusInfo.vote_share_pct != null && <> · {focusInfo.vote_share_pct.toFixed(2)}% vote</>}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {onOpenPartyOnMap && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenPartyOnMap(focusInfo.party)}
+                    className="inline-flex items-center gap-1 rounded border border-[#D6D3CB] bg-[#FAF9F6] px-2 py-1 text-[10px] font-semibold text-[#171916] hover:border-[#171916]"
+                  >
+                    Map <ExternalLink className="h-2.5 w-2.5" />
+                  </button>
+                )}
+                {inspectedParty === focusInfo.party && (
+                  <button
+                    type="button"
+                    onClick={() => setInspected(null)}
+                    aria-label="Unpin party"
+                    className="rounded p-1 text-[#77736B] hover:bg-[#EFECE4] hover:text-[#171916]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center text-[11px] text-[#77736B]">
+              Hover or click any seat dot, chip, or table row to pin a party’s full snapshot.
+            </div>
+          )
+        ) : (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-[10.5px]">
+              <span className="font-semibold text-[#171916]">
+                {selectedParties.length > 0 ? selectedParties.join(' + ') : 'Select parties to test majority'}
+              </span>
+              <div className="flex items-center gap-2">
+                <span className={`font-mono font-bold tabular ${selectedParties.length === 0 ? 'text-[#77736B]' : hasMajority ? 'text-[#496B58]' : 'text-[#A94332]'}`}>
+                  {selectedParties.length > 0 ? `${coalitionSeats} / ${majority} (${coalitionDiff >= 0 ? `+${coalitionDiff}` : coalitionDiff})` : `Maj ${majority}`}
+                </span>
+                {selectedParties.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected([]);
+                      setLayout('seats');
+                    }}
+                    className="inline-flex items-center gap-0.5 text-[9.5px] font-medium text-[#77736B] hover:text-[#A94332]"
+                  >
+                    <RotateCcw className="h-2.5 w-2.5" /> Clear
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
+              <div className="flex h-full w-full">
+                {selectedParties
+                  .map((p) => seatLookup.get(p))
+                  .filter((x): x is HemicycleSeatEntry => Boolean(x))
+                  .sort((a, b) => b.seats - a.seats)
+                  .map((p) => (
+                    <div
+                      key={p.party}
+                      title={`${p.party}: ${p.seats} seats`}
+                      style={{
+                        width: `${(p.seats / houseSize) * 100}%`,
+                        backgroundColor: partyColor(p.party, partyMap),
+                      }}
+                      className="h-full border-r border-white/70 last:border-0"
+                    />
+                  ))}
+              </div>
+              <div className="absolute top-0 bottom-0 w-[2px] bg-[#171916]" style={{ left: `${majPct}%` }} title={`Majority: ${majority}`} />
+            </div>
           </div>
         )}
       </div>
 
-      {/* Live Coalition Majority Progress Gauge */}
-      <div className="rounded-md border border-[#E5E0D6] bg-white px-3 py-2 space-y-1.5">
-        <div className="flex items-center justify-between gap-2 text-[10.5px]">
-          <span className="inline-flex items-center gap-1 font-semibold text-[#171916]">
-            <Sparkles className="h-3 w-3 text-[#A58A52]" />
-            {selectedParties.length > 0 ? 'Custom Coalition Meter' : 'Click dots or parties to build a coalition'}
-          </span>
-          <span
-            className={`font-mono font-bold tabular ${
-              selectedParties.length === 0
-                ? 'text-[#77736B]'
-                : hasMajority
-                ? 'text-[#496B58]'
-                : 'text-[#A94332]'
-            }`}
-          >
-            {selectedParties.length > 0
-              ? `${coalitionSeats} / ${majority} (${coalitionDiff >= 0 ? `+${coalitionDiff}` : coalitionDiff})`
-              : `Maj ${majority}`}
-          </span>
-        </div>
-
-        {/* Stacked party progress bar with MAJ needle */}
-        <div className="relative h-3 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-          <div className="flex h-full w-full">
-            {selectedParties
-              .map((p) => seatLookup.get(p))
-              .filter((x): x is NonNullable<typeof x> => Boolean(x))
-              .sort((a, b) => b.seats - a.seats)
-              .map((p) => (
-                <div
-                  key={p.party}
-                  title={`${p.party}: ${p.seats} seats`}
-                  style={{
-                    width: `${(p.seats / houseSize) * 100}%`,
-                    backgroundColor: partyColor(p.party, partyMap),
-                  }}
-                  className="h-full border-r border-white/70 last:border-0 transition-all duration-200"
-                />
-              ))}
-          </div>
-          {/* Majority tick marker */}
-          <div
-            className="absolute top-0 bottom-0 w-[2px] bg-[#171916]"
-            style={{ left: `${majPct}%` }}
-            title={`Majority threshold: ${majority} seats`}
-          />
-        </div>
-
-        {/* Historical / One-Click Coalition Presets */}
-        {presets.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1 pt-0.5">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B] mr-0.5">Try:</span>
-            {presets.map((pr) => {
-              const prActive =
-                pr.parties.length === selectedParties.length &&
-                pr.parties.every((p) => selectedParties.includes(p));
-              const prSeats = pr.parties.reduce((acc, p) => acc + (seatLookup.get(p)?.seats || 0), 0);
-              if (prSeats === 0) return null;
-              return (
-                <button
-                  key={pr.id}
-                  type="button"
-                  onClick={() => {
-                    setSelected(prActive ? [] : pr.parties);
-                    if (!prActive) setLayout('coalition');
-                  }}
-                  className={`rounded-full border px-2 py-0.5 text-[9.5px] font-semibold transition-colors ${
-                    prActive
-                      ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
-                      : 'border-[#D6D3CB] bg-[#FAF9F6] text-[#171916] hover:border-[#171916]'
-                  }`}
-                >
-                  {pr.label} <span className="tabular opacity-75">{prSeats}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Interactive Party Legend Chips (click to add/remove, hover to spotlight) */}
-      <div className="flex flex-wrap gap-1">
-        {[...seatCounts]
-          .filter((s) => s.seats > 0)
-          .sort((a, b) => b.seats - a.seats)
-          .slice(0, 9)
-          .map((s) => {
-            const on = selectedParties.includes(s.party);
-            const hvr = hoveredParty === s.party;
+      {/* One-Click Historical Coalition Presets (always visible — cleanly switches into Coalition mode!) */}
+      {presets.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-[#77736B] mr-0.5">Alliances:</span>
+          {presets.map((pr) => {
+            const prActive =
+              mode === 'coalition' &&
+              pr.parties.length === selectedParties.length &&
+              pr.parties.every((p) => selectedParties.includes(p));
+            const prSeats = pr.parties.reduce((acc, p) => acc + (seatLookup.get(p)?.seats || 0), 0);
+            if (prSeats === 0) return null;
             return (
               <button
-                key={s.party}
+                key={pr.id}
                 type="button"
-                onMouseEnter={() => setHover(s.party)}
-                onMouseLeave={() => setHover(null)}
-                onClick={() => toggleParty(s.party)}
-                className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold transition-all ${
-                  on
+                onClick={() => {
+                  if (prActive) {
+                    setSelected([]);
+                    setLayout('seats');
+                  } else {
+                    setMode('coalition');
+                    setInspected(null);
+                    setSelected(pr.parties);
+                    setLayout('coalition');
+                  }
+                }}
+                aria-pressed={prActive}
+                className={`rounded-full border px-2 py-0.5 text-[9.5px] font-semibold transition-colors ${
+                  prActive
                     ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
-                    : hvr
-                    ? 'border-[#171916] bg-white text-[#171916]'
                     : 'border-[#D6D3CB] bg-white text-[#171916] hover:border-[#171916]'
                 }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full shrink-0"
-                  style={{ backgroundColor: partyColor(s.party, partyMap) }}
-                />
-                <span>{s.party}</span>
-                <span className="tabular opacity-75">{s.seats}</span>
+                {pr.label} <span className="tabular opacity-75">{prSeats}</span>
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* ALL Winning Party Chips (expandable — never silently hides smaller parties!) */}
+      <div className="flex flex-wrap gap-1 border-t border-[#E5E0D6] pt-2">
+        {chipsToShow.map((s) => {
+          const isSelected = mode === 'coalition' ? selectedParties.includes(s.party) : inspectedParty === s.party;
+          const isHvr = hoveredParty === s.party;
+          return (
+            <button
+              key={s.party}
+              type="button"
+              aria-pressed={isSelected}
+              onMouseEnter={() => setHover(s.party)}
+              onMouseLeave={() => setHover(null)}
+              onClick={() => handlePartyClick(s.party)}
+              className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+                isSelected
+                  ? 'border-[#171916] bg-[#171916] text-[#F4F1E9]'
+                  : isHvr
+                  ? 'border-[#171916] bg-white text-[#171916]'
+                  : 'border-[#D6D3CB] bg-white text-[#171916] hover:border-[#171916]'
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: partyColor(s.party, partyMap) }} />
+              <span>{s.party}</span>
+              <span className="tabular opacity-75">{s.seats}</span>
+            </button>
+          );
+        })}
+        {hiddenChipCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowAllChips(true)}
+            className="rounded border border-dashed border-[#B8B1A4] bg-[#F4F1E9] px-1.5 py-0.5 text-[10px] font-semibold text-[#52504A] hover:border-[#171916] hover:text-[#171916]"
+          >
+            +{hiddenChipCount} more
+          </button>
+        )}
+        {showAllChips && allParties.length > 8 && (
+          <button
+            type="button"
+            onClick={() => setShowAllChips(false)}
+            className="rounded border border-dashed border-[#B8B1A4] bg-[#F4F1E9] px-1.5 py-0.5 text-[10px] font-semibold text-[#52504A] hover:border-[#171916] hover:text-[#171916]"
+          >
+            Show less
+          </button>
+        )}
       </div>
     </div>
   );
