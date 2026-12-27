@@ -39,6 +39,7 @@ import { MapExplorer } from './components/MapExplorer';
 import { SeatDrawer } from './components/SeatDrawer';
 import { ELECTION_YEARS } from './lib/constants';
 
+const HomeOverview = lazy(() => import('./components/HomeOverview').then((m) => ({ default: m.HomeOverview })));
 const BrowseDirectory = lazy(() => import('./components/BrowseDirectory').then((m) => ({ default: m.BrowseDirectory })));
 const PartyRiseFall = lazy(() => import('./components/PartyRiseFall').then((m) => ({ default: m.PartyRiseFall })));
 const CasteCabinetPower = lazy(() => import('./components/CasteCabinetPower').then((m) => ({ default: m.CasteCabinetPower })));
@@ -53,14 +54,20 @@ const TabFallback: React.FC<{ label: string }> = ({ label }) => (
   </div>
 );
 
-const VALID_TABS: readonly TabId[] = ['map', 'browse', 'parties', 'caste', 'trees', 'research'];
+const VALID_TABS: readonly TabId[] = ['home', 'map', 'browse', 'parties', 'caste', 'trees', 'research'];
 const VALID_LAYERS: readonly MapLayerId[] = ['party', 'swing', 'cabinet', 'kingmakers', 'strongholds', 'context'];
 
 export const App: React.FC = () => {
-  const init = useMemo(
-    () => parseInitialParams(window.location.search, VALID_TABS, ELECTION_YEARS, VALID_LAYERS),
-    []
-  );
+  const init = useMemo(() => {
+    const parsed = parseInitialParams(window.location.search, VALID_TABS, ELECTION_YEARS, VALID_LAYERS);
+    const sp = new URLSearchParams(window.location.search);
+    const hasExplicitTab = sp.has('tab');
+    const isMapDeepLink = sp.has('compare') || sp.has('seat') || sp.has('view') || sp.has('district');
+    return {
+      ...parsed,
+      tab: hasExplicitTab || isMapDeepLink ? parsed.tab : ('home' as TabId),
+    };
+  }, []);
   const [activeTab, setActiveTab] = useState<TabId>(init.tab);
   const [selectedYear, setSelectedYear] = useState<number | 'current'>(init.year);
   const [layer, setLayer] = useState<MapLayerId>(init.layer);
@@ -391,6 +398,51 @@ export const App: React.FC = () => {
         onOpenSources={() => setSourcesOpen(true)}
         asOfDate={meta.as_of_date}
       />
+
+      {activeTab === 'home' && (
+        <Suspense fallback={<TabFallback label="Overview" />}>
+          <HomeOverview
+            meta={meta}
+            parties={parties}
+            partyMap={partyMap}
+            acGeoJson={acGeoJson}
+            distGeoJson={distGeoJson}
+            yearData={yearData}
+            analytics={analytics}
+            affidavitsBundle={affidavitsBundle}
+            strongholds={strongholds}
+            districtMatrix={districtMatrix}
+            sugarBundle={sugarBundle}
+            onNavigateTab={setActiveTab}
+            onOpenDistrict={(district) => {
+              const p = new URLSearchParams(window.location.search);
+              p.set('tab', 'browse');
+              p.set('district', district);
+              window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+              setActiveTab('browse');
+            }}
+            onOpenCompare={() => {
+              const p = new URLSearchParams(window.location.search);
+              p.set('tab', 'map');
+              p.set('year', '2024');
+              p.set('layer', 'party');
+              p.set('compare', '2019,2024');
+              window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+              setSelectedYear(2024);
+              setLayer('party');
+              setActiveTab('map');
+            }}
+            onSelectSeat={(yr, s) => {
+              setSelectedYear(yr);
+              setLayer('party');
+              setFilterParty(null);
+              setSelectedSeatKey(s.ac_key);
+              setActiveTab('map');
+            }}
+            onOpenSources={() => setSourcesOpen(true)}
+          />
+        </Suspense>
+      )}
 
       {activeTab === 'map' && (
         <MapExplorer

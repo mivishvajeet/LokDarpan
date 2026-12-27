@@ -12,8 +12,9 @@ interface HeaderProps {
 }
 
 const TABS: { id: TabId; label: string; short: string; description: string }[] = [
-  { id: 'map', label: 'Atlas', short: 'Atlas', description: 'Explore Maharashtra constituencies' },
-  { id: 'browse', label: 'Browse', short: 'Browse', description: 'Minimal directory of 35 districts and 288 constituencies' },
+  { id: 'home', label: 'Home', short: 'Home', description: 'Minimal overview & 35-district ranking' },
+  { id: 'map', label: 'Atlas', short: 'Atlas', description: 'Full interactive Maharashtra map' },
+  { id: 'browse', label: 'Browse', short: 'Browse', description: 'Directory of 35 districts and 288 constituencies' },
   { id: 'parties', label: 'Parties', short: 'Parties', description: 'Party performance and electoral change' },
   { id: 'caste', label: 'Cabinet', short: 'Cabinet', description: 'Representation and cabinet power' },
   { id: 'trees', label: 'Networks', short: 'Networks', description: 'Ministers and political networks' },
@@ -64,10 +65,10 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sg-site-header sticky top-0 z-[1000] h-14 border-b border-[#D6D3CB] bg-[#FAF9F6]/95">
       <div className="mx-auto flex h-full max-w-[1680px] items-center gap-2 px-2.5 sm:gap-3 sm:px-4 lg:px-6">
         <button
-          onClick={() => onTabChange('map')}
+          onClick={() => onTabChange('home')}
           className="sg-brand group flex shrink-0 items-center gap-2.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A94332] focus-visible:ring-offset-2"
           title={`SattaGraph · Maharashtra Political Research Observatory · Data as of ${asOfDate}`}
-          aria-label="SattaGraph home — open the atlas"
+          aria-label="SattaGraph home — open overview"
         >
           <span className="flex h-8 w-8 items-center justify-center border border-[#171916] bg-[#171916] font-editorial text-[17px] font-semibold text-[#FAF9F6] transition-colors group-hover:bg-[#A94332] group-hover:border-[#A94332]">
             S
