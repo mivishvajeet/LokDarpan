@@ -46,7 +46,8 @@ npm run build --prefix frontend
 - **Dual-Era Global & Local Moran's I** (`libpysal` Queen contiguity, 999 perms, BH-FDR; zero swing across `2004→2009`)
 - **Deposits Forfeited (%)** (`1962–2019`, 33,802 candidates)
 - **Portfolio Power Disparity** (`max_weight` & `sum_weight`)
-- **Re-election Logistic Regression** (`scikit-learn`, TCPD `2014→2019`, strictly pre-election features, `n=227`, test `AUC=0.85`, Brier=`0.161`; associations, not causes)
+- **Re-election Logistic Regression** (`scikit-learn`, TCPD): single-cycle `2014→2019` (`n=227`, test `AUC=0.85`, Brier=`0.161`) and pooled multi-cycle `1980–2019` (`n=1,431` across 7 comparable transitions excluding `2004→2009`, out-of-time `2019` test `AUC=0.798`, Brier=`0.182`; `turncoat OR=1.01×`, 95% CI `[-0.099, 0.135]`; associations, not causes)
+- **Upstream Data-Gap Guardrails**: TCPD `1972` codes all `1,196` candidates as `'M'`, so `women_contested` and `women_won` are exported as `null` rather than zero
 - **District Ecological Correlations** (`scipy`, `n=35` Census 2011 PCA districts & sugar mills vs 2024 turnout & Mahayuti seat share — 20 pairs; `pyei` hook ready for SHRUG v2.2 & Form 20)
 - **NetworkX Political Lineage Graph** exported for D3
 

@@ -402,3 +402,22 @@ def test_unopposed_contests_are_explicitly_source_backed():
     assert set(UNOPPOSED_CONTESTS) == set(expected)
     for key, source_marker in expected.items():
         assert source_marker in UNOPPOSED_CONTESTS[key]
+
+
+def test_1972_sex_gap_is_null_not_zero():
+    """TCPD 1972 codes all 1,196 rows as 'M'; exported women counts must be NULL, not 0."""
+    parties = json.loads((Path("frontend/public/data/parties.json")).read_text(encoding="utf-8"))
+    row_1972 = next(r for r in parties["yearly_summary"] if r["year"] == 1972)
+    assert row_1972["women_contested"] is None
+    assert row_1972["women_won"] is None
+
+
+def test_reelection_multi_cycle_model_excludes_2004_2009():
+    """Pooled incumbency survival model must cover 7 comparable transitions and exclude 2004->2009."""
+    analytics = json.loads((Path("frontend/public/data/analytics.json")).read_text(encoding="utf-8"))
+    multi = analytics["reelection_model"]["multi_cycle"]
+    pairs = [(c["from_year"], c["to_year"]) for c in multi["cycles"]]
+    assert (2004, 2009) not in pairs
+    assert len(pairs) == 7
+    assert multi["pooled_temporal"]["n_total"] == sum(c["n_incumbents"] for c in multi["cycles"])
+    assert 0.5 < multi["pooled_temporal"]["test_roc_auc"] < 1.0

@@ -161,14 +161,19 @@ Among matched winning candidates with verified ADR/MyNeta affidavits:
 ### F. Senior Cabinet Weight Is Unevenly Distributed by Region
 As of 26 December 2026, among the **19 tracked senior ministers** carrying verified official portfolios (`32` max-weight points across core executive ministries), portfolio power disparity (`portfolio share ÷ ruling MLA share`) runs **1.31×** in **North Maharashtra** (`4` ministers, `6` pts), **1.24×** in **Western Maharashtra** (`5` ministers, `9` pts), **1.20×** in **Vidarbha** (`4` ministers, `8` pts), **1.01×** in **Konkan & Mumbai MMR** (`5` ministers, `8` pts), and **0.18×** in **Marathwada** (`1` tracked senior minister, `1` pt despite holding `40/230`, or `17.4%`, of ruling MLAs). *(A broader roster tracks 42 ministers and 36 Guardian Ministers across districts; unverified MoS portfolio changes are explicitly flagged as partial.)*
 
-### G. Incumbency Survival Model (`2014→2019`): Associations, Not Causes
-On `227` matched `2014→2019` incumbent MLAs (`158` train, `69` held-out test; base re-election rate **55.9%**), a regularized L2 logistic regression achieved a held-out **ROC AUC of 0.85** and **Brier score of 0.161**. Standardized odds ratios (per 1 SD change) reflect intuitive observational associations:
+### G. Incumbency Survival Models (`2014→2019` & Pooled `1980–2019`): Associations, Not Causes
+On the single `2014→2019` cycle (`n = 227` matched incumbent MLAs; `158` train, `69` held-out test; base re-election rate **55.9%**), a regularized L2 logistic regression achieved a held-out **ROC AUC of 0.85** and **Brier score of 0.161**:
 - **Prior Terms Served:** `OR = 3.39` (`95% CI` for log-odds `[0.726, 2.183]`)
 - **2014 Victory Margin:** `OR = 1.75` (`[0.106, 0.975]`)
 - **Pre-poll Alliance (`BJP/SHS 2019`):** `OR = 1.48` (`[0.018, 0.823]`)
-- **Turncoat Flag (switched party):** `OR = 0.69` (`[−1.081, 0.012]` — confidence interval spans zero, so no firm directional claim is made)
+- **Turncoat Flag (switched party):** `OR = 0.69` (`[−1.081, 0.012]` — CI spans zero)
 
-These weights summarize historical association in one election cycle — they do not establish causality and are *not* built to forecast future elections.
+When pooled across **all 7 comparable TCPD transitions (`1980→1985` through `2014→2019`, `n = 1,431`, strictly excluding `2004→2009`)** and evaluated strictly out-of-time on `2019` (`train: 1985–2014, n = 1,204`; `test: 2019, n = 227`; base re-election rate **56.3%**), the model achieves **ROC AUC = 0.798** and **Brier = 0.182**:
+- **Prior Terms Served:** `OR = 3.33` (`[0.953, 1.496]`)
+- **Prior Victory Margin:** `OR = 1.57` (`[0.323, 0.605]`)
+- **Turncoat Flag (switched party):** `OR = 1.01` (`[−0.099, 0.135]` — virtually zero average association once pooled across 34 years)
+
+Party-switchers outperformed loyalists in 1985 (`+4.7 pp`), 1990 (`+7.4 pp`), and 2014 (`+4.4 pp`), yet lagged sharply in 1995 (`−11.3 pp`), 1999 (`−16.2 pp`), and 2019 (`−15.9 pp`). These weights summarize historical associations — they do not establish causality and are *not* built to forecast future elections.
 
 ---
 
@@ -189,7 +194,7 @@ Credible public-interest data work earns trust by stating what it **cannot** pro
 2. **Ecological fallacy.** Knowing a district has a high farm-worker or Muslim or SC population share does **not** tell us how any individual voter in that district cast a ballot.
 3. **Affidavit disclosures require care.** Asset figures are reported in **nominal INR** (not adjusted for inflation) and rely on self-declarations; **pending criminal cases are accusations/charges, not convictions**.
 4. **Official tallies vs. surveys.** ECI never records votes by caste. Every caste vote-share figure is a survey estimate carrying sampling error and an explicit `CSDS–Lokniti` badge.
-5. **Known coverage gaps.** Pre-1978 constituency shapefiles (`1962–1972`) do not openly exist; the upstream TCPD pre-2008 GeoJSON contains a documented ~7.8 km southward shift; AC-level female turnout and village-level SHRUG v2.2 covariates require manual portal downloads; and unreleased 2024 split-party CSDS survey cells remain `NULL`.
+5. **Known coverage gaps.** Pre-1978 constituency shapefiles (`1962–1972`) do not openly exist; the upstream TCPD pre-2008 GeoJSON contains a documented ~7.8 km southward shift; raw TCPD `1972` candidate records code all `1,196` rows as `'M'` (so `1972` women-MLA counts are reported as `null`, not zero); AC-level female turnout and village-level SHRUG v2.2 covariates require manual portal downloads; and unreleased 2024 split-party CSDS survey cells remain `NULL`.
 
 ---
 
@@ -200,7 +205,7 @@ Because SattaGraph is intentionally modular, several important questions remain 
 - **Sub-constituency voting behaviour:** Linking CEO Maharashtra **Form 20** polling-booth sheets with **SHRUG v2.2** village/town Census keys would let researchers test ecological inference (`pyei`) carefully inside constituencies rather than relying on 35-district aggregates.
 - **Real-terms wealth analysis:** Deflating declared assets against CPI/real-estate benchmarks and extending affidavit matching back to 2004/2009 would test how much of the nominal climb reflects asset inflation versus real concentration.
 - **Cooperative economics at taluka scale:** Mapping all 252 cooperative sugar mills to exact constituency polygons via taluka/LGD crosswalks would allow a much sharper test of whether sugarcane arrears and mill profitability relate to swings in Western Maharashtra and Marathwada.
-- **Multi-cycle incumbency models:** Expanding the re-election panel beyond `2014→2019` to include `2009→2014` and `2019→2024` (with explicit split-party controls) would measure whether incumbency associations stay stable across very different alliance climates.
+- **Extending incumbency models to 2024:** Once TCPD publishes `pid`-linked 2024 candidate records (with explicit split-party controls for the 2022 Shiv Sena and 2023 NCP splits), adding `2019→2024` will test whether the pooled 1985–2019 pattern holds after major faction realignments.
 - **Full historical cabinet tracking:** Extending the portfolio-weighted cabinet database systematically back from 2014 to 1960 would make sixty-year shifts in regional and social executive power directly measurable.
 
 ---

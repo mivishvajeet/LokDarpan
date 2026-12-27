@@ -202,9 +202,8 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
     () =>
       (bundle.yearly_summary || []).map((y) => ({
         year: y.year,
-        // TCPD raw 1972 table codes all 1,196 candidates as 'M' (upstream coding gap, not zero women MLAs)
-        Contested: y.women_contested === 0 && y.year === 1972 ? null : y.women_contested,
-        Won: y.women_contested === 0 && y.year === 1972 ? null : y.women_won,
+        Contested: y.women_contested,
+        Won: y.women_won,
       })),
     [bundle.yearly_summary]
   );

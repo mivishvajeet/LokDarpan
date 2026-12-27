@@ -108,8 +108,8 @@ export interface YearSummaryRow {
   avg_margin_pct: number;
   avg_turnout_pct: number;
   total_candidates: number;
-  women_contested: number;
-  women_won: number;
+  women_contested: number | null;
+  women_won: number | null;
 }
 
 export interface PartiesBundle {

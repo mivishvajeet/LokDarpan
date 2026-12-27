@@ -44,3 +44,5 @@
 - Zero fabricated, interpolated, or guessed values. All unavailable series are stored as `NULL` and displayed as **Not available**.
 - Pre-1978 constituency polygons (1962–1972) are not openly published; district outlines + seat tile grids are rendered instead. Exact 288-AC boundaries are used for both 1978–2004 and 2009+.
 - No seat-level swing is computed between 2004 (`1978-2004`) and 2009 (`2009+`) due to the 2008 Delimitation Order.
+- Raw TCPD `1972` candidate rows code all `1,196` candidates as `'M'` (`0` `'F'`); `women_contested` and `women_won` are exported as `null` for `1972` rather than zero.
+- Pooled multi-cycle incumbency survival model spans `7` comparable transitions (`1980→1985` through `2014→2019`, `n = 1,431`, excluding `2004→2009`), with strict out-of-time evaluation on `2019` (`n = 227`, `AUC = 0.798`, `Brier = 0.182`).

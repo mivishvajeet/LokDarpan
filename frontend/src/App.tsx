@@ -118,6 +118,7 @@ export const App: React.FC = () => {
   const [yearError, setYearError] = useState<string | null>(null);
   const yearCacheRef = useRef<Map<number, YearBundle>>(new Map());
   const loadedYearRef = useRef<number | null>(null);
+  const seatDetailsLoadedRef = useRef(false);
   const [yearData, setYearData] = useState<YearBundle | null>(null);
 
   // Keep one canonical shareable URL for app navigation state.
@@ -214,8 +215,6 @@ export const App: React.FC = () => {
       fetchJson('/data/analytics.json', signal),
       fetchJson('/data/coverage.json', signal),
       fetchJson('/data/search_index.json', signal),
-      fetchJson('/data/seat_histories_2009.json', signal),
-      fetchJson('/data/winner_profiles_tcpd.json', signal),
       fetchJson('/data/geo_ac_2009.geojson', signal),
       fetchJson('/data/geo_ac_pre2008.geojson', signal),
       fetchJson('/data/geo_districts.geojson', signal),
@@ -241,7 +240,7 @@ export const App: React.FC = () => {
       fetchJson('/data/data_gaps.json', signal),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, sh, tp, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, acg, preg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -250,8 +249,6 @@ export const App: React.FC = () => {
           setAnalytics(an);
           setCoverage(cov);
           setSearchIndex(si);
-          setSeatHistories(sh);
-          setTcpdProfiles(tp);
           setAcGeoJson(acg);
           setPre2008GeoJson(preg);
           setDistGeoJson(dg);
@@ -286,6 +283,28 @@ export const App: React.FC = () => {
 
     return () => controller.abort();
   }, []);
+
+  // Lazy-load heavy drawer-only bundles (~2.75 MB raw) only when entering the Atlas or opening a seat.
+  useEffect(() => {
+    if (seatDetailsLoadedRef.current) return;
+    if (activeTab !== 'map' && !selectedSeatKey) return;
+    const controller = new AbortController();
+    Promise.all([
+      fetchJson('/data/seat_histories_2009.json', controller.signal),
+      fetchJson('/data/winner_profiles_tcpd.json', controller.signal),
+    ])
+      .then(([sh, tp]) => {
+        if (controller.signal.aborted) return;
+        seatDetailsLoadedRef.current = true;
+        setSeatHistories(sh);
+        setTcpdProfiles(tp);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        console.error('Seat detail bundles failed to load:', err);
+      });
+    return () => controller.abort();
+  }, [activeTab, selectedSeatKey]);
 
   // Lazy-load per-year election JSON. Cancel obsolete requests so a slow
   // response from a previously selected year cannot overwrite the current one.

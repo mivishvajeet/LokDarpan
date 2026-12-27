@@ -184,8 +184,14 @@ def export_all(
     cand_sex_df = pd.read_sql_query(
         """SELECT election_year AS year,
                   COUNT(*) AS total_candidates,
-                  SUM(CASE WHEN UPPER(COALESCE(sex,'')) LIKE 'F%' THEN 1 ELSE 0 END) AS women_contested,
-                  SUM(CASE WHEN UPPER(COALESCE(sex,'')) LIKE 'F%' AND position = 1 THEN 1 ELSE 0 END) AS women_won
+                  CASE
+                    WHEN SUM(CASE WHEN UPPER(COALESCE(sex,'')) LIKE 'F%' THEN 1 ELSE 0 END) = 0 THEN NULL
+                    ELSE SUM(CASE WHEN UPPER(COALESCE(sex,'')) LIKE 'F%' THEN 1 ELSE 0 END)
+                  END AS women_contested,
+                  CASE
+                    WHEN SUM(CASE WHEN UPPER(COALESCE(sex,'')) LIKE 'F%' THEN 1 ELSE 0 END) = 0 THEN NULL
+                    ELSE SUM(CASE WHEN UPPER(COALESCE(sex,'')) LIKE 'F%' AND position = 1 THEN 1 ELSE 0 END)
+                  END AS women_won
            FROM candidates
            WHERE election_type = 'General'
            GROUP BY election_year
@@ -386,6 +392,8 @@ def export_all(
     md.append("- Zero fabricated, interpolated, or guessed values. All unavailable series are stored as `NULL` and displayed as **Not available**.")
     md.append("- Pre-1978 constituency polygons (1962–1972) are not openly published; district outlines + seat tile grids are rendered instead. Exact 288-AC boundaries are used for both 1978–2004 and 2009+.")
     md.append("- No seat-level swing is computed between 2004 (`1978-2004`) and 2009 (`2009+`) due to the 2008 Delimitation Order.")
+    md.append("- Raw TCPD `1972` candidate rows code all `1,196` candidates as `'M'` (`0` `'F'`); `women_contested` and `women_won` are exported as `null` for `1972` rather than zero.")
+    md.append("- Pooled multi-cycle incumbency survival model spans `7` comparable transitions (`1980→1985` through `2014→2019`, `n = 1,431`, excluding `2004→2009`), with strict out-of-time evaluation on `2019` (`n = 227`, `AUC = 0.798`, `Brier = 0.182`).")
     (DOCS_DIR / "DATA_COVERAGE_REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     return {"table_counts": table_counts, "years_exported": years}
