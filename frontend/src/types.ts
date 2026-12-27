@@ -429,7 +429,7 @@ export interface AnalyticsBundle {
 }
 
 export interface SearchItem {
-  type: 'constituency' | 'politician' | 'party';
+  type: 'constituency' | 'politician' | 'party' | 'minister' | 'department';
   id: string;
   label: string;
   sublabel: string;

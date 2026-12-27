@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, MapPin, Search, User, Flag, Building2, X } from 'lucide-react';
+import { ArrowRight, Briefcase, Building2, Flag, Landmark, MapPin, Search, User, X } from 'lucide-react';
 import { SearchItem } from '../types';
 
 interface CommandPaletteProps {
@@ -86,6 +86,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if (entry.kind === 'district') return <Building2 className="h-3.5 w-3.5 text-[#A94332]" />;
     const t = entry.item.type;
     if (t === 'politician') return <User className="h-3.5 w-3.5 text-[#4338CA]" />;
+    if (t === 'minister') return <Landmark className="h-3.5 w-3.5 text-[#A94332]" />;
+    if (t === 'department') return <Briefcase className="h-3.5 w-3.5 text-[#0F766E]" />;
     if (t === 'party') return <Flag className="h-3.5 w-3.5 text-[#B45309]" />;
     return <MapPin className="h-3.5 w-3.5 text-[#496B58]" />;
   };
@@ -125,7 +127,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 choose(entries[cursor]);
               }
             }}
-            placeholder="Jump to any district, constituency, MLA, CM, or party…"
+            placeholder="Jump to any district, constituency, minister, department, or party…"
             className="min-w-0 flex-1 bg-transparent text-[14px] text-[#171916] placeholder:text-[#8E8B82] focus:outline-none"
           />
           <button

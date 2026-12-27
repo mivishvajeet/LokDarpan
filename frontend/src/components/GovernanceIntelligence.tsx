@@ -293,20 +293,54 @@ export const GovernanceIntelligence: React.FC<GovernanceIntelligenceProps> = ({
 }) => {
   const [bundle, setBundle] = useState<GovBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<GovView>('regional');
-  const [selectedGovtId, setSelectedGovtId] = useState<string>('MH_MIN_33');
+  const initParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const VALID_GVIEWS: GovView[] = ['current', 'historical', 'cms', 'ministers', 'ministries', 'regional', 'analysis'];
+  const initView = initParams.get('gview') as GovView | null;
+  const [view, setView] = useState<GovView>(initView && VALID_GVIEWS.includes(initView) ? initView : 'regional');
+  const [selectedGovtId, setSelectedGovtId] = useState<string>(initParams.get('govt') || 'MH_MIN_33');
   const [compareGovtId, setCompareGovtId] = useState<string>('MH_MIN_31');
   const [selectedYear, setSelectedYear] = useState<number>(1995);
   const [minSearch, setMinSearch] = useState('');
   const [minRegionFilter, setMinRegionFilter] = useState<string>('ALL');
   const [minPartyFilter, setMinPartyFilter] = useState<string>('ALL');
   const [minGeoOnly, setMinGeoOnly] = useState(false);
-  const [selectedMinisterId, setSelectedMinisterId] = useState<string | null>(null);
-  const [selectedDept, setSelectedDept] = useState<string>('Home Affairs');
+  const [selectedMinisterId, setSelectedMinisterId] = useState<string | null>(initParams.get('minister'));
+  const [selectedDept, setSelectedDept] = useState<string>(initParams.get('dept') || 'Home Affairs');
   const [mapMetric, setMapMetric] = useState<'unique_ministers' | 'total_appointments' | 'cumulative_tenure_days' | 'cm_days' | 'appt_vs_pop_ratio'>('unique_ministers');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('Pune');
+  const [selectedDistrict, setSelectedDistrict] = useState<string>(initParams.get('gdistrict') || 'Pune');
   const [deptMatrixMode, setDeptMatrixMode] = useState<'pct' | 'count'>('pct');
   const [expandedCm, setExpandedCm] = useState<string | null>(null);
+
+  // Sync sub-view and active entity into URL so links are directly shareable.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('tab') !== 'caste') return;
+    p.set('gview', view);
+    if (view === 'regional' && selectedDistrict) p.set('gdistrict', selectedDistrict);
+    else p.delete('gdistrict');
+    if (view === 'ministers' && selectedMinisterId) p.set('minister', selectedMinisterId);
+    else p.delete('minister');
+    if (view === 'ministries' && selectedDept) p.set('dept', selectedDept);
+    else p.delete('dept');
+    if (view === 'historical' && selectedGovtId) p.set('govt', selectedGovtId);
+    else p.delete('govt');
+    window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+  }, [view, selectedDistrict, selectedMinisterId, selectedDept, selectedGovtId]);
+
+  // Listen for direct jumps from the Global Search command palette.
+  useEffect(() => {
+    const onJump = (e: Event) => {
+      const detail = (e as CustomEvent<{ gview?: GovView; minister?: string; dept?: string; gdistrict?: string }>).detail;
+      if (!detail) return;
+      if (detail.gview && VALID_GVIEWS.includes(detail.gview)) setView(detail.gview);
+      if (detail.minister) setSelectedMinisterId(detail.minister);
+      if (detail.dept) setSelectedDept(detail.dept);
+      if (detail.gdistrict) setSelectedDistrict(detail.gdistrict);
+    };
+    window.addEventListener('lokdarpan:gov-jump', onJump);
+    return () => window.removeEventListener('lokdarpan:gov-jump', onJump);
+  }, []);
 
   useEffect(() => {
     fetch('/data/governance_intelligence.json')

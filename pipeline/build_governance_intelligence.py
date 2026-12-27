@@ -1674,8 +1674,28 @@ def run() -> None:
     }
 
     OUT_JSON.write_text(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")))
+    search_items: list[dict[str, str]] = []
+    for m in ministers:
+        dist_txt = m["home_district"] or "District unverified"
+        search_items.append({
+            "type": "minister",
+            "id": m["minister_id"],
+            "label": m["canonical_name"],
+            "sublabel": f"{m['highest_rank']} · {m['primary_party']} · {dist_txt} ({m['first_year']}–{m['last_year']})",
+            "aliases": " ".join(m["aliases"] + [m["home_district"] or "", m["last_known_constituency"] or "", m["region"] or "", m["primary_party"]]),
+        })
+    for d in departments:
+        search_items.append({
+            "type": "department",
+            "id": d["department"],
+            "label": d["department"],
+            "sublabel": f"Department history · {d['unique_ministers']} ministers · {d['ministries_covered']} ministries",
+            "aliases": f"ministry portfolio {d['history_note']}",
+        })
+    search_out = DATA_DIR / "governance_search.json"
+    search_out.write_text(json.dumps(search_items, ensure_ascii=False, separators=(",", ":")))
     size_kb = OUT_JSON.stat().st_size / 1024
-    print(f"Built {OUT_JSON.name} ({size_kb:.1f} KB)")
+    print(f"Built {OUT_JSON.name} ({size_kb:.1f} KB) + {search_out.name} ({len(search_items)} items, {search_out.stat().st_size/1024:.1f} KB)")
     print(f"  Governments: {n_govs} ministries + {len(governments)-n_govs} President's Rule = {len(governments)}")
     print(f"  Unique Ministers: {len(ministers)} ({bundle['meta']['verified_geo_ministers']} geo-verified, {bundle['meta']['verified_geo_pct']}%)")
     print(f"  Appointments: {len(appointments)} ({total_ver_appts} geo-verified, {bundle['meta']['verified_geo_appointments_pct']}%)")

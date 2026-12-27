@@ -138,6 +138,12 @@ export const App: React.FC = () => {
     if (cur.get('compare')) p.set('compare', cur.get('compare')!);
     if (cur.get('view')) p.set('view', cur.get('view')!);
     if (cur.get('district')) p.set('district', cur.get('district')!);
+    if (activeTab === 'caste') {
+      for (const k of ['gview', 'gdistrict', 'minister', 'dept', 'govt']) {
+        const val = cur.get(k);
+        if (val) p.set(k, val);
+      }
+    }
     const nextUrl = `${window.location.pathname}?${p.toString()}`;
 
     const previous = lastUrlStateRef.current;
@@ -217,6 +223,7 @@ export const App: React.FC = () => {
       fetchJson('/data/analytics.json', signal),
       fetchJson('/data/coverage.json', signal),
       fetchJson('/data/search_index.json', signal),
+      fetchJson('/data/governance_search.json', signal).catch(() => []),
       fetchJson('/data/geo_ac_2009.geojson', signal),
       fetchJson('/data/geo_districts.geojson', signal),
       fetchJson('/data/geo_regions.geojson', signal),
@@ -241,7 +248,7 @@ export const App: React.FC = () => {
       fetchJson('/data/data_gaps.json', signal),
     ])
       .then(
-        ([m, p, cab, ca, tr, an, cov, si, acg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
+        ([m, p, cab, ca, tr, an, cov, si, gsi, acg, dg, rg, sg, aff, ddm, f3, ct, ag, dep, gal, swx, dcorr, pca, resv, mc, sth, dmtx, adist, byel, bm57, gaps]) => {
           setMeta(m);
           setParties(p);
           setCabinets(cab);
@@ -249,7 +256,7 @@ export const App: React.FC = () => {
           setTrees(tr);
           setAnalytics(an);
           setCoverage(cov);
-          setSearchIndex(si);
+          setSearchIndex([...(Array.isArray(si) ? si : []), ...(Array.isArray(gsi) ? gsi : [])]);
           setAcGeoJson(acg);
           setDistGeoJson(dg);
           setRegionGeoJson(rg);
@@ -400,6 +407,26 @@ export const App: React.FC = () => {
         setFilterParty(item.id);
         setActiveTab('map');
         if (layer === 'cabinet') setLayer('party');
+      } else if (item.type === 'minister') {
+        const p = new URLSearchParams(window.location.search);
+        p.set('tab', 'caste');
+        p.set('gview', 'ministers');
+        p.set('minister', item.id);
+        p.delete('dept');
+        window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+        setActiveTab('caste');
+        window.dispatchEvent(new CustomEvent('lokdarpan:gov-jump', { detail: { gview: 'ministers', minister: item.id } }));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (item.type === 'department') {
+        const p = new URLSearchParams(window.location.search);
+        p.set('tab', 'caste');
+        p.set('gview', 'ministries');
+        p.set('dept', item.id);
+        p.delete('minister');
+        window.history.replaceState({ sattagraph: true }, '', `${window.location.pathname}?${p.toString()}`);
+        setActiveTab('caste');
+        window.dispatchEvent(new CustomEvent('lokdarpan:gov-jump', { detail: { gview: 'ministries', dept: item.id } }));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     [effectiveYear, layer]

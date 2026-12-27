@@ -12,6 +12,14 @@
   <em>Built to explain how political power evolved — never to predict who wins next.</em>
 </p>
 
+<p align="center">
+  <a href="https://lok-darpan-eta.vercel.app"><strong>Live Observatory → lok-darpan-eta.vercel.app</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/MAPPING_POWER_CASE_STUDY.md">Case Study</a>
+  &nbsp;·&nbsp;
+  <a href="docs/DATA_COVERAGE_REPORT.md">Data Coverage</a>
+</p>
+
 ---
 
 ## Why We Are Building This
@@ -58,7 +66,7 @@ Most election websites are built for **election night**: a bright map, a seat ta
 |---|---|---|
 | **Assembly Elections** | 14 general cycles (`1962–2024`) + **87 by-elections** (`1963–2026`, incl. Baramati & Rahuri 2026) | ECI · TCPD Lok Dhaba · `in-rolls/eci_results` |
 | **Boundaries** | 288 post-2008 ACs (`DataMeet`, CC BY 2.5 India) · 288 pre-2008 ACs (`TCPD pre2008Maps`, shift-audited) · 35 districts | DataMeet · TCPD · Census 2011 |
-| **Cabinets (66 years)** | **29 historical ministries** (`1960–2014`, `923` entries) + **4 modern ministries** (`2014–2026`) + 36 CM / President’s Rule terms | MH Legislature · Wikipedia Council Archives · Press |
+| **Cabinets (66 years)** | **33 ministries + 3 President’s Rule** (`1960–2026`), **320 unique ministers**, **1,380 appointments** (`84.3%` geo-linked), **35 departments** — 7-view **Governance Intelligence** explorer | MH Legislature · Wikipedia Council Archives · Press |
 | **Incumbency & Splits** | `7` TCPD `pid`-linked cycles (`1980–2019`, `n=1,431`, OOT `AUC=0.798`) + name-matched `2019→2024` (`n=238`) | TCPD · ECI 2024 |
 | **1972 Forensic Audit** | `56` women contested (`StatReport_MT_72.pdf` p. 14); `23` verified women winners documented despite ECI’s digitized `SEX=M` bug | Official ECI 1972 PDF |
 | **Political Economy** | 252 cooperative sugar mills (`mahasugar.in`) · Census 2011 PCA (`35` districts) · 745 ADR/MyNeta winner affidavits (`2014/2019/2024`) | Sugar Commissionerate · ORGI · ADR/MyNeta |
