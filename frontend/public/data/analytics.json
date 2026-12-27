@@ -1,1 +1,454 @@
-{"spatial":{"morans_i":[{"era":"1978-2004","from_year":1990,"to_year":1995,"variable":"Yuti (SHS+BJP) vote-share swing (pp)","global_morans_i":0.0684,"expected_i":-0.0035,"z_score":1.93,"p_perm":0.031,"significant_fdr_05":0,"n_polygons":288,"n_islands":2,"island_keys":["1978-2004_001","1978-2004_182"],"island_rule":"Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.","permutations":999,"random_seed":2032,"multiple_testing":"Benjamini-Hochberg FDR (alpha=0.05)"},{"era":"1978-2004","from_year":1995,"to_year":1999,"variable":"Yuti (SHS+BJP) vote-share swing (pp)","global_morans_i":0.1458,"expected_i":-0.0035,"z_score":4.031,"p_perm":0.001,"significant_fdr_05":0,"n_polygons":288,"n_islands":2,"island_keys":["1978-2004_001","1978-2004_182"],"island_rule":"Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.","permutations":999,"random_seed":2037,"multiple_testing":"Benjamini-Hochberg FDR (alpha=0.05)"},{"era":"1978-2004","from_year":1999,"to_year":2004,"variable":"Yuti (SHS+BJP) vote-share swing (pp)","global_morans_i":-0.0049,"expected_i":-0.0035,"z_score":-0.054,"p_perm":0.479,"significant_fdr_05":0,"n_polygons":288,"n_islands":2,"island_keys":["1978-2004_001","1978-2004_182"],"island_rule":"Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.","permutations":999,"random_seed":2041,"multiple_testing":"Benjamini-Hochberg FDR (alpha=0.05)"},{"era":"2009+","from_year":2009,"to_year":2014,"variable":"NDA/Mahayuti alliance vote-share swing (pp)","global_morans_i":0.1194,"expected_i":-0.0035,"z_score":3.237,"p_perm":0.001,"significant_fdr_05":0,"n_polygons":288,"n_islands":0,"island_keys":[],"island_rule":"Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.","permutations":999,"random_seed":2051,"multiple_testing":"Benjamini-Hochberg FDR (alpha=0.05)"},{"era":"2009+","from_year":2014,"to_year":2019,"variable":"NDA/Mahayuti alliance vote-share swing (pp)","global_morans_i":0.0915,"expected_i":-0.0035,"z_score":2.503,"p_perm":0.008,"significant_fdr_05":6,"n_polygons":288,"n_islands":0,"island_keys":[],"island_rule":"Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.","permutations":999,"random_seed":2056,"multiple_testing":"Benjamini-Hochberg FDR (alpha=0.05)"},{"era":"2009+","from_year":2019,"to_year":2024,"variable":"NDA/Mahayuti alliance vote-share swing (pp)","global_morans_i":0.1464,"expected_i":-0.0035,"z_score":3.785,"p_perm":0.001,"significant_fdr_05":0,"n_polygons":288,"n_islands":0,"island_keys":[],"island_rule":"Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.","permutations":999,"random_seed":2061,"multiple_testing":"Benjamini-Hochberg FDR (alpha=0.05)"}],"swing_note":"Seat-level swing & Moran's I are computed ONLY within comparable delimitation eras (1990→2004 on pre-2008 polygons; 2009→2024 on post-2008 polygons). Zero swing is computed for 2004→2009."},"reelection_model":{"status":"computed","model":"L2 Logistic Regression (standardised features, 70/30 held-out split)","panel":"2014 → 2019 incumbent MLAs (TCPD Lok Dhaba)","n_total":227,"n_train":158,"n_test":69,"base_reelection_rate_pct":55.9,"test_roc_auc":0.85,"test_brier_score":0.161,"omitted_features_note":"Asset_Growth_Pct and Cooperative_Control_Index are omitted because verified seat-level raw series for all 288 ACs are not loaded; no placeholder values were imputed.","interpretation_disclaimer":"Coefficients describe observational associations in the 2014→2019 panel, not causal effects.","coefficients":[{"feature":"prev_margin_pct","label":"2014 Victory Margin (%)","std_coef":0.559,"odds_ratio_1sd":1.75,"ci95_low":0.106,"ci95_high":0.975},{"feature":"turncoat_flag","label":"Turncoat Flag (switched party)","std_coef":-0.378,"odds_ratio_1sd":0.69,"ci95_low":-1.081,"ci95_high":0.012},{"feature":"no_terms","label":"Prior Terms Served","std_coef":1.221,"odds_ratio_1sd":3.39,"ci95_low":0.726,"ci95_high":2.183},{"feature":"in_prepoll_nda","label":"Pre-poll Alliance (BJP/SHS 2019)","std_coef":0.392,"odds_ratio_1sd":1.48,"ci95_low":0.018,"ci95_high":0.823}]},"statewide_enp":{"1962":{"enp_votes":3.15,"enp_seats":1.5,"total_valid_votes":10966279},"1967":{"enp_votes":3.71,"enp_seats":1.73,"total_valid_votes":13371735},"1972":{"enp_votes":2.78,"enp_seats":1.46,"total_valid_votes":15146171},"1978":{"enp_votes":3.41,"enp_seats":2.96,"total_valid_votes":20367221},"1980":{"enp_votes":3.77,"enp_seats":2.21,"total_valid_votes":17548655},"1985":{"enp_votes":3.83,"enp_seats":2.76,"total_valid_votes":21934742},"1990":{"enp_votes":4.56,"enp_seats":3.29,"total_valid_votes":29693838},"1995":{"enp_votes":4.97,"enp_seats":4.57,"total_valid_votes":38524263},"1999":{"enp_votes":5.36,"enp_seats":4.85,"total_valid_votes":32856693},"2004":{"enp_votes":6.23,"enp_seats":4.89,"total_valid_votes":41829645},"2009":{"enp_votes":6.86,"enp_seats":5.38,"total_valid_votes":45284495},"2014":{"enp_votes":5.52,"enp_seats":3.71,"total_valid_votes":52901326},"2019":{"enp_votes":6.23,"enp_seats":4.31,"total_valid_votes":55149929},"2024":{"enp_votes":7.13,"enp_seats":3.59,"total_valid_votes":64592503}},"pedersen_volatility":[{"from_year":1962,"to_year":1967,"pedersen_raw_pct":17.21,"pedersen_lineage_pct":17.21,"boundary_break":true},{"from_year":1967,"to_year":1972,"pedersen_raw_pct":14.07,"pedersen_lineage_pct":14.07,"boundary_break":false},{"from_year":1972,"to_year":1978,"pedersen_raw_pct":30.29,"pedersen_lineage_pct":30.29,"boundary_break":true},{"from_year":1978,"to_year":1980,"pedersen_raw_pct":30.7,"pedersen_lineage_pct":30.7,"boundary_break":false},{"from_year":1980,"to_year":1985,"pedersen_raw_pct":9.46,"pedersen_lineage_pct":9.46,"boundary_break":false},{"from_year":1985,"to_year":1990,"pedersen_raw_pct":35.55,"pedersen_lineage_pct":28.28,"boundary_break":false},{"from_year":1990,"to_year":1995,"pedersen_raw_pct":15.98,"pedersen_lineage_pct":15.81,"boundary_break":false},{"from_year":1995,"to_year":1999,"pedersen_raw_pct":27.66,"pedersen_lineage_pct":23.69,"boundary_break":false},{"from_year":1999,"to_year":2004,"pedersen_raw_pct":12.68,"pedersen_lineage_pct":12.68,"boundary_break":false},{"from_year":2004,"to_year":2009,"pedersen_raw_pct":9.18,"pedersen_lineage_pct":5.49,"boundary_break":true},{"from_year":2009,"to_year":2014,"pedersen_raw_pct":19.2,"pedersen_lineage_pct":15.78,"boundary_break":false},{"from_year":2014,"to_year":2019,"pedersen_raw_pct":10.62,"pedersen_lineage_pct":10.62,"boundary_break":false},{"from_year":2019,"to_year":2024,"pedersen_raw_pct":23.03,"pedersen_lineage_pct":7.14,"boundary_break":false}]}
+{
+  "spatial": {
+    "morans_i": [
+      {
+        "era": "1978-2004",
+        "from_year": 1990,
+        "to_year": 1995,
+        "variable": "Yuti (SHS+BJP) vote-share swing (pp)",
+        "global_morans_i": 0.0684,
+        "expected_i": -0.0035,
+        "z_score": 1.93,
+        "p_perm": 0.031,
+        "significant_fdr_05": 0,
+        "n_polygons": 288,
+        "n_islands": 2,
+        "island_keys": [
+          "1978-2004_001",
+          "1978-2004_182"
+        ],
+        "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
+        "permutations": 999,
+        "random_seed": 2032,
+        "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)"
+      },
+      {
+        "era": "1978-2004",
+        "from_year": 1995,
+        "to_year": 1999,
+        "variable": "Yuti (SHS+BJP) vote-share swing (pp)",
+        "global_morans_i": 0.1458,
+        "expected_i": -0.0035,
+        "z_score": 4.031,
+        "p_perm": 0.001,
+        "significant_fdr_05": 0,
+        "n_polygons": 288,
+        "n_islands": 2,
+        "island_keys": [
+          "1978-2004_001",
+          "1978-2004_182"
+        ],
+        "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
+        "permutations": 999,
+        "random_seed": 2037,
+        "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)"
+      },
+      {
+        "era": "1978-2004",
+        "from_year": 1999,
+        "to_year": 2004,
+        "variable": "Yuti (SHS+BJP) vote-share swing (pp)",
+        "global_morans_i": -0.0049,
+        "expected_i": -0.0035,
+        "z_score": -0.054,
+        "p_perm": 0.479,
+        "significant_fdr_05": 0,
+        "n_polygons": 288,
+        "n_islands": 2,
+        "island_keys": [
+          "1978-2004_001",
+          "1978-2004_182"
+        ],
+        "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
+        "permutations": 999,
+        "random_seed": 2041,
+        "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)"
+      },
+      {
+        "era": "2009+",
+        "from_year": 2009,
+        "to_year": 2014,
+        "variable": "NDA/Mahayuti alliance vote-share swing (pp)",
+        "global_morans_i": 0.1194,
+        "expected_i": -0.0035,
+        "z_score": 3.237,
+        "p_perm": 0.001,
+        "significant_fdr_05": 0,
+        "n_polygons": 288,
+        "n_islands": 0,
+        "island_keys": [],
+        "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
+        "permutations": 999,
+        "random_seed": 2051,
+        "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)"
+      },
+      {
+        "era": "2009+",
+        "from_year": 2014,
+        "to_year": 2019,
+        "variable": "NDA/Mahayuti alliance vote-share swing (pp)",
+        "global_morans_i": 0.0915,
+        "expected_i": -0.0035,
+        "z_score": 2.503,
+        "p_perm": 0.008,
+        "significant_fdr_05": 6,
+        "n_polygons": 288,
+        "n_islands": 0,
+        "island_keys": [],
+        "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
+        "permutations": 999,
+        "random_seed": 2056,
+        "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)"
+      },
+      {
+        "era": "2009+",
+        "from_year": 2019,
+        "to_year": 2024,
+        "variable": "NDA/Mahayuti alliance vote-share swing (pp)",
+        "global_morans_i": 0.1464,
+        "expected_i": -0.0035,
+        "z_score": 3.785,
+        "p_perm": 0.001,
+        "significant_fdr_05": 0,
+        "n_polygons": 288,
+        "n_islands": 0,
+        "island_keys": [],
+        "island_rule": "Isolated polygons assigned zero spatial lag under Queen contiguity; excluded from cluster calls.",
+        "permutations": 999,
+        "random_seed": 2061,
+        "multiple_testing": "Benjamini-Hochberg FDR (alpha=0.05)"
+      }
+    ],
+    "swing_note": "Seat-level swing & Moran's I are computed ONLY within comparable delimitation eras (1990\u21922004 on pre-2008 polygons; 2009\u21922024 on post-2008 polygons). Zero swing is computed for 2004\u21922009."
+  },
+  "reelection_model": {
+    "status": "computed",
+    "model": "L2 Logistic Regression (standardised features, 70/30 held-out split)",
+    "panel": "2014 \u2192 2019 incumbent MLAs (TCPD Lok Dhaba)",
+    "n_total": 227,
+    "n_train": 158,
+    "n_test": 69,
+    "base_reelection_rate_pct": 55.9,
+    "test_roc_auc": 0.85,
+    "test_brier_score": 0.161,
+    "omitted_features_note": "Asset_Growth_Pct and Cooperative_Control_Index are omitted because verified seat-level raw series for all 288 ACs are not loaded; no placeholder values were imputed.",
+    "interpretation_disclaimer": "Coefficients describe observational associations in the 2014\u21922019 panel, not causal effects.",
+    "coefficients": [
+      {
+        "feature": "prev_margin_pct",
+        "label": "2014 Victory Margin (%)",
+        "std_coef": 0.559,
+        "odds_ratio_1sd": 1.75,
+        "ci95_low": 0.106,
+        "ci95_high": 0.975
+      },
+      {
+        "feature": "turncoat_flag",
+        "label": "Turncoat Flag (switched party)",
+        "std_coef": -0.378,
+        "odds_ratio_1sd": 0.69,
+        "ci95_low": -1.081,
+        "ci95_high": 0.012
+      },
+      {
+        "feature": "no_terms",
+        "label": "Prior Terms Served",
+        "std_coef": 1.221,
+        "odds_ratio_1sd": 3.39,
+        "ci95_low": 0.726,
+        "ci95_high": 2.183
+      },
+      {
+        "feature": "in_prepoll_nda",
+        "label": "Pre-poll Alliance (BJP/SHS 2019)",
+        "std_coef": 0.392,
+        "odds_ratio_1sd": 1.48,
+        "ci95_low": 0.018,
+        "ci95_high": 0.823
+      }
+    ],
+    "multi_cycle": {
+      "cycles": [
+        {
+          "from_year": 1980,
+          "to_year": 1985,
+          "n_incumbents": 135,
+          "reelected": 77,
+          "reelection_rate_pct": 57.0,
+          "turncoat_count": 23,
+          "turncoat_rate_pct": 17.0,
+          "turncoat_reelection_pct": 60.9,
+          "loyal_reelection_pct": 56.2
+        },
+        {
+          "from_year": 1985,
+          "to_year": 1990,
+          "n_incumbents": 184,
+          "reelected": 107,
+          "reelection_rate_pct": 58.2,
+          "turncoat_count": 52,
+          "turncoat_rate_pct": 28.3,
+          "turncoat_reelection_pct": 63.5,
+          "loyal_reelection_pct": 56.1
+        },
+        {
+          "from_year": 1990,
+          "to_year": 1995,
+          "n_incumbents": 214,
+          "reelected": 112,
+          "reelection_rate_pct": 52.3,
+          "turncoat_count": 12,
+          "turncoat_rate_pct": 5.6,
+          "turncoat_reelection_pct": 41.7,
+          "loyal_reelection_pct": 53.0
+        },
+        {
+          "from_year": 1995,
+          "to_year": 1999,
+          "n_incumbents": 223,
+          "reelected": 135,
+          "reelection_rate_pct": 60.5,
+          "turncoat_count": 52,
+          "turncoat_rate_pct": 23.3,
+          "turncoat_reelection_pct": 48.1,
+          "loyal_reelection_pct": 64.3
+        },
+        {
+          "from_year": 1999,
+          "to_year": 2004,
+          "n_incumbents": 217,
+          "reelected": 129,
+          "reelection_rate_pct": 59.4,
+          "turncoat_count": 12,
+          "turncoat_rate_pct": 5.5,
+          "turncoat_reelection_pct": 58.3,
+          "loyal_reelection_pct": 59.5
+        },
+        {
+          "from_year": 2009,
+          "to_year": 2014,
+          "n_incumbents": 231,
+          "reelected": 119,
+          "reelection_rate_pct": 51.5,
+          "turncoat_count": 18,
+          "turncoat_rate_pct": 7.8,
+          "turncoat_reelection_pct": 55.6,
+          "loyal_reelection_pct": 51.2
+        },
+        {
+          "from_year": 2014,
+          "to_year": 2019,
+          "n_incumbents": 227,
+          "reelected": 127,
+          "reelection_rate_pct": 55.9,
+          "turncoat_count": 24,
+          "turncoat_rate_pct": 10.6,
+          "turncoat_reelection_pct": 41.7,
+          "loyal_reelection_pct": 57.6
+        }
+      ],
+      "excluded_pair_note": "2004\u21922009 is strictly excluded due to the 2008 Delimitation Order.",
+      "pooled_temporal": {
+        "train_cycles": "1985\u20132014 (6 comparable transitions, excludes 2004\u21922009)",
+        "test_cycle": "2019 (strictly out-of-time held-out election)",
+        "n_total": 1431,
+        "n_train": 1204,
+        "n_test": 227,
+        "base_reelection_rate_pct": 56.3,
+        "test_roc_auc": 0.798,
+        "test_brier_score": 0.182,
+        "coefficients": [
+          {
+            "feature": "prev_margin_pct",
+            "label": "Prior Victory Margin (%)",
+            "std_coef": 0.453,
+            "odds_ratio_1sd": 1.57,
+            "ci95_low": 0.323,
+            "ci95_high": 0.605
+          },
+          {
+            "feature": "turncoat_flag",
+            "label": "Turncoat Flag (switched party)",
+            "std_coef": 0.011,
+            "odds_ratio_1sd": 1.01,
+            "ci95_low": -0.099,
+            "ci95_high": 0.135
+          },
+          {
+            "feature": "no_terms",
+            "label": "Prior Terms Served",
+            "std_coef": 1.204,
+            "odds_ratio_1sd": 3.33,
+            "ci95_low": 0.953,
+            "ci95_high": 1.496
+          }
+        ]
+      }
+    }
+  },
+  "statewide_enp": {
+    "1962": {
+      "enp_votes": 3.15,
+      "enp_seats": 1.5,
+      "total_valid_votes": 10966279
+    },
+    "1967": {
+      "enp_votes": 3.71,
+      "enp_seats": 1.73,
+      "total_valid_votes": 13371735
+    },
+    "1972": {
+      "enp_votes": 2.78,
+      "enp_seats": 1.46,
+      "total_valid_votes": 15146171
+    },
+    "1978": {
+      "enp_votes": 3.41,
+      "enp_seats": 2.96,
+      "total_valid_votes": 20367221
+    },
+    "1980": {
+      "enp_votes": 3.77,
+      "enp_seats": 2.21,
+      "total_valid_votes": 17548655
+    },
+    "1985": {
+      "enp_votes": 3.83,
+      "enp_seats": 2.76,
+      "total_valid_votes": 21934742
+    },
+    "1990": {
+      "enp_votes": 4.56,
+      "enp_seats": 3.29,
+      "total_valid_votes": 29693838
+    },
+    "1995": {
+      "enp_votes": 4.97,
+      "enp_seats": 4.57,
+      "total_valid_votes": 38524263
+    },
+    "1999": {
+      "enp_votes": 5.36,
+      "enp_seats": 4.85,
+      "total_valid_votes": 32856693
+    },
+    "2004": {
+      "enp_votes": 6.23,
+      "enp_seats": 4.89,
+      "total_valid_votes": 41829645
+    },
+    "2009": {
+      "enp_votes": 6.86,
+      "enp_seats": 5.38,
+      "total_valid_votes": 45284495
+    },
+    "2014": {
+      "enp_votes": 5.52,
+      "enp_seats": 3.71,
+      "total_valid_votes": 52901326
+    },
+    "2019": {
+      "enp_votes": 6.23,
+      "enp_seats": 4.31,
+      "total_valid_votes": 55149929
+    },
+    "2024": {
+      "enp_votes": 7.13,
+      "enp_seats": 3.59,
+      "total_valid_votes": 64592503
+    }
+  },
+  "pedersen_volatility": [
+    {
+      "from_year": 1962,
+      "to_year": 1967,
+      "pedersen_raw_pct": 17.21,
+      "pedersen_lineage_pct": 17.21,
+      "boundary_break": true
+    },
+    {
+      "from_year": 1967,
+      "to_year": 1972,
+      "pedersen_raw_pct": 14.07,
+      "pedersen_lineage_pct": 14.07,
+      "boundary_break": false
+    },
+    {
+      "from_year": 1972,
+      "to_year": 1978,
+      "pedersen_raw_pct": 30.29,
+      "pedersen_lineage_pct": 30.29,
+      "boundary_break": true
+    },
+    {
+      "from_year": 1978,
+      "to_year": 1980,
+      "pedersen_raw_pct": 30.7,
+      "pedersen_lineage_pct": 30.7,
+      "boundary_break": false
+    },
+    {
+      "from_year": 1980,
+      "to_year": 1985,
+      "pedersen_raw_pct": 9.46,
+      "pedersen_lineage_pct": 9.46,
+      "boundary_break": false
+    },
+    {
+      "from_year": 1985,
+      "to_year": 1990,
+      "pedersen_raw_pct": 35.55,
+      "pedersen_lineage_pct": 28.28,
+      "boundary_break": false
+    },
+    {
+      "from_year": 1990,
+      "to_year": 1995,
+      "pedersen_raw_pct": 15.98,
+      "pedersen_lineage_pct": 15.81,
+      "boundary_break": false
+    },
+    {
+      "from_year": 1995,
+      "to_year": 1999,
+      "pedersen_raw_pct": 27.66,
+      "pedersen_lineage_pct": 23.69,
+      "boundary_break": false
+    },
+    {
+      "from_year": 1999,
+      "to_year": 2004,
+      "pedersen_raw_pct": 12.68,
+      "pedersen_lineage_pct": 12.68,
+      "boundary_break": false
+    },
+    {
+      "from_year": 2004,
+      "to_year": 2009,
+      "pedersen_raw_pct": 9.18,
+      "pedersen_lineage_pct": 5.49,
+      "boundary_break": true
+    },
+    {
+      "from_year": 2009,
+      "to_year": 2014,
+      "pedersen_raw_pct": 19.2,
+      "pedersen_lineage_pct": 15.78,
+      "boundary_break": false
+    },
+    {
+      "from_year": 2014,
+      "to_year": 2019,
+      "pedersen_raw_pct": 10.62,
+      "pedersen_lineage_pct": 10.62,
+      "boundary_break": false
+    },
+    {
+      "from_year": 2019,
+      "to_year": 2024,
+      "pedersen_raw_pct": 23.03,
+      "pedersen_lineage_pct": 7.14,
+      "boundary_break": false
+    }
+  ]
+}

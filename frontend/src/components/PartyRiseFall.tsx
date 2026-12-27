@@ -79,6 +79,7 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
   const [selectedVolPair, setSelectedVolPair] = useState<string | null>(null);
   const [selectedMoranPair, setSelectedMoranPair] = useState<string | null>(null);
   const [selectedReelectionFeature, setSelectedReelectionFeature] = useState<string | null>(null);
+  const [reelectionView, setReelectionView] = useState<'single' | 'pooled'>('pooled');
   const [selectedSwingSeat, setSelectedSwingSeat] = useState<string | null>(null);
   const [byDecade, setByDecade] = useState<'all' | '2020s' | '2009_19' | '1990_08' | 'pre1990'>('2020s');
   const [bySearch, setBySearch] = useState('');
@@ -201,8 +202,9 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
     () =>
       (bundle.yearly_summary || []).map((y) => ({
         year: y.year,
-        Contested: y.women_contested,
-        Won: y.women_won,
+        // TCPD raw 1972 table codes all 1,196 candidates as 'M' (upstream coding gap, not zero women MLAs)
+        Contested: y.women_contested === 0 && y.year === 1972 ? null : y.women_contested,
+        Won: y.women_contested === 0 && y.year === 1972 ? null : y.women_won,
       })),
     [bundle.yearly_summary]
   );
@@ -895,6 +897,9 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <p className="text-[10.5px] text-[#68645C]">
+            <strong>Data note:</strong> 1972 is left blank because the raw TCPD candidate file codes all 1,196 rows as <code>M</code> (upstream sex-field gap — not zero women candidates or MLAs).
+          </p>
         </div>
       </section>
 
@@ -1079,70 +1084,178 @@ export const PartyRiseFall: React.FC<PartyRiseFallProps> = ({
             })()}
           </div>
 
-          <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-[15px] font-semibold text-[#171916]">Incumbent Re-election Model (2014→2019)</h2>
-                <p className="text-[11px] text-[#52504A]">
-                  n = {analytics.reelection_model.n_total} · Test AUC = <strong>{analytics.reelection_model.test_roc_auc}</strong> · Associations, not causes.
-                </p>
-              </div>
-              <SourceTag label="scikit-learn" kind="derived" />
-            </div>
-            <div className="space-y-2.5 pt-1">
-              <p className="text-[10px] text-[#68645C]">Select a feature to inspect its model estimate and uncertainty.</p>
-              {analytics.reelection_model.coefficients.map((c) => {
-                const pos = c.std_coef >= 0;
-                const w = Math.min(100, Math.abs(c.std_coef) * 42);
-                const selected = selectedReelectionFeature === c.feature;
-                return (
-                  <button
-                    key={c.feature}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setSelectedReelectionFeature(selected ? null : c.feature)}
-                    className={`block w-full rounded p-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${selected ? 'bg-[#F0F5F2] ring-1 ring-[#0F766E]' : 'hover:bg-[#FAF9F6]'}`}
-                  >
-                    <span className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                      <span className="font-medium text-[#171916]">{c.label}</span>
-                      <span className="tabular text-[#52504A]">
-                        OR {c.odds_ratio_1sd.toFixed(2)}× · [{c.ci95_low.toFixed(2)}, {c.ci95_high.toFixed(2)}]
-                      </span>
-                    </span>
-                    <span className="mt-1 block h-2.5 w-full overflow-hidden rounded bg-[#EFECE4]">
-                      <span
-                        className="block h-full rounded"
-                        style={{ width: `${w}%`, backgroundColor: pos ? '#0F766E' : '#C2410C' }}
-                      />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {selectedReelectionFeature && (() => {
-              const row = analytics.reelection_model.coefficients.find((c) => c.feature === selectedReelectionFeature);
-              if (!row) return null;
-              const excludesNull = row.ci95_low > 0 || row.ci95_high < 0;
-              return (
-                <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2" aria-live="polite">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Selected model feature</div>
-                      <div className="text-[14px] font-semibold text-[#171916]">{row.label}</div>
-                    </div>
-                    <button type="button" onClick={() => setSelectedReelectionFeature(null)} className="text-[10px] font-semibold text-[#52504A] underline underline-offset-2">Clear</button>
+          {(() => {
+            const multi = analytics.reelection_model.multi_cycle;
+            const usePooled = reelectionView === 'pooled' && Boolean(multi?.pooled_temporal);
+            const activeModel = usePooled && multi ? multi.pooled_temporal : analytics.reelection_model;
+            const activeCoefs = activeModel.coefficients;
+            return (
+              <div className="rounded-md border border-[#D6D3CB] bg-white p-5 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-[15px] font-semibold text-[#171916]">
+                      {usePooled ? 'Incumbent Re-election Model (Pooled 1985–2019)' : 'Incumbent Re-election Model (2014→2019)'}
+                    </h2>
+                    <p className="text-[11px] text-[#52504A] tabular">
+                      n = {activeModel.n_total.toLocaleString('en-IN')} · Train {activeModel.n_train.toLocaleString('en-IN')} / Test {activeModel.n_test.toLocaleString('en-IN')} · AUC <strong>{activeModel.test_roc_auc.toFixed(3)}</strong> · Brier {activeModel.test_brier_score.toFixed(3)}
+                    </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Standardized coefficient</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.std_coef.toFixed(3)}</strong></div>
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Odds ratio (per 1 SD)</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.odds_ratio_1sd.toFixed(3)}×</strong></div>
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">95% CI lower</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.ci95_low.toFixed(3)}</strong></div>
-                    <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">95% CI upper</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.ci95_high.toFixed(3)}</strong></div>
+                  <div className="flex items-center gap-1.5">
+                    {multi && (
+                      <div className="inline-flex rounded border border-[#D6D3CB] bg-[#FAF9F6] p-0.5 text-[10.5px]">
+                        <button
+                          type="button"
+                          onClick={() => { setReelectionView('pooled'); setSelectedReelectionFeature(null); }}
+                          className={`rounded px-2 py-0.5 font-medium transition-colors ${usePooled ? 'bg-[#171916] text-white' : 'text-[#52504A] hover:text-[#171916]'}`}
+                        >
+                          Pooled (n={multi.pooled_temporal.n_total.toLocaleString('en-IN')})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setReelectionView('single'); setSelectedReelectionFeature(null); }}
+                          className={`rounded px-2 py-0.5 font-medium transition-colors ${!usePooled ? 'bg-[#171916] text-white' : 'text-[#52504A] hover:text-[#171916]'}`}
+                        >
+                          2014→19 (n={analytics.reelection_model.n_total})
+                        </button>
+                      </div>
+                    )}
+                    <SourceTag label="scikit-learn" kind="derived" />
                   </div>
-                  <p className="text-[10px] text-[#68645C]">{excludesNull ? 'The reported coefficient interval does not cross zero.' : 'The reported coefficient interval crosses zero.'} The odds ratio describes the modelled change in re-election odds for a one-standard-deviation increase in this feature. This is an association, not a causal effect.</p>
                 </div>
-              );
-            })()}
-          </div>
+                {usePooled && multi && (
+                  <div className="rounded border border-[#E5E5E3] bg-[#F8EFEA]/65 px-2.5 py-1.5 text-[10.5px] leading-snug text-[#463F38]">
+                    <strong>Temporal out-of-time test:</strong> trained on {multi.pooled_temporal.train_cycles}, evaluated strictly on {multi.pooled_temporal.test_cycle}. Across 34 years, party-switching averages near zero effect (95% CI spans 0). Associations, not causes.
+                  </div>
+                )}
+                <div className="space-y-2.5 pt-1">
+                  <p className="text-[10px] text-[#68645C]">Select a feature to inspect its standardized coefficient, odds ratio, and 95% bootstrap CI.</p>
+                  {activeCoefs.map((c) => {
+                    const pos = c.std_coef >= 0;
+                    const w = Math.min(100, Math.abs(c.std_coef) * 48);
+                    const spansNull = c.ci95_low <= 0 && c.ci95_high >= 0;
+                    const selected = selectedReelectionFeature === c.feature;
+                    return (
+                      <button
+                        key={c.feature}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setSelectedReelectionFeature(selected ? null : c.feature)}
+                        className={`block w-full rounded p-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${selected ? 'bg-[#F0F5F2] ring-1 ring-[#0F766E]' : 'hover:bg-[#FAF9F6]'}`}
+                      >
+                        <span className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                          <span className="font-medium text-[#171916]">
+                            {c.label}
+                            {spansNull && <span className="ml-1.5 rounded bg-[#EFECE4] px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#68645C]">CI spans 0</span>}
+                          </span>
+                          <span className="tabular text-[#52504A]">
+                            OR {c.odds_ratio_1sd.toFixed(2)}× · [{c.ci95_low.toFixed(2)}, {c.ci95_high.toFixed(2)}]
+                          </span>
+                        </span>
+                        <span className="mt-1 block h-2.5 w-full overflow-hidden rounded bg-[#EFECE4]">
+                          <span
+                            className="block h-full rounded"
+                            style={{ width: `${Math.max(2, w)}%`, backgroundColor: spansNull ? '#94A3B8' : pos ? '#0F766E' : '#C2410C' }}
+                          />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedReelectionFeature && (() => {
+                  const row = activeCoefs.find((c) => c.feature === selectedReelectionFeature);
+                  if (!row) return null;
+                  const excludesNull = row.ci95_low > 0 || row.ci95_high < 0;
+                  return (
+                    <div className="rounded border border-[#D6D3CB] bg-[#FAF9F6] p-3 space-y-2" aria-live="polite">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68645C]">Selected model feature</div>
+                          <div className="text-[14px] font-semibold text-[#171916]">{row.label}</div>
+                        </div>
+                        <button type="button" onClick={() => setSelectedReelectionFeature(null)} className="text-[10px] font-semibold text-[#52504A] underline underline-offset-2">Clear</button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                        <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Std. coef</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.std_coef.toFixed(3)}</strong></div>
+                        <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">Odds ratio (1 SD)</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.odds_ratio_1sd.toFixed(3)}×</strong></div>
+                        <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">95% CI low</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.ci95_low.toFixed(3)}</strong></div>
+                        <div className="rounded border border-[#E7E4DC] bg-white p-2"><div className="text-[#68645C]">95% CI high</div><strong className="mt-0.5 block tabular text-[16px] text-[#171916]">{row.ci95_high.toFixed(3)}</strong></div>
+                      </div>
+                      <p className="text-[10px] text-[#68645C]">{excludesNull ? 'The 95% bootstrap interval does not cross zero.' : 'The 95% bootstrap interval crosses zero, indicating no clear directional average effect in this sample.'} Associations describe observed patterns, not causal effects.</p>
+                    </div>
+                  );
+                })()}
+              </div>
+            );
+          })()}
+
+          {/* Multi-Cycle Incumbent Survival & Turncoat Record (1980–2019) */}
+          {analytics.reelection_model.multi_cycle && analytics.reelection_model.multi_cycle.cycles.length > 0 && (
+            <div className="lg:col-span-2 rounded-md border border-[#E5E5E3] bg-white p-5 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E5E5E3] pb-3">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-[#171916]">
+                    Seven-Cycle Incumbent Survival &amp; Party-Switching Record (1980–2019)
+                  </h2>
+                  <p className="text-[11px] text-[#52504A]">
+                    n = {analytics.reelection_model.multi_cycle.pooled_temporal.n_total.toLocaleString('en-IN')} matched incumbent MLAs · Base re-election rate {analytics.reelection_model.multi_cycle.pooled_temporal.base_reelection_rate_pct}% · {analytics.reelection_model.multi_cycle.excluded_pair_note}
+                  </p>
+                </div>
+                <SourceTag label="TCPD Lok Dhaba" kind="official" />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[12px] border-collapse">
+                  <thead className="border-b-2 border-[#171916] text-[10px] uppercase tracking-[0.08em] text-[#52504A]">
+                    <tr>
+                      <th className="py-2 pr-3 font-semibold">Transition</th>
+                      <th className="py-2 px-2 text-right font-semibold">Incumbents (n)</th>
+                      <th className="py-2 px-2 text-right font-semibold">Re-elected %</th>
+                      <th className="py-2 px-2 text-right font-semibold">Turncoats (n / %)</th>
+                      <th className="py-2 px-2 text-right font-semibold">Turncoat Win %</th>
+                      <th className="py-2 px-2 text-right font-semibold">Loyal Win %</th>
+                      <th className="py-2 pl-2 text-right font-semibold">Gap (pp)</th>
+                      <th className="py-2 pl-4 font-semibold w-[160px] hidden sm:table-cell">
+                        <span className="flex items-center gap-2 normal-case tracking-normal text-[10px]">
+                          <span className="inline-flex items-center gap-1 text-[#B45309]"><span className="inline-block h-1.5 w-2.5 rounded-sm bg-[#B45309]" />Turncoat</span>
+                          <span className="inline-flex items-center gap-1 text-[#0F766E]"><span className="inline-block h-1.5 w-2.5 rounded-sm bg-[#0F766E]" />Loyal</span>
+                        </span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEAE4] tabular">
+                    {analytics.reelection_model.multi_cycle.cycles.map((cy) => {
+                      const gap = cy.turncoat_reelection_pct - cy.loyal_reelection_pct;
+                      const isTest = cy.to_year === 2019;
+                      return (
+                        <tr key={`${cy.from_year}-${cy.to_year}`} className={isTest ? 'bg-[#F8EFEA]/55' : 'hover:bg-[#FAF9F6]'}>
+                          <td className="py-2 pr-3 font-sans font-semibold text-[#171916] whitespace-nowrap">
+                            {cy.from_year} → {cy.to_year}
+                            {isTest && <span className="ml-1.5 rounded bg-[#171916] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">Test</span>}
+                          </td>
+                          <td className="py-2 px-2 text-right text-[#52504A]">{cy.n_incumbents}</td>
+                          <td className="py-2 px-2 text-right font-semibold text-[#171916]">{cy.reelection_rate_pct.toFixed(1)}%</td>
+                          <td className="py-2 px-2 text-right text-[#52504A]">{cy.turncoat_count} ({cy.turncoat_rate_pct.toFixed(1)}%)</td>
+                          <td className="py-2 px-2 text-right font-semibold text-[#B45309]">{cy.turncoat_reelection_pct.toFixed(1)}%</td>
+                          <td className="py-2 px-2 text-right font-semibold text-[#0F766E]">{cy.loyal_reelection_pct.toFixed(1)}%</td>
+                          <td className={`py-2 pl-2 text-right font-bold ${gap >= 0 ? 'text-[#B45309]' : 'text-[#0F766E]'}`}>
+                            {gap >= 0 ? '+' : ''}{gap.toFixed(1)}
+                          </td>
+                          <td className="py-2 pl-4 hidden sm:table-cell">
+                            <div className="relative h-3 w-full rounded bg-[#EFECE4]">
+                              <div className="absolute top-0 h-1.5 rounded-t bg-[#B45309]" style={{ width: `${Math.min(100, cy.turncoat_reelection_pct)}%` }} title={`Turncoat win ${cy.turncoat_reelection_pct.toFixed(1)}%`} />
+                              <div className="absolute bottom-0 h-1.5 rounded-b bg-[#0F766E]" style={{ width: `${Math.min(100, cy.loyal_reelection_pct)}%` }} title={`Loyal win ${cy.loyal_reelection_pct.toFixed(1)}%`} />
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[10.5px] text-[#68645C]">
+                Notice the swing across cycles: party-switchers outperformed loyalists in 1985 (+4.7 pp), 1990 (+7.4 pp), and 2014 (+4.4 pp), but lagged sharply in 1995 (−11.3 pp), 1999 (−16.2 pp), and 2019 (−15.9 pp). Raw differences are observational and do not isolate causal effects of switching.
+              </p>
+            </div>
+          )}
         </section>
       )}
 

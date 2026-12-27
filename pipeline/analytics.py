@@ -434,6 +434,107 @@ def compute_reelection_logit(conn: sqlite3.Connection) -> dict[str, Any]:
             "ci95_high": round(float(hi), 3),
         })
 
+    # Multi-cycle verified TCPD incumbency panel (strictly comparable within-era pairs; skips 2004->2009!)
+    comparable_pairs = [
+        (1980, 1985),
+        (1985, 1990),
+        (1990, 1995),
+        (1995, 1999),
+        (1999, 2004),
+        (2009, 2014),
+        (2014, 2019),
+    ]
+    panel_frames = []
+    cycles_summary = []
+    for y_prev, y_curr in comparable_pairs:
+        rp = pd.read_sql_query(
+            """SELECT ac_key, margin_pct AS prev_margin_pct
+               FROM election_results_ac WHERE election_year=? AND election_type='General'""",
+            conn,
+            params=(y_prev,),
+        )
+        cc = pd.read_sql_query(
+            """SELECT ac_key, position, party_code, turncoat_flag, incumbent_flag, no_terms
+               FROM candidates
+               WHERE election_year=? AND election_type='General' AND incumbent_flag=1""",
+            conn,
+            params=(y_curr,),
+        )
+        if len(cc) < 20:
+            continue
+        m_df = cc.merge(rp, on="ac_key", how="left")
+        m_df["reelected"] = (m_df["position"] == 1).astype(int)
+        m_df["turncoat_flag"] = m_df["turncoat_flag"].fillna(0).astype(int)
+        m_df["no_terms"] = m_df["no_terms"].fillna(1).astype(float)
+        m_df["prev_margin_pct"] = m_df["prev_margin_pct"].fillna(m_df["prev_margin_pct"].median())
+        m_df["cycle_year"] = y_curr
+        panel_frames.append(m_df[["cycle_year", "prev_margin_pct", "turncoat_flag", "no_terms", "reelected"]])
+
+        tc_df = m_df[m_df["turncoat_flag"] == 1]
+        loy_df = m_df[m_df["turncoat_flag"] == 0]
+        cycles_summary.append({
+            "from_year": y_prev,
+            "to_year": y_curr,
+            "n_incumbents": int(len(m_df)),
+            "reelected": int(m_df["reelected"].sum()),
+            "reelection_rate_pct": round(float(m_df["reelected"].mean() * 100.0), 1),
+            "turncoat_count": int(len(tc_df)),
+            "turncoat_rate_pct": round(float(len(tc_df) / len(m_df) * 100.0), 1),
+            "turncoat_reelection_pct": round(float(tc_df["reelected"].mean() * 100.0), 1) if len(tc_df) >= 3 else None,
+            "loyal_reelection_pct": round(float(loy_df["reelected"].mean() * 100.0), 1) if len(loy_df) >= 3 else None,
+        })
+
+    pooled_temporal = None
+    if panel_frames:
+        all_df = pd.concat(panel_frames, ignore_index=True).dropna(subset=["prev_margin_pct", "no_terms", "reelected"])
+        tr_df = all_df[all_df["cycle_year"] <= 2014]
+        te_df = all_df[all_df["cycle_year"] == 2019]
+        p_feats = ["prev_margin_pct", "turncoat_flag", "no_terms"]
+        p_labels = {
+            "prev_margin_pct": "Prior Victory Margin (%)",
+            "turncoat_flag": "Turncoat Flag (switched party)",
+            "no_terms": "Prior Terms Served",
+        }
+        if len(tr_df) >= 100 and len(te_df) >= 30:
+            p_scaler = StandardScaler()
+            Xp_tr = p_scaler.fit_transform(tr_df[p_feats].values)
+            Xp_te = p_scaler.transform(te_df[p_feats].values)
+            yp_tr = tr_df["reelected"].values
+            yp_te = te_df["reelected"].values
+            p_clf = LogisticRegression(random_state=42, max_iter=1000).fit(Xp_tr, yp_tr)
+            p_prob = p_clf.predict_proba(Xp_te)[:, 1]
+            p_rng = np.random.default_rng(42)
+            p_boots = []
+            for _ in range(300):
+                idx = p_rng.integers(0, len(Xp_tr), len(Xp_tr))
+                if len(np.unique(yp_tr[idx])) < 2:
+                    continue
+                p_boots.append(LogisticRegression(random_state=42, max_iter=1000).fit(Xp_tr[idx], yp_tr[idx]).coef_[0])
+            pb_arr = np.array(p_boots)
+            p_coefs = []
+            for i, f in enumerate(p_feats):
+                lo, hi = np.percentile(pb_arr[:, i], [2.5, 97.5])
+                est = float(p_clf.coef_[0][i])
+                p_coefs.append({
+                    "feature": f,
+                    "label": p_labels[f],
+                    "std_coef": round(est, 3),
+                    "odds_ratio_1sd": round(float(np.exp(est)), 2),
+                    "ci95_low": round(float(lo), 3),
+                    "ci95_high": round(float(hi), 3),
+                })
+            pooled_temporal = {
+                "train_cycles": "1985–2014 (6 comparable transitions, excludes 2004→2009)",
+                "test_cycle": "2019 (strictly out-of-time held-out election)",
+                "n_total": int(len(all_df)),
+                "n_train": int(len(tr_df)),
+                "n_test": int(len(te_df)),
+                "base_reelection_rate_pct": round(float(all_df["reelected"].mean() * 100.0), 1),
+                "test_roc_auc": round(float(roc_auc_score(yp_te, p_prob)), 3),
+                "test_brier_score": round(float(brier_score_loss(yp_te, p_prob)), 3),
+                "coefficients": p_coefs,
+            }
+
     return {
         "status": "computed",
         "model": "L2 Logistic Regression (standardised features, 70/30 held-out split)",
@@ -447,6 +548,11 @@ def compute_reelection_logit(conn: sqlite3.Connection) -> dict[str, Any]:
         "omitted_features_note": "Asset_Growth_Pct and Cooperative_Control_Index are omitted because verified seat-level raw series for all 288 ACs are not loaded; no placeholder values were imputed.",
         "interpretation_disclaimer": "Coefficients describe observational associations in the 2014→2019 panel, not causal effects.",
         "coefficients": coef_table,
+        "multi_cycle": {
+            "cycles": cycles_summary,
+            "excluded_pair_note": "2004→2009 is strictly excluded due to the 2008 Delimitation Order.",
+            "pooled_temporal": pooled_temporal,
+        },
     }
 
 

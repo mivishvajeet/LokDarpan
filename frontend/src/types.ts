@@ -393,6 +393,38 @@ export interface AnalyticsBundle {
       ci95_low: number;
       ci95_high: number;
     }[];
+    multi_cycle?: {
+      cycles: {
+        from_year: number;
+        to_year: number;
+        n_incumbents: number;
+        reelected: number;
+        reelection_rate_pct: number;
+        turncoat_count: number;
+        turncoat_rate_pct: number;
+        turncoat_reelection_pct: number;
+        loyal_reelection_pct: number;
+      }[];
+      excluded_pair_note: string;
+      pooled_temporal: {
+        train_cycles: string;
+        test_cycle: string;
+        n_total: number;
+        n_train: number;
+        n_test: number;
+        base_reelection_rate_pct: number;
+        test_roc_auc: number;
+        test_brier_score: number;
+        coefficients: {
+          feature: string;
+          label: string;
+          std_coef: number;
+          odds_ratio_1sd: number;
+          ci95_low: number;
+          ci95_high: number;
+        }[];
+      };
+    };
   };
 }
 

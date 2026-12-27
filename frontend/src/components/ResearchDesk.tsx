@@ -219,17 +219,17 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-[1160px] px-4 py-8 space-y-8">
-      {/* Editorial Masthead */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#171916] pb-5">
+    <main className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6 space-y-8 bg-white">
+      {/* Swiss Civic-Editorial Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E3] pb-5">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A94332]">
-            SattaGraph Research Desk · Observatory Dispatches
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#77736A]">
+            Chapter V · Observatory Dispatches
           </div>
-          <h1 className="font-editorial text-[34px] font-semibold tracking-tight text-[#171916] leading-tight mt-1">
-            Investigations, Data Explainers &amp; Reproducible Outputs
+          <h1 className="mt-1 text-[34px] sm:text-[42px] font-bold tracking-[-0.04em] leading-none text-[#171916]">
+            Research Desk
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[13.5px] text-[#52504A]">
+          <p className="mt-2 max-w-2xl text-[13.5px] text-[#52504A]">
             Every brief separates verified <strong>Evidence</strong>, analytical <strong>Interpretation</strong>, and testable <strong>Hypotheses</strong> — linked directly to the underlying maps, charts, and raw datasets (as of {asOfDate}).
           </p>
         </div>
@@ -249,6 +249,37 @@ export const ResearchDesk: React.FC<ResearchDeskProps> = ({
           </button>
         </div>
       </header>
+
+      {/* Featured Case Study Dispatch */}
+      <section className="rounded-md border border-[#E5E5E3] bg-[#F8EFEA] p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl space-y-1.5">
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A94332]">
+              Featured Long-Form Case Study · 5–7 min read
+            </div>
+            <h2 className="font-editorial text-[26px] font-semibold leading-snug text-[#171916]">
+              Mapping Power: Six Decades of Maharashtra’s Political Evolution
+            </h2>
+            <p className="text-[13px] leading-relaxed text-[#463F38]">
+              An independent computational political science essay tracing electoral volatility, boundary shifts, cooperative sugar economies, declared legislator wealth, and why SattaGraph avoids prediction in favor of verifiable public evidence.
+            </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-[11px] tabular font-medium text-[#52504A]">
+              <span><strong>14</strong> Assembly cycles (1962–2024)</span>
+              <span><strong>288</strong> constituencies</span>
+              <span><strong>n = 1,431</strong> pooled incumbents (AUC 0.798)</span>
+              <span><strong>87</strong> by-elections</span>
+            </div>
+          </div>
+          <a
+            href="https://github.com/mivishvajeet/SattaGraph/blob/main/docs/MAPPING_POWER_CASE_STUDY.md"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#171916] px-4 py-2 text-[12px] font-semibold text-white hover:opacity-90"
+          >
+            Read full essay <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </section>
 
       {/* Research Briefs */}
       <section className="space-y-5">

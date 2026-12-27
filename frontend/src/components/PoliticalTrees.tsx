@@ -293,17 +293,38 @@ export const PoliticalTrees: React.FC<PoliticalTreesProps> = ({
   }, [nodes, edges, selectedNode?.id, treeFilter]);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-4 py-6 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D6D3CB] pb-4">
-        <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52504A]">Chapter IV · Power Networks</div>
-          <h1 className="font-editorial text-[30px] font-semibold tracking-tight text-[#171916] leading-tight">Ministers and Political Trees</h1>
-          <p className="mt-1 text-[13px] text-[#52504A]">
-            Mentorship, family/kinship, and party-migration networks ({bundle.stats.total_nodes} leaders · {bundle.stats.total_edges} sourced links), plus verified 2025–2026 cabinet changes.
-          </p>
+    <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 space-y-6 bg-white">
+      <header className="space-y-5 border-b border-[#E5E5E3] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#77736A]">Chapter IV · Power Networks</div>
+            <h1 className="mt-1 text-[34px] sm:text-[42px] font-bold tracking-[-0.04em] leading-none text-[#171916]">
+              Ministers and Political Trees
+            </h1>
+            <p className="mt-2 max-w-[660px] text-[13.5px] text-[#52504A]">
+              Interactive mentorship, family/kinship, and party-migration graphs linked to verified 2025–2026 cabinet changes and historical MLA career trajectories.
+            </p>
+          </div>
+          <SourceTag label="Maharashtra Legislature / ADR / News" url="https://www.mls.org.in/" kind="official" />
         </div>
-        <SourceTag label="Maharashtra Legislature / ADR / News" url="https://www.mls.org.in/" kind="official" />
-      </div>
+        <div className="grid grid-cols-3 gap-4 border-t border-[#E5E5E3] pt-4 text-[12px]">
+          <div className="border-l-2 border-[#171916] pl-3">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Tracked Leaders</div>
+            <div className="mt-0.5 text-[24px] font-bold tabular leading-tight text-[#171916]">{bundle.stats.total_nodes}</div>
+            <div className="text-[11px] text-[#52504A]">CMs, deputies &amp; cabinet figures</div>
+          </div>
+          <div className="border-l-2 border-[#0F766E] pl-3">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Sourced Ties</div>
+            <div className="mt-0.5 text-[24px] font-bold tabular leading-tight text-[#171916]">{bundle.stats.total_edges}</div>
+            <div className="text-[11px] text-[#52504A]">Mentorship, kinship &amp; party shifts</div>
+          </div>
+          <div className="border-l-2 border-[#A94332] pl-3">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736A]">Cabinet Horizon</div>
+            <div className="mt-0.5 text-[24px] font-bold tabular leading-tight text-[#171916]">2025–26</div>
+            <div className="text-[11px] text-[#52504A]">Tracked through {cabinets.as_of_date}</div>
+          </div>
+        </div>
+      </header>
 
       {/* Interactive Graph Card */}
       <section className="grid gap-4 lg:grid-cols-[1fr_340px]">
